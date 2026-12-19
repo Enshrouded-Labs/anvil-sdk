@@ -1,0 +1,958 @@
+{
+  "format": 1,
+  "side": "server",
+  "comment": "kiln.build: the voxel world (the engine's ecs::VoxelGrid interface the VoxelWorld publishes, its exact-cell block writer and the store commit every building/terraforming kernel ends in) and the building core's prop helpers. Evidence: docs/re/build.md (svn 1285601).",
+  "symbols": {
+    "build/VoxelGridRead": {
+      "find": [
+        {
+          "pattern": "48 83 EC 38 48 8B 52 {build/wrapper.world:d8} 48 89 4C 24 20 48 8D 4C 24 20 48 C7 44 24 28 01 00 00 00 E8 {build/VoxelReadBatch:rel32} 48 83 C4 38 C3"
+        }
+      ]
+    },
+    "build/SetVoxelInterface": {
+      "find": [
+        {
+          "pattern": "48 8B 81 ?? ?? ?? ?? 48 85 C0 74 ?? 0F 10 02 48 8B 80 ?? ?? ?? ?? 0F 11 80"
+        }
+      ]
+    },
+    "build/StoreCommit": {
+      "find": [
+        {
+          "pattern": "48 8B C4 55 57 48 8D A8 ?? ?? FF FF 48 81 EC ?? ?? 00 00 4D 8B 19 48 89 58 10 4C 89 60 20 45 8B E0"
+        }
+      ]
+    },
+    "build/VoxelWrite": {
+      "find": [
+        {
+          "pattern": "4C 8B DC 4D 89 4B 20 4D 89 43 18 49 89 53 10 49 89 4B 08 41 54 48 81 EC ?? ?? 00 00 45 33 E4 49 8B C1 45 39 60 08 0F 86"
+        }
+      ]
+    },
+    "@build/VoxelInterface.build": {
+      "find": [
+        {
+          "pattern": "48 8D 05 {build/VoxelGridRead:rel32} 48 89 45 ?? 48 8D 05 {build/VoxelGridRegion:rel32} 48 89 45 ?? 48 8B 87 ?? ?? ?? ?? 48 05 ?? ?? ?? ?? 48 C7 45 ?? 00 01 00 00 48 89 45 ?? 48 8D 05 {build/VoxelGridOrigin:rel32} 48 89 45 ?? 48 8D 05 {build/VoxelGridReady:rel32} 48 89 45 ?? 48 8D 05 {build/VoxelGridOccupied:rel32} 48 89 45 ?? 48 8D 05 {build/VoxelGridSlot4:rel32} 48 89 45 ?? E8 {build/SetVoxelInterface:rel32} 48 83 BF ?? ?? ?? ?? 00 4C 8D BF"
+        }
+      ]
+    },
+    "@build/SetVoxelInterface.fields": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "build/SetVoxelInterface",
+            "size": 128
+          },
+          "pattern": "48 8B 81 ?? ?? ?? ?? 48 85 C0 74 ?? 0F 10 02 0F 11 40 {build/grid.interface:d8} 0F 10 4A 10"
+        }
+      ]
+    },
+    "@build/VoxelGridReady.tile": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "build/VoxelGridReady",
+            "size": 40
+          },
+          "pattern": "48 83 EC 38 0F 28 02 41 B8 {build/voxel.level:d8} 00 00 00 48 8B 49 08 48 8D 54 24 20 66 0F 7F 44 24 20 E8 {build/VoxelTileReady:rel32} 48 83 C4 38 C3"
+        }
+      ]
+    },
+    "@build/VoxelTileReady.fields": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "build/VoxelTileReady",
+            "size": 64
+          },
+          "pattern": "48 8D A9 {build/world.lock:d32} 48 89 74 24 ?? 48 8B F1"
+        },
+        {
+          "scope": {
+            "symbol": "build/VoxelTileReady",
+            "size": 160
+          },
+          "pattern": "83 7E {build/world.initialized:d8} 00 4C 89 74 24 ?? 0F 84 ?? ?? ?? ?? 83 BE {build/world.global_task:d32} 00 74 ?? 8B 96 ?? ?? ?? ?? 48 8B 8E {build/world.resources:d32} E8 ?? ?? ?? ?? 84 C0 0F 84 ?? ?? ?? ?? 48 8B 86 {build/world.store:d32} 80 B8 {build/store.unavailable:d32} 00 0F 85 ?? ?? ?? ?? 0F 28 56 {build/world.origin:d8} 4C 8D 34 9B"
+        },
+        {
+          "scope": {
+            "symbol": "build/VoxelTileReady",
+            "size": 256
+          },
+          "pattern": "4A 8B 7C F6 {build/world.levels:d8} D3 E0 0F 29 74 24 ?? 0F 29 7C 24 ?? F3 0F 10 3D {build/voxel.base_size:rel32}"
+        },
+        {
+          "scope": {
+            "symbol": "build/VoxelTileReady",
+            "size": 256
+          },
+          "pattern": "0F 28 56 {build/world.origin:d8} 4C 8D 34 9B F3 41 0F 10 4F 08"
+        }
+      ]
+    },
+    "@build/VoxelWrite.commit": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "build/VoxelWrite",
+            "size": 640
+          },
+          "pattern": "48 C7 44 24 ?? 00 02 00 00 48 89 44 24 ?? 4C 8D 4C 24 ?? 8B 44 24 ?? 48 8D 54 24 ?? 03 C5 41 B8 {build/voxel.write_level:d8} 00 00 00 89 44 24 ?? 48 8B 44 24 ?? 89 44 24 ?? 8B 44 24 ?? 89 44 24 ?? 48 8B 84 24 ?? ?? 00 00 48 8B 88 {build/world.store:d32} 0F B6 81 {build/store.layer:d32} 88 44 24 20 E8 {build/StoreCommit:rel32}"
+        }
+      ]
+    },
+    "@build/StoreCommit.lock": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "build/StoreCommit",
+            "size": 256
+          },
+          "pattern": "49 8D BD {build/store.lock:d32} F0 81 07 00 00 01 00"
+        }
+      ]
+    },
+    "@build/PlaceBlueprint.items": {
+      "find": [
+        {
+          "pattern": "48 8B 56 28 41 8B 4F 1C E8 {build/ItemFind:rel32} 4C 8B F0 48 85 C0 0F 84 ?? ?? ?? ?? 48 8B 88 ?? ?? ?? ?? 48 0B 88 {build/item.material_ref:d32} 0F 84"
+        },
+        {
+          "pattern": "E8 ?? ?? ?? ?? 41 0F B6 86 {build/item.material_id:d32} 33 FF 88 85"
+        }
+      ]
+    },
+    "@build/PlacedEntity.read": {
+      "find": [
+        {
+          "pattern": "49 8B 56 28 8B 09 E8 {build/ItemFind:rel32} 48 8B D0 48 85 C0 0F 84 ?? ?? ?? ?? 48 8B 88 ?? ?? ?? ?? 48 0B 88 {build/item.placed_entity:d32} 0F 84"
+        }
+      ]
+    },
+    "@build/BuildZoneAdd.lists": {
+      "find": [
+        {
+          "pattern": "84 D2 74 ?? 83 E9 01 74 ?? 83 F9 01 75 ?? 49 8D 4A {build/bzs.dynamic:d8} 48 8D 54 24 20 E8 {build/BuildZoneAppend:rel32} 48 83 C4 78 C3 49 8D 4A {build/bzs.nobuild:d8} 48 8D 54 24 20 E8 ?? ?? ?? ?? 48 83 C4 78 C3 41 80 F8 01 74 ?? 49 8D 4A {build/bzs.bases:d8} 48 8D 54 24 20 E8"
+        }
+      ]
+    },
+    "@build/BuildZoneAppend.stride": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "build/BuildZoneAppend",
+            "size": 160
+          },
+          "pattern": "48 8B 43 08 0F 10 07 48 8D 0C C0 48 8B 03 0F 11 04 C8 0F 10 4F 10 0F 11 4C C8 10 0F 10 47 20 0F 11 44 C8 20 0F 10 4F 30 0F 11 4C C8 30 F2 0F 10 47 {build/zone.entity:d8} F2 0F 11 44 C8"
+        }
+      ]
+    },
+    "build/SaveRegions": {
+      "find": [
+        {
+          "pattern": "48 8B C4 48 89 58 08 48 89 68 10 48 89 70 18 57 41 56 41 57 48 81 EC 80 00 00 00 0F 29 70 D8 33 F6 0F 29 78 C8 4D 8B F0 48 C7 42 08 00 00 00 00 48 8B DA 4C 8B F9"
+        }
+      ]
+    },
+    "@build/SaveRegions.call": {
+      "find": [
+        {
+          "pattern": "4C 8B 47 {build/save.zones:d8} 48 8D 05 ?? ?? ?? ?? 48 8D 55 C0 48 89 45 D8 48 8D 8D ?? ?? ?? ?? E8 {build/SaveRegions:rel32}"
+        }
+      ]
+    },
+    "@build/SaveRegions.fields": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "build/SaveRegions",
+            "size": 192
+          },
+          "pattern": "49 8B 6E {build/bzs.bases_data:d8} 80 7C 2F {build/zone.abandoned:d8} 00 0F 85"
+        }
+      ]
+    },
+    "build/RetSaveRegionsWorldSave": {
+      "find": [
+        {
+          "pattern": "4C 8B 47 ?? 48 8D 05 ?? ?? ?? ?? 48 8D 55 C0 48 89 45 D8 48 8D 8D ?? ?? ?? ?? E8 {build/SaveRegions:rel32}",
+          "offset": 31
+        }
+      ]
+    },
+    "build/RetSaveRegionsBaseZones": {
+      "find": [
+        {
+          "pattern": "49 8B 8E ?? ?? ?? ?? 48 89 44 24 ?? 48 8B 45 ?? 48 89 44 24 ?? E8 ?? ?? ?? ?? 4D 8B 86 ?? ?? ?? ?? 48 8D 55 ?? 48 8D 4C 24 ?? E8 {build/SaveRegions:rel32} 48 8B 45 ?? 48 8B 4D ?? 44 0F B6 85 ?? ?? ?? ?? 48 8D 14 40 48 C1 E2 04 48 03 D1 E8 ?? ?? ?? ?? 48 8B 45 ?? 48 8D 54 24 ?? 49 8B 8E ?? ?? ?? ?? 48 89 44 24 ?? 48 8B 45 ?? 48 89 44 24 ?? E8 ?? ?? ?? ?? 4D 8B 86",
+          "offset": 47
+        }
+      ]
+    },
+    "build/RetSaveRegionsBaseQuery": {
+      "find": [
+        {
+          "pattern": "4D 8B 86 ?? ?? ?? ?? 48 8D 05 ?? ?? ?? ?? 48 8D 55 ?? 48 89 45 ?? 48 8D 4D ?? E8 {build/SaveRegions:rel32}",
+          "offset": 31
+        }
+      ]
+    },
+    "build/VoxelSaveRecord": {
+      "comment": "u8 (ByteArray* blob, Store* store, const float box[8], const Guid materials[256]). Inner v6 writer, one record per world save region. S 27235125 0x847b30, C 27234833 0x10e0f20. Optional after-hook for terrain compaction, independent of build.persist.",
+      "find": [
+        { "pattern": "48 89 5C 24 18 48 89 54 24 10 55 56 57 41 54 41 55 41 56 41 57 48 8D AC 24 60 7F FF FF B8 A0 81 00 00 E8 ?? ?? ?? ?? 48 2B E0 4C 8B EA 48 8D 79 10 48 8B 51 08 4C 8D 71 08" }
+      ]
+    },
+    "@build/VoxelSaveRecord.materials": {
+      "comment": "VoxelWorld's forward table and reverse map. Each displacement must agree between world resource setup and the save or load wrapper. docs/re/build.md §16.",
+      "find": [
+        { "pattern": "48 83 EC 48 41 0F 28 00 4C 8D 8A {build/world.material_guids:d32} 41 0F 28 48 10 4C 8D 44 24 20 48 8B 92 ?? ?? ?? ?? 0F 29 44 24 20 0F 29 4C 24 30 E8" },
+        { "pattern": "4C 8D B6 {build/world.material_guids:d32} 41 B8 00 10 00 00 49 8B CE 49 8D 55 1C E8 ?? ?? ?? ?? 85 C0 0F 84" },
+        { "pattern": "4C 8D 44 24 40 48 8D 82 {build/world.material_map:d32} 48 8B 92 ?? ?? ?? ?? 0F 29 44 24 40 48 89 44 24 20 E8 ?? ?? ?? ?? 48 8B C3" },
+        { "pattern": "48 8D 54 24 30 48 8D 8E {build/world.material_map:d32} E8 ?? ?? ?? ?? 48 8B D0 48 3B 86 ?? ?? ?? ?? 73 ?? 4C 8B 96" }
+      ]
+    },
+    "build/WaterSaveRecord": {
+      "comment": "u8 (void* blob, u32* out, const f32 box[8], Handle* sim): the world save's water save of one record, called once per entry of the save-region list after its voxel blob; box = {min xyz, pad, max xyz, pad} in world metres, 16-byte aligned. It counts the record's water columns from box (floor of 2 min, then trunc of 2 (max - min) a side); the load counts them from the bounds the save file keeps, in whole half metres (docs/re/build.md §12). kiln.build hands a Kiln box's save the box's chunk bounds and, with kiln/config/build.json fixBaseWaterSave on (the default), every other record's (every base's) its bounds as the save file keeps them, so base water comes back where it was; optional (no feature): without it water inside Kiln's boxes is not kept and bases keep the game's own water save",
+      "find": [
+        { "pattern": "48 8B C4 55 48 8D 68 A1 48 81 EC 90 00 00 00 F3 0F 10 15 ?? ?? ?? ?? 41 0F 28 08 41 0F 28 60 10 4D 8B 01 4C 8D 4D E7 0F 29 70 E8 0F 29 4D 07 F3 0F 10 6D 0F F2 41 0F 10 80 ?? ?? ?? ??" }
+      ]
+    },
+    "build/NoBuildZoneQuery": {
+      "comment": "u8* (u8* out, BuildZoneSystem* bzs, const f32 box[8], u8 kinds, u32 exclude): the build cursor's no-build test (server_cursor_no_prediction's placement checks, rules/AltarCursorMain, call it with the item's placement no-build box). box = {min xyz, pad, max xyz, pad} in world metres. It walks the dynamic list (build/bzs.dynamic, around NPCs) and the no-build list (build/bzs.nobuild) and sets one bit of *out per list the box crosses (build/nobuild.strict, build/nobuild.lenient); a zone's kind byte selects it through `kinds`, a zone whose id equals `exclude` is skipped (0 skips none). kiln.build's zone_query (0.2.0-dev.32.17). Evidence: docs/re/build.md section 7, 'Placement checks'.",
+      "find": [
+        {
+          "pattern": "48 8B C4 48 89 58 10 48 89 68 18 48 89 70 20 48 89 48 08 57 41 54 41 55 41 56 41 57 48 81 EC ?? ?? ?? ?? 8B 9C 24 ?? ?? ?? ?? 45 33 FF 41 0F B6 F9"
+        }
+      ]
+    },
+    "@build/NoBuildZoneQuery.result": {
+      "comment": "the cursor's call of build/NoBuildZoneQuery: the bit of its answer that becomes CursorFlag 0x20 (strict, the dynamic list) and the one that becomes 0x10 (lenient, the no-build list, unless the cursor settings waive it). The 0x10/0x20 ORs are 10 bytes on every build (74 03 83 0F 20 41 80 7D xx 00 / 74 04 41 83 0F 20 80 7F xx 00), hence the wildcards.",
+      "find": [
+        {
+          "pattern": "89 44 24 20 E8 {build/NoBuildZoneQuery:rel32} 0F B6 85 ?? ?? ?? ?? A8 {build/nobuild.strict:d8} 74 ?? ?? ?? ?? ?? ?? ?? ?? 00 75 ?? A8 {build/nobuild.lenient:d8} 74"
+        }
+      ]
+    },
+    "build/CursorZoneConfig": {
+      "comment": "server_cursor_no_prediction (rules/ZoneFlag is in it) sets up its two placement-check settings records: mov qword [rbp+x], 0x00{kinds}0201, where kinds is the no-build zone kinds mask build/NoBuildZoneQuery gets. Per item, the settings fill that follows overwrites the 01 and 02 with the item's equipment.buildZoneRequired and checkInhibitBuild (data Kiln reads by name) and keeps kinds, except for terraforming tools of four terraformingType values, which drop three kinds (and byte [settings+kinds], 0xd3); a placed item such as a Flame Altar keeps it. Builds 27054986 and later (find[0]: the next record field is a word store) and 26430253/26430625 (find[1]: a byte store; the second record there has a 32-bit displacement in the newer builds and a byte store in these, so find[1] pins the first). Address only names the store; nothing hooks it.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "rules/ZoneFlag",
+            "size": 4096
+          },
+          "pattern": "C6 45 ?? 1F 48 C7 45 ?? 01 02 {build/cursor.no_build_kinds:d8} 00 44 89 6D ?? 66 C7 45",
+          "offset": 4
+        },
+        {
+          "scope": {
+            "symbol": "rules/ZoneFlag",
+            "size": 4096
+          },
+          "pattern": "C6 45 ?? 1F 48 C7 45 ?? 01 02 {build/cursor.no_build_kinds:d8} 00 44 89 6D ?? C6 45 00 01",
+          "offset": 4
+        }
+      ]
+    },
+    "build/PlayableAreaContains": {
+      "comment": "bool (BuildZoneSystem* bzs, const i64 pos[3]): true when the point (32.32 fixed-point metres) lies in one of the world's playable-area boxes, or when there are none. The build cursor tests both corners of the placement box with it (CursorFlag 0x2 when either is outside; rules/AltarPlacementCapture is the newer builds' site). kiln.build's zone_query (0.2.0-dev.32.17).",
+      "find": [
+        {
+          "pattern": "4C 8B 99 ?? ?? ?? ?? 4C 8B D2 4D 85 DB 74 ?? 45 33 C0 4D 85 DB 74 ?? 4C 8B 0A 48 8B 81 ?? ?? ?? ?? 4C 3B 08 7C ?? 49 8B 4A 08 48 3B 48 08"
+        }
+      ]
+    },
+    "build/VoxelStoreCreate": {
+      "comment": "VoxelStore* (const VoxelStoreParams* params): allocates and initializes a Solid (38 MiB) or Fog (20 MiB) VoxelStore and its embedded TlsfAllocator ('Terraforming'). After-hook for dynamic uncapped Solid VoxelStore expansion (0.2.0-dev.33.10; docs/re/build.md §18).",
+      "find": [
+        {
+          "pattern": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 40 4C 8B F1 C6 44 24 20 00 48 8B 09 41 B1 08 BA 40 53 00 00 41 B8 10 00 00 00"
+        }
+      ]
+    },
+    "build/TlsfAllocatorDestroy": {
+      "comment": "void* (TlsfAllocator* self, void* outSlice): tears down a TlsfAllocator (calls TlsfHeap::destroyFixed and frees primary pool to parentAllocator). Before closes dispatch and VirtualFrees Kiln-added pools. Observe restores the original vtable after destroyFixed (0.2.0-dev.33.10).",
+      "find": [
+        {
+          "pattern": "48 89 5C 24 08 57 48 83 EC 30 48 8B DA 48 8B F9 48 83 C1 {build/tlsf.heap:d8} 48 8D 54 24 20 E8 ?? ?? ?? ?? 48 8B 8F {build/tlsf.parent_alloc:d32} 48 85 C9 74 36 48 8B 54 24 20"
+        }
+      ]
+    },
+    "build/VoxelUsedBudget": {
+      "comment": "float (VoxelWorld* world): returns Voxels % occupancy ratio (HUD yellow at 0.90, red at 1.00). After-hook computes OS-relative truePhysical / effectiveBudget for dynamically expanded Solid VoxelStore instances (0.2.0-dev.33.10; docs/re/build.md §18).",
+      "find": [
+        {
+          "pattern": "4C 8B DC 48 81 EC 88 00 00 00 48 8B 89 {build/world.store:d32} 49 8D 53 98 33 C0 48 83 C1 08"
+        }
+      ]
+    },
+    "build/TlsfAddPool": {
+      "comment": "void* (void* control, void* mem, uint64_t bytes): TLSF 3.1 tlsf_add_pool. Attaches a new VirtualAlloc slab to Solid VoxelStore's embedded TlsfAllocator control_t on demand (0.2.0-dev.33.10).",
+      "find": [
+        {
+          "pattern": "40 57 48 83 EC 20 48 8B C2 48 8B FA 48 99 49 83 C0 F0 83 E2 07 49 83 E0 F8 48 03 C2 83 E0 07 48 3B C2 74 19 BA 08 00 00 00"
+        }
+      ]
+    },
+    "build/TlsfAllocatorFreeInternal": {
+      "comment": "Anchor for build/TlsfFree and TlsfAllocator spinlock, primary pool, control, and stats field captures (0.2.0-dev.33.10).",
+      "find": [
+        {
+          "pattern": "48 89 5C 24 10 4C 89 44 24 18 56 57 41 56 48 83 EC 40 41 0F B6 D9 4D 8B F0 48 8B FA 48 8B F1 4D 85 C0 75 1E 33 DB 48 8B C2 48 89 1A 48 89 5A 08"
+        }
+      ]
+    },
+    "build/TlsfAllocatorAllocInternal": {
+      "comment": "Anchor for TlsfAllocator flags and is_frozen field captures (0.2.0-dev.33.10).",
+      "find": [
+        {
+          "pattern": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 20 4C 89 44 24 18 57 41 56 41 57 48 83 EC 60 48 8D A9 F8 00 00 00 48 8B F9 48 8B CD 4D 8B F9 4C 8B F2"
+        }
+      ]
+    },
+    "build/TlsfHeapAddPool": {
+      "comment": "Anchor for TlsfHeap pool stats (pool_count, peak_pools, committed, peak_committed, capacity) field captures (0.2.0-dev.33.10).",
+      "find": [
+        {
+          "pattern": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 30 48 8B 02 49 8D 68 20 48 8B F2 C6 44 24 20 00 4D 8B F0 48 8B D9 41 B1 04 41 B8 10 00 00 00"
+        }
+      ]
+    },
+    "build/AllocatorGetStats": {
+      "comment": "void (void* alloc, void* outStats): lockless 88-byte copy of AllocatorStats ([alloc + 0xa0..+0xf7]) (0.2.0-dev.33.10).",
+      "find": [
+        {
+          "pattern": "0F 10 81 A0 00 00 00 0F 11 02 0F 10 89 B0 00 00 00 0F 11 4A 10 0F 10 81 C0 00 00 00 0F 11 42 20 0F 10 89 D0 00 00 00 0F 11 4A 30 0F 10 81 E0 00 00 00 0F 11 42 40 F2 0F 10 89 F0 00 00 00 F2 0F 11 4A 50 C3"
+        }
+      ]
+    },
+    "@build/VoxelStoreCreate.fields": {
+      "comment": "Scoped captures inside build/VoxelStoreCreate: embedded TlsfAllocator offset, VoxelStoreParams::terraformingSize, chunk HashMap offset, and pending-mip HashSet + count offsets.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "build/VoxelStoreCreate",
+            "size": 144
+          },
+          "pattern": "48 8D 73 {build/vstore.alloc:d8} 4D 8B 46 {build/vstore_params.terraforming_size:d8} ?? ?? ?? 49 8B 16 48 8B CE"
+        },
+        {
+          "scope": {
+            "symbol": "build/VoxelStoreCreate",
+            "size": 320
+          },
+          "pattern": "48 8D 8B {build/vstore.chunk_map:d32} 48 89 71 58 48 89 69 60 48 89 69 68 0F 11 41 70 E8 ?? ?? ?? ??"
+        },
+        {
+          "scope": {
+            "symbol": "build/VoxelStoreCreate",
+            "size": 576
+          },
+          "pattern": "48 8D BB {build/vstore.mip_set:d32} 48 39 37 74 08 48 8B CF E8 ?? ?? ?? ?? 48 89 37 39 6F {build/mip_set.count:d8} 74"
+        }
+      ]
+    },
+    "@build/TlsfAllocatorFreeInternal.fields": {
+      "comment": "Scoped captures inside build/TlsfAllocatorFreeInternal: spinlock, primary pool bounds, tlsf_control, build/TlsfFree call target, stats_live_count, stats_used, and TlsfHeapGetName call target.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "build/TlsfAllocatorFreeInternal",
+            "size": 256
+          },
+          "pattern": "48 8D A9 {build/tlsf.spinlock:d32}"
+        },
+        {
+          "scope": {
+            "symbol": "build/TlsfAllocatorFreeInternal",
+            "size": 256
+          },
+          "pattern": "48 8B 4E {build/tlsf.primary_ptr:d8} 4C 3B F1 72 61 49 8B C6 48 2B C1 48 3B 86 {build/tlsf.primary_size:d32}"
+        },
+        {
+          "scope": {
+            "symbol": "build/TlsfAllocatorFreeInternal",
+            "size": 256
+          },
+          "pattern": "48 8B 4E {build/tlsf.control:d8} 49 8B D6 E8 {build/TlsfFree:rel32} 48 8B 47 08 FF 8E {build/tlsf.stats_live_count:d32} 48 29 86 {build/tlsf.stats_used:d32}"
+        },
+        {
+          "scope": {
+            "symbol": "build/TlsfAllocatorFreeInternal",
+            "size": 448
+          },
+          "pattern": "48 8D 4E 08 48 8D 54 24 20 E8 {build/TlsfHeapGetName:rel32}"
+        }
+      ]
+    },
+    "@build/TlsfHeapGetName.fields": {
+      "comment": "Scoped captures inside build/TlsfHeapGetName: InlineString<64> name ptr and len offsets inside TlsfHeap.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "build/TlsfHeapGetName",
+            "size": 32
+          },
+          "pattern": "48 8B 41 {build/heap.name_ptr:d8} 48 89 02 48 8B 41 {build/heap.name_len:d8} 48 89 42 08 48 8B C2 C3"
+        }
+      ]
+    },
+    "@build/TlsfAllocatorAllocInternal.fields": {
+      "comment": "Scoped captures inside build/TlsfAllocatorAllocInternal: is_frozen and flags field offsets.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "build/TlsfAllocatorAllocInternal",
+            "size": 256
+          },
+          "pattern": "38 87 {build/tlsf.is_frozen:d32} 75"
+        },
+        {
+          "scope": {
+            "symbol": "build/TlsfAllocatorAllocInternal",
+            "size": 256
+          },
+          "pattern": "44 0F B6 47 {build/tlsf.flags:d8} 41 F6 C0 04"
+        }
+      ]
+    },
+    "@build/TlsfHeapAddPool.fields": {
+      "comment": "Scoped captures inside build/TlsfHeapAddPool: TlsfHeap stats offsets for pool_count, peak_pools, committed, peak_committed, and capacity.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "build/TlsfHeapAddPool",
+            "size": 256
+          },
+          "pattern": "8B 83 {build/heap.pool_count:d32} FF C0 89 83 ?? ?? 00 00 3B 83 {build/heap.peak_pools:d32} 76 06 89 83 ?? ?? 00 00 48 8B 8B {build/heap.committed:d32} 48 03 CD 48 89 8B ?? ?? 00 00 48 3B 8B {build/heap.peak_committed:d32} 76 07 48 89 8B ?? ?? 00 00 48 01 AB {build/heap.capacity:d32}"
+        }
+      ]
+    },
+    "build/FogJobPush": {
+      "comment": "void (VoxelWorld* world, const i32 min[3], const i32 size[3], const u64 mask[4]): queues one Shroud-removal job (a box and the 256-bit set of fog voxel ids it clears) on the fog VoxelWorld's job queue at world + fogq.jobs, a SmallVector of fogjob.size-byte jobs with 16 inline slots and no allocator (+0x20 = 0), so a 17th job before VoxelWorld::update frees a slot is dropped (grow at +0x18 fails). Its only callers are the hosted server step's base-zone Shroud lift sync (one push per BuildZoneSystem zone, no 16 cap). kiln.build observes it and keeps a job the game dropped (docs/re/build.md §19). Two codegens: 27410447/27410843 (dedups queued jobs contained in the new box) and the earlier pinned builds, client 26430625..27234833 and server 26430253..27235125 (dedups one equal box); same signature, job layout and drop.",
+      "find": [
+        {
+          "pattern": "48 8B C4 4C 89 48 20 4C 89 40 18 55 41 55 41 56 41 57 48 8D 68 A1 48 81 EC 88 00 00 00 48 89 58 08 4C 8D B1 {build/fogq.jobs:d32} 48 8B 99 ?? ?? ?? ?? 4D 8B F9"
+        },
+        {
+          "pattern": "48 8B C4 4C 89 48 20 55 53 57 41 56 41 57 48 8B EC 48 83 EC 60 48 89 70 08 45 33 D2 48 8B B1 ?? ?? ?? ?? 4D 8B F1 4D 8B F8 48 8B FA 48 8B D9"
+        }
+      ]
+    },
+    "@build/FogJobPush.queue": {
+      "comment": "FogJobPush's append: count + 1 checked against the queue's capacity (queue + fogq.capacity), the grow callback at queue + 0x18 called only when it is set (else the job is dropped), then count += 1 and the job at data + old count * 0x48 (data at queue + 0, count at queue + fogq.count). Register encodings are wildcards (r14 on 27410447/27410843, rbx before).",
+      "find": [
+        {
+          "scope": {
+            "symbol": "build/FogJobPush",
+            "size": 768
+          },
+          "pattern": "?? 3B ?? {build/fogq.capacity:d8} 76 20 ?? 8B ?? 18 48 85 C0 0F 84"
+        },
+        {
+          "scope": {
+            "symbol": "build/FogJobPush",
+            "size": 768
+          },
+          "pattern": "?? 8B ?? {build/fogq.count:d8} 48 8D 41 01 ?? 89 ?? {build/fogq.count:d8} 48 8D 0C C9 ?? 8B ?? 4C 8D 0C C8 4D 85 C9 0F 84"
+        }
+      ]
+    },
+    "@build/FogJobPush.job": {
+      "comment": "FogJobPush's writes of the new job (r9): min at +0 (12 bytes), max = min + size at job + fogjob.max (12 bytes), the chunk cursor at +0x18..+0x20, and the 32-byte fog id mask at job + fogjob.mask",
+      "find": [
+        {
+          "scope": {
+            "symbol": "build/FogJobPush",
+            "size": 768
+          },
+          "pattern": "41 89 49 {build/fogjob.max:d8} 48 8B 4D ?? 48 8B 45 ?? 48 C1 E8 20 48 C1 E9 20 03 C8"
+        },
+        {
+          "scope": {
+            "symbol": "build/FogJobPush",
+            "size": 768
+          },
+          "pattern": "41 0F 11 41 {build/fogjob.mask:d8} 41 0F 11 49 38"
+        }
+      ]
+    },
+    "build/VoxelWorldUpdate": {
+      "comment": "void (VoxelWorld* world): the VoxelWorld's per-step update (the server step calls it for the solid and the fog world every 10 ms). Near its end it drains the job queue at world + fogq.jobs for 10 ms: each finished job is swapped with the last and count -= 1. kiln.build's Before hook puts jobs the queue dropped back while it has free slots (docs/re/build.md §19).",
+      "find": [
+        {
+          "pattern": "48 8B C4 55 53 56 57 41 55 48 8D A8 28 F3 FF FF 48 81 EC B0 0D 00 00 48 8B B9 ?? ?? ?? ?? 33 D2 8B 99 ?? ?? ?? ?? 0F 57 C0"
+        }
+      ]
+    },
+    "@build/VoxelWorldUpdate.jobs": {
+      "comment": "VoxelWorldUpdate's drain (rsi = world): the job at [world + fogq.jobs] + i * fogjob.size handed to the job step, the index advanced by fogjob.size",
+      "find": [
+        {
+          "scope": {
+            "symbol": "build/VoxelWorldUpdate",
+            "size": 4352
+          },
+          "pattern": "48 8B 96 {build/fogq.jobs:d32} 4C 8B C3 48 03 D7 48 8B CE E8 ?? ?? ?? ?? 84 C0 74 ?? 48 8B 96"
+        },
+        {
+          "scope": {
+            "symbol": "build/VoxelWorldUpdate",
+            "size": 4352
+          },
+          "pattern": "49 FF C6 48 83 C7 {build/fogjob.size:d8} 4C 3B B6"
+        }
+      ]
+    },
+    "build/VoxelWorldDestroy": {
+      "comment": "void (VoxelWorld* world): tears a VoxelWorld down and frees it through its allocator; it empties the job queue first (resize to 0, then the grow callback and allocator at +0x18/+0x20 cleared). The server world's teardown calls it for the solid and the fog world. kiln.build's Before hook forgets the jobs it kept for this world (docs/re/build.md §19).",
+      "find": [
+        {
+          "pattern": "48 89 5C 24 08 48 89 74 24 10 48 89 7C 24 18 41 56 48 83 EC 30 4C 8B B1 ?? ?? ?? ?? 48 8B D9 4D 85 F6 0F 84"
+        }
+      ]
+    },
+    "@build/VoxelWorldDestroy.jobs": {
+      "comment": "VoxelWorldDestroy's resize of the job queue at world + fogq.jobs to 0, then its callback and allocator cleared",
+      "find": [
+        {
+          "scope": {
+            "symbol": "build/VoxelWorldDestroy",
+            "size": 768
+          },
+          "pattern": "48 8D 8B {build/fogq.jobs:d32} 45 33 C0 33 D2 E8 ?? ?? ?? ?? 48 8D 8B ?? ?? ?? ?? 48 C7 83 ?? ?? ?? ?? 00 00 00 00 48 C7 83"
+        }
+      ]
+    },
+    "build/WaterHeapCreate": {
+      "comment": "WaterHandle* (Allocator* parent, const WaterParams* params): makes the server's water simulation handle (0x138 bytes from parent), its TLSF heap \"WaterData_Server\" (build/water.heap_size, 190 MiB, allocator flags 0: no AllowNull) at handle + build/water.heap_alloc, then the simulation itself out of that heap. The GameServer keeps the handle at queries/water.server_sim; a hosting client makes the same heap. The World Capacity \"Water\" row is this heap's fill (build/WaterUsedBudget). kiln.build's After-hook grows the heap (0.2.0-dev.33.17; docs/re/world.md \"The water store\"). Same bytes on all 11 pinned builds.",
+      "find": [
+        {
+          "pattern": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 81 EC A0 00 00 00 48 8B 01 48 8B EA 41 B1 08 C6 44 24 20 00 BA ?? ?? 00 00 41 B8 08 00 00 00 4C 8B F1 FF 50 08"
+        }
+      ]
+    },
+    "@build/WaterHeapCreate.fields": {
+      "comment": "WaterHeapCreate's TLSF create: rcx = handle + build/water.heap_alloc, flags 0 (xor r9d, r9d), size build/water.heap_size (0xbe00000 on every pinned build), parent in rdx, the name {\"WaterData_Server\", 16} on the stack.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "build/WaterHeapCreate",
+            "size": 256
+          },
+          "pattern": "48 8D 4F {build/water.heap_alloc:d8} 48 8D 44 24 30 45 33 C9 41 B8 {build/water.heap_size:d32} 48 89 44 24 20 49 8B D6 E8"
+        }
+      ]
+    },
+    "build/WaterUsedBudget": {
+      "comment": "float (WaterSimulation* sim): the World Capacity \"Water\" fraction, (used(heap) - capacity(sub)) / (capacity(heap) - capacity(sub)) with heap = [sim + build/water.sim_heap] (WaterData_Server) and sub = the TLSF embedded at sim + build/water.sim_subheap (carved out of the heap at once). The simulation's update stores it at sim + 0x3e5dc and the server sends it to every player in its water memory message; clients only show it. kiln.build's After-hook answers the grown heap's fill over the room it can still reach (0.2.0-dev.33.17).",
+      "find": [
+        {
+          "pattern": "48 89 5C 24 08 48 89 7C 24 10 55 48 8D 6C 24 A9 48 81 EC E0 00 00 00 33 FF 48 8D 55 97 48 8B D9 48 89 7D 97 48 8B 49 {build/water.sim_heap:d8} 48 89 7D 9F"
+        }
+      ]
+    },
+    "@build/WaterUsedBudget.fields": {
+      "comment": "WaterUsedBudget's second stats read: the embedded sub-heap at sim + build/water.sim_subheap, after the heap's AllocatorGetStats",
+      "find": [
+        {
+          "scope": {
+            "symbol": "build/WaterUsedBudget",
+            "size": 128
+          },
+          "pattern": "E8 {build/AllocatorGetStats:rel32} 48 8D 8B {build/water.sim_subheap:d32} 48 89 7D F7"
+        }
+      ]
+    },
+    "build/WaterTrimCheck": {
+      "comment": "void (WaterSimulation* sim): the water simulation's own answer to a full heap. build/WaterUsedBudget above 0.9 runs its trim pass (S:0x8e2ea0 on 27410843), which measures each water chunk's distance against a radius; at or below 0.9 the radius at [sim + build/water.sim_world] + build/water.trim_radius goes back to 100. The update's own check (S:0x8e3d1d on 27410843) takes 10 off the radius each step the fraction stays above 0.9, down to 10. kiln.build reads the radius in its lab debug channel only (waterstore); no feature needs it.",
+      "find": [
+        {
+          "pattern": "40 53 48 83 EC 20 48 8B D9 E8 ?? ?? ?? ?? 0F 2F 05 ?? ?? ?? ?? 76 0D 48 8B CB 48 83 C4 20 5B E9 ?? ?? ?? ?? 48 8B 43 {build/water.sim_world:d8} C7 80 {build/water.trim_radius:d32} 64 00 00 00"
+        }
+      ]
+    }
+  },
+  "constants": {
+    "build/grid.interface": {
+      "min_votes": 1
+    },
+    "build/wrapper.world": {
+      "min_votes": 1
+    },
+    "build/voxel.level": {
+      "min_votes": 1
+    },
+    "build/voxel.write_level": {
+      "min_votes": 1
+    },
+    "build/world.lock": {
+      "min_votes": 1
+    },
+    "build/world.initialized": {
+      "min_votes": 1
+    },
+    "build/world.global_task": {
+      "min_votes": 1
+    },
+    "build/world.resources": {
+      "min_votes": 1
+    },
+    "build/world.store": {
+      "min_votes": 2
+    },
+    "build/world.material_guids": {
+      "min_votes": 2
+    },
+    "build/world.material_map": {
+      "min_votes": 2
+    },
+    "build/store.unavailable": {
+      "min_votes": 1
+    },
+    "build/store.layer": {
+      "min_votes": 1
+    },
+    "build/store.lock": {
+      "min_votes": 1
+    },
+    "build/world.origin": {
+      "min_votes": 1
+    },
+    "build/world.levels": {
+      "min_votes": 1
+    },
+    "build/level.stride": {
+      "value": 40
+    },
+    "build/item.material_ref": {
+      "min_votes": 1
+    },
+    "build/item.material_id": {
+      "min_votes": 1
+    },
+    "build/item.placed_entity": {
+      "min_votes": 1
+    },
+    "build/bzs.dynamic": {
+      "min_votes": 1
+    },
+    "build/bzs.nobuild": {
+      "min_votes": 1
+    },
+    "build/bzs.bases": {
+      "min_votes": 1
+    },
+    "build/zone.entity": {
+      "min_votes": 1
+    },
+    "build/zone.stride": {
+      "value": 72
+    },
+    "build/save.zones": {
+      "min_votes": 1
+    },
+    "build/bzs.bases_data": {
+      "min_votes": 1
+    },
+    "build/zone.abandoned": {
+      "min_votes": 1
+    },
+    "build/region.size": {
+      "value": 48
+    },
+    "build/nobuild.strict": {
+      "min_votes": 1
+    },
+    "build/nobuild.lenient": {
+      "min_votes": 1
+    },
+    "build/cursor.no_build_kinds": {
+      "min_votes": 1
+    },
+    "build/vstore.alloc": {
+      "min_votes": 1
+    },
+    "build/vstore_params.terraforming_size": {
+      "min_votes": 1
+    },
+    "build/vstore.chunk_map": {
+      "min_votes": 1
+    },
+    "build/vstore.mip_set": {
+      "min_votes": 1
+    },
+    "build/mip_set.count": {
+      "min_votes": 1
+    },
+    "build/tlsf.heap": {
+      "min_votes": 1
+    },
+    "build/tlsf.parent_alloc": {
+      "min_votes": 1
+    },
+    "build/tlsf.spinlock": {
+      "min_votes": 1
+    },
+    "build/tlsf.primary_ptr": {
+      "min_votes": 1
+    },
+    "build/tlsf.primary_size": {
+      "min_votes": 1
+    },
+    "build/tlsf.control": {
+      "min_votes": 1
+    },
+    "build/tlsf.stats_live_count": {
+      "min_votes": 1
+    },
+    "build/tlsf.stats_used": {
+      "min_votes": 1
+    },
+    "build/tlsf.is_frozen": {
+      "min_votes": 1
+    },
+    "build/tlsf.flags": {
+      "min_votes": 1
+    },
+    "build/heap.name_ptr": {
+      "min_votes": 1
+    },
+    "build/heap.name_len": {
+      "min_votes": 1
+    },
+    "build/heap.pool_count": {
+      "min_votes": 1
+    },
+    "build/heap.peak_pools": {
+      "min_votes": 1
+    },
+    "build/heap.committed": {
+      "min_votes": 1
+    },
+    "build/heap.peak_committed": {
+      "min_votes": 1
+    },
+    "build/heap.capacity": {
+      "min_votes": 1
+    },
+    "build/fogq.jobs": {
+      "min_votes": 2
+    },
+    "build/fogq.count": {
+      "min_votes": 2
+    },
+    "build/fogq.capacity": {
+      "min_votes": 1
+    },
+    "build/fogjob.size": {
+      "min_votes": 1
+    },
+    "build/fogjob.max": {
+      "min_votes": 1
+    },
+    "build/fogjob.mask": {
+      "min_votes": 1
+    },
+    "build/water.heap_alloc": {
+      "min_votes": 1
+    },
+    "build/water.heap_size": {
+      "min_votes": 1
+    },
+    "build/water.sim_heap": {
+      "min_votes": 1
+    },
+    "build/water.sim_subheap": {
+      "min_votes": 1
+    },
+    "build/water.sim_world": {
+      "min_votes": 1
+    },
+    "build/water.trim_radius": {
+      "min_votes": 1
+    }
+  },
+  "features": {
+    "build.read": {
+      "symbols": [
+        "build/VoxelGridRead",
+        "build/VoxelGridReady",
+        "build/VoxelTileReady",
+        "build/voxel.base_size"
+      ],
+      "constants": [
+        "build/grid.interface",
+        "build/wrapper.world",
+        "build/voxel.level",
+        "build/world.lock",
+        "build/world.initialized",
+        "build/world.store",
+        "build/store.unavailable",
+        "build/world.origin",
+        "build/world.levels",
+        "build/level.stride"
+      ]
+    },
+    "build.write": {
+      "symbols": [
+        "build/VoxelWrite",
+        "build/StoreCommit"
+      ],
+      "constants": [
+        "build/voxel.write_level",
+        "build/world.store",
+        "build/store.layer",
+        "build/store.lock"
+      ]
+    },
+    "build.items": {
+      "symbols": [
+        "build/ItemFind"
+      ],
+      "constants": [
+        "build/item.material_ref",
+        "build/item.material_id",
+        "build/item.placed_entity"
+      ]
+    },
+    "build.zones": {
+      "symbols": [
+        "build/BuildZoneAppend"
+      ],
+      "constants": [
+        "build/bzs.bases",
+        "build/zone.entity",
+        "build/zone.stride"
+      ]
+    },
+    "build.persist": {
+      "symbols": [
+        "build/SaveRegions"
+      ],
+      "constants": [
+        "build/region.size",
+        "build/bzs.bases_data"
+      ]
+    },
+    "build.voxel_save": {
+      "symbols": [
+        "build/VoxelSaveRecord"
+      ],
+      "constants": [
+        "build/world.material_guids",
+        "build/world.material_map"
+      ]
+    },
+    "build.placement": {
+      "symbols": [
+        "build/NoBuildZoneQuery",
+        "@build/NoBuildZoneQuery.result",
+        "build/CursorZoneConfig",
+        "build/PlayableAreaContains"
+      ],
+      "constants": [
+        "build/nobuild.strict",
+        "build/nobuild.lenient",
+        "build/cursor.no_build_kinds"
+      ]
+    },
+    "build.voxel_store_dynamic": {
+      "symbols": [
+        "build/VoxelStoreCreate",
+        "build/TlsfAllocatorDestroy",
+        "build/VoxelUsedBudget",
+        "build/TlsfAddPool",
+        "build/TlsfFree",
+        "build/AllocatorGetStats",
+        "build/TlsfAllocatorFreeInternal",
+        "build/TlsfAllocatorAllocInternal",
+        "build/TlsfHeapAddPool"
+      ],
+      "constants": [
+        "build/world.store",
+        "build/vstore.alloc",
+        "build/vstore_params.terraforming_size",
+        "build/vstore.chunk_map",
+        "build/vstore.mip_set",
+        "build/mip_set.count",
+        "build/tlsf.heap",
+        "build/tlsf.parent_alloc",
+        "build/tlsf.spinlock",
+        "build/tlsf.primary_ptr",
+        "build/tlsf.primary_size",
+        "build/tlsf.control",
+        "build/tlsf.stats_live_count",
+        "build/tlsf.stats_used",
+        "build/tlsf.is_frozen",
+        "build/tlsf.flags",
+        "build/heap.name_ptr",
+        "build/heap.name_len",
+        "build/heap.pool_count",
+        "build/heap.peak_pools",
+        "build/heap.committed",
+        "build/heap.peak_committed",
+        "build/heap.capacity"
+      ]
+    },
+    "build.fog_job_overflow": {
+      "symbols": [
+        "build/FogJobPush",
+        "@build/FogJobPush.queue",
+        "@build/FogJobPush.job",
+        "build/VoxelWorldUpdate",
+        "@build/VoxelWorldUpdate.jobs",
+        "build/VoxelWorldDestroy",
+        "@build/VoxelWorldDestroy.jobs"
+      ],
+      "constants": [
+        "build/fogq.jobs",
+        "build/fogq.count",
+        "build/fogq.capacity",
+        "build/fogjob.size",
+        "build/fogjob.max",
+        "build/fogjob.mask"
+      ]
+    },
+    "build.water_store_dynamic": {
+      "symbols": [
+        "build/WaterHeapCreate",
+        "@build/WaterHeapCreate.fields",
+        "build/WaterUsedBudget",
+        "@build/WaterUsedBudget.fields",
+        "build/TlsfAllocatorDestroy",
+        "build/TlsfAddPool",
+        "build/TlsfFree",
+        "build/AllocatorGetStats",
+        "build/TlsfAllocatorFreeInternal",
+        "build/TlsfAllocatorAllocInternal",
+        "build/TlsfHeapAddPool"
+      ],
+      "constants": [
+        "build/water.heap_alloc",
+        "build/water.heap_size",
+        "build/water.sim_heap",
+        "build/water.sim_subheap",
+        "build/tlsf.heap",
+        "build/tlsf.parent_alloc",
+        "build/tlsf.spinlock",
+        "build/tlsf.primary_ptr",
+        "build/tlsf.primary_size",
+        "build/tlsf.control",
+        "build/tlsf.stats_live_count",
+        "build/tlsf.stats_used",
+        "build/tlsf.is_frozen",
+        "build/tlsf.flags",
+        "build/heap.name_ptr",
+        "build/heap.name_len",
+        "build/heap.pool_count",
+        "build/heap.peak_pools",
+        "build/heap.committed",
+        "build/heap.peak_committed",
+        "build/heap.capacity"
+      ]
+    }
+  }
+}

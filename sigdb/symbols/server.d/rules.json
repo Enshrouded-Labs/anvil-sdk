@@ -1,0 +1,616 @@
+{
+  "format": 1,
+  "side": "server",
+  "comment": "kiln.rules: per-player rules where the game decides them (docs/re/rules.md). Every pattern matches the dedicated server and the game client once (svn 1287369), so the client uses this file unchanged.",
+  "symbols": {
+    "rules/FlyGate": {
+      "comment": "player_control_action_sequence: where 'may this player be in building fly mode' (bl) has been decided; the mid hook goes on the merge point after it",
+      "find": [
+        { "pattern": "F6 85 ?? ?? 00 00 04 74 ?? 4C 8B 85 ?? ?? 00 00 48 8B 55 ?? 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 84 C0 74 04 B3 01 EB 02 32 DB 48 8B 8D", "offset": 41 }
+      ]
+    },
+    "@rules/FlyGate.actor": {
+      "comment": "the same program tests IsNearBuildingZone (54) on its Actor slot: the slot's rbp displacement and the game's state test",
+      "find": [
+        { "pattern": "48 8B 8D {rules/fly.actor:d32} B2 36 E8 {rules/ActorStateTest:rel32} 84 C0 0F 84" }
+      ]
+    },
+    "@rules/FlyGate.entity": {
+      "comment": "the same program reads the current entity id into the frame before the gate",
+      "find": [
+        { "pattern": "48 8D 95 {rules/fly.entity:d32} 48 8B CF E8 {rules/CurrentEntityId:rel32} 4C 8B 85 ?? ?? 00 00 48 8D 8D ?? ?? 00 00 8B 10 E8" }
+      ]
+    },
+    "rules/ZoneFlag": {
+      "comment": "server_cursor_no_prediction: right after IsInBuildZone(BuildZoneSystem, cursor position) returns (al), before it becomes ServerCursor.serverFlags IsNearBuildingZone (bit 2, +0x69); r12 holds the ProgramContext (the CurrentEntityId call right after takes it)",
+      "find": [
+        { "pattern": "48 8B 8D ?? ?? ?? ?? E8 ?? ?? ?? ?? 0F B6 56 69 0F B6 CA 80 CA 04 80 E1 FB 0F B6 D2 84 C0 0F B6 C9 0F 44 D1 88 56 69 48 83 BD ?? ?? ?? ?? 00 74 ?? 48 8D 95 ?? ?? ?? ?? 49 8B CC E8", "offset": 12 }
+      ]
+    },
+    "rules/CursorFlags": {
+      "comment": "the build cursor's refusal flags (keen::ecs::CursorFlag bits): server_cursor_no_prediction and client_cursor call it for the primary and secondary action; its context starts with the ProgramContext",
+      "find": [
+        { "pattern": "48 89 5C 24 08 48 89 74 24 10 48 89 7C 24 18 55 41 56 41 57 48 8D 6C 24 C0 48 81 EC 40 01 00 00 0F B6 85 88 00 00 00 4D 8B F1 88 44 24 28 49 8B F8 0F B6 85 80 00 00 00 4D 8B C8 4D 8B C6 88 44 24 20 48 8B F2 48 8B D9 E8 ?? ?? ?? ?? 48 8B 8E {rules/cursor.actor:d32} B2 07 E8 ?? ?? ?? ?? 45 33 FF 84 C0" }
+      ]
+    },
+    "rules/CursorFlagsStored": {
+      "comment": "kiln.rules' cursor waivers (cursor.cpp) hook here: rules/CursorFlags' instruction right after it stores the final flags (mov [rbx],edx after bit 12, the material check: rsi is the cursor context, passed to it as rcx; rbx the flags pointer), entry + 0xfa on both executables. Every path passes it; only bit 8 (AreaOccupied) is set after it. Not the entry: Building Tools (0.34.0) finds rules/CursorFlags by its first 42 bytes (and its MissingCall signature ends at + 0xfa), so Kiln's patch stays below both (docs/re/rules.md 2.1)",
+      "find": [
+        { "scope": { "symbol": "rules/CursorFlags", "size": 512 }, "pattern": "48 8B D7 48 8B CE E8 ?? ?? ?? ?? 8B 13 8B CA 0F BA F1 0C 0F BA EA 0C 84 C0 0F 44 D1 89 13 44 38 7F 54 0F 85", "offset": 30 },
+        { "scope": { "symbol": "rules/CursorFlags", "size": 512 }, "pattern": "48 8B D7 48 8B CE E8 ?? ?? ?? ?? 44 0F B6 C0 8B 13 8B CA 0F BA EA 0C 0F BA F1 0C 41 80 F8 1F 0F 45 D1 8B C2 0F BA EA 0F 0F BA F0 0F 41 80 F8 1E 0F 45 D0 89 13 44", "offset": 53 }
+      ]
+    },
+    "rules/CursorFlagsOccupied": {
+      "comment": "kiln.rules' AreaOccupied waiver (cursor.cpp; EMBER #12, 0.2.0-dev.32.2): rules/CursorFlags' instruction right after the collider query's `or dword [rbx], 0x100` (bit 8, AreaOccupied), where that OR and the path without it meet (entry + 0x252 on both executables; the query runs only when the earlier flags lack bit 8, the item allows it and rdi+0x54 is 0, else the function jumps to its epilogue with the flags the +0xfa waiver left). rbx the flags pointer and rsi the cursor context, as at rules/CursorFlagsStored (set once at the entry). Clear of Unified Tweaks Live's epilogue patch (+ 0x27f) and Building Tools' signatures (docs/re/rules.md 2.1)",
+      "find": [
+        { "scope": { "symbol": "rules/CursorFlags", "size": 672 }, "pattern": "E8 ?? ?? ?? ?? 4C 39 7D A8 74 06 81 0B 00 01 00 00 45 33 C0 48 8D 4D A0 33 D2 E8", "offset": 17 }
+      ]
+    },
+    "rules/CursorReported": {
+      "comment": "kiln.rules' waivers of the refusals a player's game reports (cursor.cpp; EMBER #12, 0.2.0-dev.32.2): in the server world's cursor program (server_cursor_no_prediction on the server exe, its hosted copy on the client exe) after both rules/CursorFlags calls, the game ORs bits 0, 10 (InvalidSurfaceNormal), 15 and 8 (AreaOccupied) of the client's ClientCursorInput.primaryFlags / secondaryFlags into ServerCursor.primaryFlags / secondaryFlags (rax: the ServerCursor). The hook is on the instruction after the last OR (`mov rcx, [rbp+disp]`, 7 bytes, reached by both the OR and its jae); the cursor context is rbp + rules/cursor.cctx (the second call's rdx). The patterns' rel32 is rules/CursorFlags itself",
+      "find": [
+        { "pattern": "48 8D 95 {rules/cursor.cctx:d32} 88 5C 24 20 E8 {rules/CursorFlags:rel32} 48 8B 8D ?? ?? 00 00 41 8B 5F 70 48 85 C9 74 31 0F B6 85 ?? ?? 00 00 4C 8B 8D ?? ?? 00 00 4C 8B 85 ?? ?? 00 00 48 8B 95 ?? ?? 00 00 88 44 24 28 0F B7 85 ?? ?? 00 00 66 89 44 24 20 E8 ?? ?? ?? ?? 48 8B 85 ?? ?? 00 00 F6 C3 01 74 04 83 48 {rules/cursor.primary:d8} 01 0F BA E3 0A 73 07 81 48 ?? 00 04 00 00 0F BA E3 0F 73 07 81 48 ?? 00 80 00 00 0F BA E3 08 73 07 81 48 ?? 00 01 00 00 48 8B 8D ?? ?? 00 00 41 8B 5F 74 48 85 C9 74 31 0F B6 85 ?? ?? 00 00 4C 8B 8D ?? ?? 00 00 4C 8B 85 ?? ?? 00 00 48 8B 95 ?? ?? 00 00 88 44 24 28 0F B7 85 ?? ?? 00 00 66 89 44 24 20 E8 ?? ?? ?? ?? 48 8B 85 ?? ?? 00 00 F6 C3 01 74 04 83 48 {rules/cursor.secondary:d8} 01 0F BA E3 0A 73 07 81 48 ?? 00 04 00 00 0F BA E3 0F 73 07 81 48 ?? 00 80 00 00 0F BA E3 08 73 07 81 48 ?? 00 01 00 00 48 8B 8D ?? ?? 00 00", "offset": 256 },
+        { "comment": "server 27054986: the same program, the copied bits are 0, 10, 16 and 8 there (keen::ecs::CursorFlag renumbered: DisableCursor 15 -> 16; kiln.rules takes the waivers' bits from the build's reflection, game_bits.h)", "pattern": "48 8D 95 {rules/cursor.cctx:d32} 88 5C 24 20 E8 {rules/CursorFlags:rel32} 48 8B 8D ?? ?? 00 00 41 8B 5F 70 48 85 C9 74 31 0F B6 85 ?? ?? 00 00 4C 8B 8D ?? ?? 00 00 4C 8B 85 ?? ?? 00 00 48 8B 95 ?? ?? 00 00 88 44 24 28 0F B7 85 ?? ?? 00 00 66 89 44 24 20 E8 ?? ?? ?? ?? 48 8B 85 ?? ?? 00 00 F6 C3 01 74 04 83 48 {rules/cursor.primary:d8} 01 0F BA E3 0A 73 07 81 48 ?? 00 04 00 00 0F BA E3 10 73 07 81 48 ?? 00 00 01 00 0F BA E3 08 73 07 81 48 ?? 00 01 00 00 48 8B 8D ?? ?? 00 00 41 8B 5F 74 48 85 C9 74 31 0F B6 85 ?? ?? 00 00 4C 8B 8D ?? ?? 00 00 4C 8B 85 ?? ?? 00 00 48 8B 95 ?? ?? 00 00 88 44 24 28 0F B7 85 ?? ?? 00 00 66 89 44 24 20 E8 ?? ?? ?? ?? 48 8B 85 ?? ?? 00 00 F6 C3 01 74 04 83 48 {rules/cursor.secondary:d8} 01 0F BA E3 0A 73 07 81 48 ?? 00 04 00 00 0F BA E3 10 73 07 81 48 ?? 00 00 01 00 0F BA E3 08 73 07 81 48 ?? 00 01 00 00 48 8B 8D ?? ?? 00 00", "offset": 256 }
+      ]
+    },
+    "rules/AltarCursorMainReturn": {
+      "comment": "CursorFlags calls the main placement checks with rbx -> flags, rsi -> Access and rdi -> query. Its exact return matches the capture to this outer call.",
+      "find": [
+        { "scope": { "symbol": "rules/CursorFlags", "size": 128 }, "pattern": "4D 8B C8 4D 8B C6 88 44 24 20 48 8B F2 48 8B D9 E8 {rules/AltarCursorMain:rel32} 48 8B 8E ?? ?? 00 00 B2 07", "offset": 21 }
+      ]
+    },
+    "@rules/AltarCursorMainLayout": {
+      "comment": "At the helper entry, incoming rsp is saved in rax before pushes, rbp is incoming rsp minus 0x158, and rdi/rsi/r13 hold the flags/Access/query respectively.",
+      "find": [
+        { "scope": { "symbol": "rules/AltarCursorMain", "size": 64 }, "pattern": "48 8B C4 55 56 57 41 54 41 55 48 8D A8 {rules/altar.helper_frame:s32} 48 81 EC 30 02 00 00 81 21 ?? ?? ?? ?? 48 8B F9 49 8B 49 {rules/altar.query_item:d8} 4D 8B E9 4D 8B E0 48 8B F2 48 85 C9" }
+      ]
+    },
+    "rules/AltarPlacementCapture": {
+      "comment": "After the game computes both fixed-point bounds and orders all axes, before it checks both corners. The first corner is rbp + rules/altar.bounds, the second immediately follows it.",
+      "find": [
+        { "scope": { "symbol": "rules/AltarCursorMain", "size": 2048 }, "pattern": "48 89 4D 78 0F 82 ?? ?? ?? ?? 0F 2F E3 0F 82 ?? ?? ?? ?? 0F 2F FD 0F 82 ?? ?? ?? ?? 48 8B 8E {rules/altar.zones:d32} 48 8D 55 {rules/altar.bounds:d8} E8 ?? ?? ?? ?? 84 C0 74 14 48 8B 8E {rules/altar.zones:d32} 48 8D 55 {rules/altar.bounds_end:d8} E8 ?? ?? ?? ?? 84 C0 75 03 83 0F 02", "offset": 28 }
+      ]
+    },
+    "rules/AltarPlacementFinal": {
+      "comment": "CursorFlags' common epilogue after all checks, including collider occupancy, before it restores the flags/Access/query registers. Three pushes and a 0x140 frame leave the caller's rsp at rsp+0x160.",
+      "find": [
+        { "scope": { "symbol": "rules/CursorFlags", "size": 704 }, "pattern": "4C 8D 9C 24 {rules/altar.outer_locals:d32} 49 8B 5B 20 49 8B 73 28 49 8B 7B 30 49 8B E3 41 5F 41 5E 5D C3" }
+      ]
+    },
+    "rules/AltarRemovalInhibitor": {
+      "comment": "The shared removal check's conditional branch on the inhibitor result. rdi -> Access, rsi -> candidate with its WorldPosition. Earlier checks, including the target in the world's playable area, already ran.",
+      "find": [
+        { "scope": { "symbol": "rules/AltarRemovalLayout", "size": 256 }, "pattern": "48 8B 8F {rules/altar.removal_zones:d32} 48 8D 56 40 E8 ?? ?? ?? ?? 84 C0 0F 84 ?? ?? ?? ?? 48 8B 97 {rules/altar.removal_zones:d32} 4C 8D 46 {rules/altar.removal_point:d8} 41 B1 FF 89 5C 24 20 48 8D 8C 24 {rules/altar.removal_result:d32} E8 ?? ?? ?? ?? 80 BC 24 {rules/altar.removal_result:d32} 00 0F 85 ?? ?? ?? ?? 4D 85 FF", "offset": 55 }
+      ]
+    },
+    "rules/AltarRemovalLayout": {
+      "comment": "The same removal path checks the target handle and discriminant before sending the resolved target to a program lookup.",
+      "find": [
+        { "pattern": "48 8B 5E {rules/altar.removal_handle:d8} 48 85 DB 75 06 44 38 7E {rules/altar.removal_kind:d8} 74 06 44 38 7E {rules/altar.removal_kind:d8} 74 02 8B D8 48 8B 0F 8B D3 E8 ?? ?? ?? ?? 4C 8B 47 38" }
+      ]
+    },
+    "@rules/AltarRemovalTarget": {
+      "comment": "A post-epilogue branch of the removal check looks up the candidate's item by ID with the Access ItemRegistry. The comparison uses the same registry and same item offset.",
+      "find": [
+        { "scope": { "symbol": "rules/AltarRemovalInhibitor", "size": 448 }, "pattern": "49 8B E3 41 5F 41 5E 41 5C 5F 5E C3 48 8B 97 {rules/altar.removal_registry:d32} 8B 4E {rules/altar.removal_item:d8} E8 {items/ItemRegistryFind:rel32} 48 8B C8 E8" }
+      ]
+    },
+    "rules/ShroudDrain": {
+      "comment": "fog_resistance_update: the fog-type dispatch (movzx ecx, bl) after the safe-zone override; r15 = ProgramContext, bl = fog type (2 dangerous, 3 deadly drain FogResistance and run the death check), r13w / r12w = the current / max value slots, [rsp+fog.attr] = FogResistance, [rsp+fog.actor] = Actor",
+      "find": [
+        { "pattern": "48 8B 44 24 ?? 48 8D 95 ?? ?? 00 00 49 8B CF 0F B6 18 E8 ?? ?? ?? ?? 8B 08 FF C9 81 F9 FE 03 00 00 77 ?? 48 8B 4C 24 ?? 48 85 C9 74 ?? 0F B6 44 24 ?? 4C 8B 4C 24 ?? 4C 8B 44 24 ?? 48 8B 54 24 ?? 88 44 24 28 0F B7 44 24 ?? 66 89 44 24 20 E8 ?? ?? ?? ?? 48 8B 4C 24 {rules/fog.actor:d8} B2 0E E8 ?? ?? ?? ?? 84 C0 0F 45 DF 0F B6 CB 84 DB 0F 84 ?? ?? ?? ?? 83 E9 01 0F 84 ?? ?? ?? ?? 83 E9 01 0F 84 ?? ?? ?? ?? 83 F9 01 0F 85", "offset": 101 }
+      ]
+    },
+    "@rules/ShroudDrain.delta": {
+      "comment": "the deadly-fog branch reads the actual step duration before multiplying its drain by 100; the floor guard uses the same duration",
+      "find": [
+        { "scope": { "symbol": "rules/ShroudDrain", "size": 128 }, "pattern": "48 8D 95 ?? ?? 00 00 49 8B CF E8 {rules/StepDelta:rel32} 48 8B 4D D0 0F 57 C0 0F 57 F6 F2 48 0F 2A 00 F2 0F 59 C7 66 0F 5A C8 F3 41 0F 59 C9" }
+      ]
+    },
+    "@rules/ShroudDrain.attr": {
+      "comment": "the same program keeps its FogResistance component pointer at [rsp+fog.attr] (tested for its valid bit +6)",
+      "find": [
+        { "pattern": "48 8B 44 24 {rules/fog.attr:d8} 48 85 C0 0F 84 ?? ?? ?? ?? F6 40 06 01 0F 84 ?? ?? ?? ?? 48 8B 4D 00 48 85 C9 74 ?? 0F B6 45 FA" }
+      ]
+    },
+    "@rules/ShroudDrain.state": {
+      "comment": "the same program clears InFog (bit 13) in the Actor's state word first: its offset",
+      "find": [
+        { "pattern": "48 8B 44 24 ?? 48 81 A0 {rules/fog.state:d32} FF DF FF FF 48 8B 4D ?? 48 85 C9 74 ??" }
+      ]
+    },
+    "rules/GlideStep": {
+      "comment": "locomotion_execution's glide step (LocomotionState HangGliding 4), void(iterator*): the glider's thrust and drag on Velocity, in substeps; iterator +0 = ProgramContext; the died / hit event lists are checked first",
+      "find": [
+        { "pattern": "40 55 41 55 41 56 48 8D AC 24 ?? ?? ?? ?? 48 81 EC ?? ?? ?? ?? 4C 8B 29 48 8D 95 ?? ?? ?? ?? 4C 8B F1 49 8B CD E8 ?? ?? ?? ?? 49 8B 96 {rules/glide.died:d32} 41 B1 01 49 8B 8E {rules/glide.hits:d32} 44 8B 00 E8" }
+      ]
+    },
+    "@rules/GlideStep.abort": {
+      "comment": "the glide step's abort path hands its ActorInput slot to the abort function",
+      "find": [
+        { "pattern": "49 8B 8E {rules/glide.actor_input:d32} E8 ?? ?? ?? ?? 48 81 C4 ?? ?? ?? ?? 41 5E 41 5D 5D C3" }
+      ]
+    },
+    "@rules/GlideStep.xform": {
+      "comment": "the glide step turns (0,0,1) by the CurrentTransform's rotation (QuatRotate(float3* out, const Quaternion*, const float3*)) after reading the step's time (StepDelta(ctx, int64* out) -> ns)",
+      "find": [
+        { "pattern": "E8 {rules/StepDelta:rel32} F2 44 0F 10 ?? ?? ?? ?? ?? 4C 8D 44 24 ?? 49 8B 56 {rules/glide.xform:d8} 48 8D 4C 24 ?? 0F 57 C0 F3 0F 11 74 24 ?? F2 48 0F 2A 00 48 83 C2 {rules/xform.rotation:d8} F2 41 0F 59 ?? 66 44 0F 5A F8 0F 57 C0 0F 14 C7 F2 0F 11 44 24 ?? E8 {rules/QuatRotate:rel32} 49 8B 9E {rules/glide.dynloco:d32}" }
+      ]
+    },
+    "@rules/GlideStep.velocity": {
+      "comment": "the glide step's Velocity slot (float3*)",
+      "find": [
+        { "pattern": "E8 ?? ?? ?? ?? F3 0F 10 ?? ?? ?? ?? ?? F3 0F 10 ?? 24 ?? 49 8B 86 {rules/glide.velocity:d32} 48 8D 54 24" }
+      ]
+    },
+    "@rules/Loco.input": {
+      "comment": "locomotion_execution's PlayerInput slot (null for anything but a player) and the stick it reads",
+      "find": [
+        { "pattern": "48 8B 47 {rules/loco.player_input:d8} 0F C6 F6 C9 0F 29 74 24 ?? 66 0F 7F 74 24 ?? F2 0F 11 44 24 ?? 48 85 C0 74 ?? F3 0F 10 80 {rules/input.stick:d32} F3 44 0F 10 88" }
+      ]
+    },
+    "@rules/Input.mask": {
+      "comment": "PlayerInput's digital-input mask (the held bits, u64, follow at +8; Sprint = bit 53)",
+      "find": [
+        { "pattern": "CC 48 85 C9 74 ?? F6 81 {rules/input.mask:d32} 20 74 ?? B0 01 C3" }
+      ]
+    },
+    "@rules/Input.trigger": {
+      "comment": "the abort of an action (the glide's too): ActorInput's trigger u16 = 24 (ExternalAbortAndOverride)",
+      "find": [
+        { "pattern": "40 53 48 83 EC 20 48 8B D9 33 D2 48 83 C1 22 41 B8 56 01 00 00 E8 ?? ?? ?? ?? 0F 10 05 ?? ?? ?? ?? 66 C7 43 {rules/input.trigger:d8} 18 00" }
+      ]
+    },
+    "@rules/Input.stick": {
+      "comment": "the player control program after player_control_building_fly_mode (server 0xcd6c1, client 0x2e1721), unless the actor is Dead: ActorInput.desiredLocalMoveInput (+0x18c, float3) = (movementStick.x, 0, movementStick.y), PlayerInput.fromClient.movementStick (float2 at PlayerInput+0x2c0) - the stick's y is the local forward axis (W +1, S -1). Captures rules/input.stick again beside @rules/Loco.input, at the load of movementStick.x in rules/InputStickRead (which pins x +0x2c0 and y +0x2c4 literally): a locomotion capture that drifts from the control program's field makes the two captures disagree and turns rules.glide_stick off. Since 0.2.0-dev.32.14 one shape-neutral strategy scoped to that site (the REX byte of the r15 loads since 27054986 is outside it), so it resolves wherever the site does; before, two rbx-shape strategies matched server 26430253 only",
+      "find": [
+        { "scope": { "symbol": "rules/InputStickRead", "size": 24 }, "pattern": "0F 10 ?? {rules/input.stick:d32} F3" }
+      ]
+    },
+    "rules/InputStickRead": {
+      "comment": "rules.glide_stick's site, both stick fields literal (PlayerInput.fromClient.movementStick x +0x2c0 and y +0x2c4 into ActorInput.desiredLocalMoveInput +0x18c / +0x194), one strategy per build shape: server 26430253 and client 26430625, then server 27054986 (PlayerInput in r15, one REX byte more per load). @rules/Input.stick takes the second capture of rules/input.stick here (scoped to this site)",
+      "find": [
+        { "pattern": "84 C0 0F 85 ?? ?? ?? ?? F3 0F 10 83 C0 02 00 00 F3 0F 10 93 C4 02 00 00 41 0F 14 C7 F2 0F 11 87 8C 01 00 00 F3 0F 11 97 94 01 00 00" },
+        { "pattern": "84 C0 0F 85 ?? ?? ?? ?? F3 41 0F 10 87 C0 02 00 00 F3 41 0F 10 97 C4 02 00 00 41 0F 14 C7 F2 0F 11 87 8C 01 00 00 F3 0F 11 97 94 01 00 00" }
+      ]
+    },
+    "@rules/Input.camera": {
+      "comment": "player_deflect_parried_projectiles turns (0,0,1) by the player's camera orientation (PlayerInput.fromClient.camera, a Quaternion) before reading fromClientSettings.attackDirectionInput: the camera's forward, which a boosted glider takes its pitch from",
+      "find": [
+        { "pattern": "48 8B 5D ?? 4C 8D 85 ?? ?? 00 00 F2 0F 10 35 ?? ?? ?? ?? 48 8D 8D ?? ?? 00 00 8B 35 ?? ?? ?? ?? F2 0F 11 B5 ?? ?? 00 00 48 8D 53 {rules/input.camera_rot:d8} 89 B5 ?? ?? 00 00 E8 {rules/QuatRotate:rel32} 0F B6 8B {rules/input.attack_dir:d32}" }
+      ]
+    },
+    "rules/GlideGravity": {
+      "comment": "gravity_apply_velocity_actor: after the gravity strength (xmm6, PlayerLocomotion's rising/falling override) is chosen, at lea rdx / mov rcx,rdi before StepDelta; rdi = ProgramContext, the Actor at [rbp + (int8)grav.actor]",
+      "find": [
+        { "pattern": "48 8B 4D {rules/grav.actor:d8} 33 D2 E8 ?? ?? ?? ?? 84 C0 74 ?? 48 8B 45 ?? 80 78 50 00 74 ?? 80 78 49 00 74 ?? 0F 2F 78 34 0F 87 ?? ?? ?? ?? 48 8B 45 ?? 48 8B 55 ?? F3 0F 10 70 0C 48 85 D2 74 ?? 48 8B 4D ?? 48 85 C9 74 ?? 0F B6 45 ?? 4C 8B 4D ?? 4C 8B 45 ?? 48 8B 55 ?? 88 44 24 28 0F B7 45 ?? 66 89 44 24 20 E8 ?? ?? ?? ?? 48 8B 55 ?? 48 8B 45 ?? F3 0F 10 40 04 41 0F 2F C0 76 07 F3 0F 10 72 3C EB 05 F3 0F 10 72 40 48 8D 55 ?? 48 8B CF E8", "offset": 133 }
+      ]
+    },
+    "rules/GliderAllowed": {
+      "comment": "player_can_trigger_glider (each-program over PlayerState, no host-only bit: the server world and a client's prediction run it; server 0xc93a3, client 0x2de823 on 27054986/27063612): cl = the step's answer (1 = the glider may open: an item in the glider slot) right before it is compared with PlayerState's CanTriggerGlider bit (bit 6 of the dword at +0x34) and, when they differ, PlayerState is marked written and the bit flipped. At mov rdx,[rsp+..] after xor cl,cl (offset 2; both answers reach it); the iterator call after it pins rbx = the ProgramContext. docs/re/rules.md 7.2",
+      "find": [
+        { "pattern": "32 C9 48 8B 54 24 ?? 8B 42 ?? C1 E8 06 24 01 3A C1 74 ?? 48 8B 8C 24 ?? ?? ?? ?? 48 85 C9 74 ?? 0F B6 84 24 ?? ?? ?? ?? 4C 8B 8C 24 ?? ?? ?? ?? 4C 8B 84 24 ?? ?? ?? ?? 48 8B 94 24 ?? ?? ?? ?? 88 44 24 28 0F B7 84 24 ?? ?? ?? ?? 66 89 44 24 20 E8 ?? ?? ?? ?? 48 8B 54 24 ?? 83 72 ?? 40 41 B8 ?? ?? ?? ?? 48 8D 54 24 ?? 48 8B CB E8 ?? ?? ?? ?? 84 C0 0F 85", "offset": 2 }
+      ]
+    },
+    "rules/FallLimit": {
+      "comment": "gravity_apply_velocity_actor after gravity is applied: xmm6 = the top falling speed (positive, from PlayerLocomotion) right before it is negated (xorps xmm6,xmm9) and the Velocity's y is held to at least minus it (maxss; stored back). At mov rax,[rbp + grav.velocity] (offset 46); rdi = ProgramContext, the Actor at [rbp + (int8)grav.actor] as at rules/GlideGravity (same frame). Server 0xa2356, client 0x2a5dd6 (+46) on 27054986/27063612. docs/re/rules.md 7.3",
+      "find": [
+        { "pattern": "0F 28 F0 48 85 C9 74 ?? 0F B6 45 ?? 4C 8B 4D ?? 4C 8B 45 ?? 48 8B 55 ?? 88 44 24 28 0F B7 45 ?? 66 89 44 24 20 E8 ?? ?? ?? ?? 48 8B 4D ?? 48 8B 45 {rules/grav.velocity:d8} 41 0F 57 F1 F3 0F 5F 70 {rules/velocity.y:d8}", "offset": 46 }
+      ]
+    },
+    "rules/GlideStamina": {
+      "comment": "stamina_depletion_glider: this step's drain in xmm6 just before it is added to StaminaDepletion (mov rax,[rbp-0x78]; addss xmm6,[rax]); rdi = ProgramContext",
+      "find": [
+        { "pattern": "41 0F 28 F9 48 8D 95 ?? ?? ?? ?? 48 8B CF E8 ?? ?? ?? ?? 48 8B 4D ?? 0F 57 C0 F2 48 0F 2A 00 F2 41 0F 59 C2 66 0F 5A F0 F3 41 0F 59 F0 F3 0F 59 F7 48 85 C9 74 ?? 0F B6 45 ?? 4C 8B 4D ?? 4C 8B 45 ?? 48 8B 55 ?? 88 44 24 28 0F B7 45 ?? 66 89 44 24 20 E8 ?? ?? ?? ?? 48 8B 45 ?? F3 0F 58 30 F3 0F 11 30", "offset": 88 }
+      ]
+    },
+    "rules/GlideSteerInput": {
+      "comment": "actor_rotation (server 0x80720, client 0x26e620), its glider branch: the stick's forward axis (ActorInput.desiredLocalMoveInput.z, frame slot rbp + (int8)rot.actor_input) into edx, PlayerInput.fromClient.movementStickInputMode (frame slot rbp + (int8)rot.player_input, null for non-players: mode 0) into al, the pitch measured from the transform (+ = nose down) into xmm14; then the pitch target by mode: 1 = z x 90 degrees, 0 = xmm14 + pitchAngleSpeed x deg2rad x z x dt (xmm10). Server 0x815a6, client 0x26f4a6",
+      "find": [
+        { "pattern": "48 8B 45 {rules/rot.actor_input:d8} F3 44 0F 10 74 24 ?? F3 44 0F 59 D8 45 0F 28 C6 F2 0F 10 80 ?? ?? ?? ?? 8B 90 {rules/rot.move_z:d32} 48 8B 45 {rules/rot.player_input:d8} F2 0F 11 85 ?? ?? ?? ?? 48 85 C0 74 07 0F B6 80 {rules/input.stick_mode:d32} F3 0F 10 87 {rules/glider.yaw_speed:d32} F3 0F 10 0D ?? ?? ?? ?? F3 44 0F 10 8D ?? ?? ?? ?? F3 44 0F 10 95 ?? ?? ?? ?? F3 44 0F 10 7C 24 ?? F3 0F 59 C1 41 0F 28 FF 0F B6 C8 F3 41 0F 59 C1 F3 41 0F 59 C2 F3 0F 5C F8 84 C0 74 15 83 F9 01 75 31 66 44 0F 6E C2 F3 44 0F 59 05 ?? ?? ?? ?? EB 21 F3 44 0F 10 87 {rules/glider.pitch_speed:d32} F3 44 0F 59 C1 66 0F 6E C2 F3 44 0F 59 C0 F3 45 0F 59 C2 F3 45 0F 58 C6" }
+      ]
+    },
+    "rules/GlideSteer": {
+      "comment": "the same branch at the roll-rate load (movss xmm2, [rdi + glider.roll_speed]), after the pitch step: xmm6 = clamp(target, 5, 80 degrees) - xmm14, bounded to +/- xmm2 = pitchAngleSpeed x deg2rad x dt (the game's max step; a negative or zero rate gives a step away from the target or none); the program later rebuilds the orientation from xmm14 + xmm6. The literal bytes pin these registers. Server 0x818f1, client 0x26f7f1 (offset 83); docs/re/rules.md 7",
+      "find": [
+        { "scope": { "symbol": "rules/GlideSteerInput", "size": 1024 }, "pattern": "F3 0F 10 97 {rules/glider.pitch_speed:d32} F3 41 0F 5C F6 F3 0F 59 D4 F3 41 0F 58 FF 0F 28 CE F3 41 0F 59 D2 41 0F 57 CD 0F 28 C6 F3 0F 5F C1 0F 2F C2 76 25 41 0F 2E F4 7A 08 75 06 41 0F 28 F4 EB 13 44 0F 2F E6 76 0A F3 0F 10 35 ?? ?? ?? ?? EB 03 0F 28 F3 F3 0F 59 F2 F3 0F 10 97 {rules/glider.roll_speed:d32}", "offset": 83 }
+      ]
+    },
+    "@rules/GlideSteer.ctx": {
+      "comment": "the same function passes its ProgramContext home slot (rbp + rot.ctx, the prologue's [rsp+8]) to CurrentEntityId 0x710 bytes after the hook; the call target is captured as rules/GlideSteerEntityId and must be rules/CurrentEntityId",
+      "find": [
+        { "scope": { "symbol": "rules/GlideSteer", "size": 2048 }, "pattern": "48 8B 8D {rules/rot.ctx:d32} 48 8D 95 ?? ?? ?? ?? 48 C7 85 ?? ?? ?? ?? 00 00 80 3F C7 85 ?? ?? ?? ?? 00 00 00 00 C7 85 ?? ?? ?? ?? 00 00 00 00 48 C7 85 ?? ?? ?? ?? 00 00 80 3F 48 C7 85 ?? ?? ?? ?? 00 00 00 00 C7 85 ?? ?? ?? ?? 00 00 80 3F E8 {rules/GlideSteerEntityId:rel32}" }
+      ]
+    },
+    "rules/ApplyMaterials": {
+      "comment": "takes (r8 1) or gives (r8 0) a building action's materials list {ptr, count} of 0x18-byte entries (item +0x10, count +0x14) through the cost context's inventory transaction (+8; mode byte +0)",
+      "find": [
+        { "pattern": "40 55 56 48 83 EC 78 48 8B F2 48 8B E9 0F B6 11 85 D2 0F 84 ?? ?? 00 00 83 EA 01 74 ?? 83 FA 01 74 ?? 32 C0" }
+      ]
+    },
+    "rules/UpgradeStoragePaid": {
+      "comment": "the return address of the storage-chest upgrade's own call to the inventory payment (UpgradeStorageAction, the function that logs '[UpgradeStorageAction] Could not find recipe info'); the payment is (transaction, costs {ptr, count}, owner, multiplier, extra) -> 0 when paid. docs/re/rules.md 3.",
+      "find": [
+        { "pattern": "48 89 74 24 20 E8 {rules/InventoryPay:rel32} 85 C0 48 8D 8D ?? ?? ?? ?? 40 0F 94 C7 45 33 C0 33 D2 E8", "offset": 10 }
+      ]
+    },
+    "rules/TerrainDamage": {
+      "comment": "damage of one terraforming hit on one material: setup[hardness] x the server's miningDamageFactor x the class modifier -> {u8 error; u32; float damage}",
+      "find": [
+        { "pattern": "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 30 48 8B D9 0F 29 74 24 20 0F B6 4C 24 60 49 8B F8 41 0F B6 F1 85 C9" }
+      ]
+    },
+    "rules/RecipePaid": {
+      "comment": "creative free crafting: the recipe function's payment (flag 0x10 skips it, flag 0x40 takes the second payer, else rules/InventoryPay); this is the return address of the first call, the second call returns 7 bytes later. Server 26430253 0x19a28c, client 26430625 0x3f8fec (docs/re/creative-mode-146.md Part 3, section 3)",
+      "find": [
+        { "scope": { "symbol": "items/RecipeApply", "size": 256 }, "pattern": "A8 40 75 07 E8 {rules/InventoryPay:rel32} EB 05 E8 {rules/RecipePayAlt:rel32} 85 C0 0F 85", "offset": 9 }
+      ]
+    },
+    "rules/AmmoConsumed": {
+      "comment": "creative kept consumables: the spawn path's consume, InventoryRemoveItems(out, tx, actor, used item, slot, 1); the return address of that call (server 0x42665, client 0x2252a5)",
+      "find": [
+        { "pattern": "C7 44 24 28 01 00 00 00 48 8D 95 ?? ?? 00 00 44 8B CF 4C 89 7C 24 20 48 8D 8D ?? ?? 00 00 44 8B 00 E8 ?? ?? ?? ?? 80 BD ?? ?? 00 00 00", "offset": 38 }
+      ]
+    },
+    "rules/CostConsumed": {
+      "comment": "creative kept consumables: PayUsageCost's consume (staff ammunition), InventoryRemoveItems(out, tx, actor, cost item, slot, 1); the return address of that call (server 0x41255, client 0x223e95)",
+      "find": [
+        { "pattern": "45 8B 4C 24 08 48 8D 95 ?? ?? 00 00 C7 44 24 28 01 00 00 00 48 8D 4C 24 30 48 89 5C 24 20 44 8B 00 E8 ?? ?? ?? ?? 44 38 6C 24 30", "offset": 38 }
+      ]
+    },
+    "rules/LocoNextState": {
+      "comment": "character flight: LocoNextState(ctx, actor, DynamicLocomotion*, ...), locomotion_state's decision of the next LocomotionState; it keeps BuildingFlying (11) before any other test",
+      "find": [
+        { "pattern": "48 89 5C 24 10 48 89 6C 24 18 48 89 7C 24 20 41 56 48 83 EC 40 41 80 78 {rules/loco.state:d8} 0B 49 8B E9 49 8B F8 48 8B DA 4C 8B F1 75 ?? B0 0B" }
+      ]
+    },
+    "rules/LocoStateWrite": {
+      "comment": "character flight: locomotion_state right after LocoNextState returns (al = the next state, before it is written to DynamicLocomotion.state); rsi = ProgramContext, the Actor at [rsp + loco.actor], DynamicLocomotion at [rbp + loco.dynloco] (server 0x1e043f, client 0x440b7f)",
+      "find": [
+        { "pattern": "48 8B 54 24 {rules/loco.actor:d8} 48 8B 4D ?? 41 0F B6 78 {rules/loco.state:d8} 48 89 44 24 30 48 8B 44 24 ?? 48 89 44 24 28 48 8B 44 24 ?? 48 89 44 24 20 E8 {rules/LocoNextState:rel32} 48 8B 55 {rules/loco.dynloco:d8} 0F B6 D8 38 5A", "offset": 44 }
+      ]
+    },
+    "rules/FlightGravity": {
+      "comment": "character flight: gravity_apply_velocity_actor right after the step's time is read (xmm6 = the gravity strength, rdi = ProgramContext); after the glider's own site, no shared bytes (server 0xa0f1f, client 0x2a364f)",
+      "find": [
+        { "pattern": "F3 0F 10 72 40 48 8D 55 ?? 48 8B CF E8 ?? ?? ?? ?? 48 8B 4D ?? 48 8B 18 48 8B 45 ?? F2 0F 10 00 8B 70 08", "offset": 17 }
+      ]
+    },
+    "@rules/FlightGravity.actor": {
+      "comment": "the same function's grounded test: the Actor slot, rbp + (int8)",
+      "find": [
+        { "pattern": "48 8B 4D {rules/flight.grav_actor:d8} 33 D2 E8 {rules/ActorStateTest:rel32} 84 C0 74 ?? 48 8B 45 ?? 80 78 50 00 74 ?? 80 78 49 00 74 ?? 0F 2F 78 34" }
+      ]
+    },
+    "rules/FlightMover": {
+      "comment": "character flight: locomotion_execution's BuildingFlying mover, void(iterator*): steers Velocity toward DynamicLocomotion.inputVelocity in three dimensions (the building spark's mover)",
+      "find": [
+        { "pattern": "48 8B C4 48 89 58 10 48 89 68 18 48 89 70 20 57 41 56 41 57 48 81 EC D0 00 00 00 0F 29 70 D8 48 8D 50 08 0F 29 78 C8 48 8B F1 48 8B 09" }
+      ]
+    },
+    "@rules/FlightMover.dynloco": {
+      "comment": "the mover's DynamicLocomotion slot (inputVelocity at +0)",
+      "find": [
+        { "scope": { "symbol": "rules/FlightMover", "size": 400 }, "pattern": "48 8B 86 {rules/flight.dynloco:d32} F2 44 0F 10 08 44 8B 78 08" }
+      ]
+    },
+    "@rules/FlightMover.actor": {
+      "comment": "the mover's Actor slot (its acceleration row from the Strafing and InSneakMode flags)",
+      "find": [
+        { "scope": { "symbol": "rules/FlightMover", "size": 512 }, "pattern": "48 8B 7E {rules/flight.actor:d8} B2 35 48 8B CF E8 {rules/ActorStateTest:rel32} B2 15 0F B6 D8 48 8B CF E8" }
+      ]
+    },
+    "@rules/FlightMover.locomotion": {
+      "comment": "the mover's Locomotion slot: the movement config whose springAccelerationConfig rows the mover steers with (the slot is read once, for the row only; rules_sigdb_test.py checks it)",
+      "find": [
+        { "scope": { "symbol": "rules/FlightMover", "size": 512 }, "pattern": "48 8B 8E ?? ?? ?? ?? 48 8B 6E {rules/flight.locomotion:d8} 48 85 C9 74" }
+      ]
+    },
+    "@rules/FlightMover.rows": {
+      "comment": "the mover's spring-acceleration row: Locomotion + flight.spring_rows + 16 x (InSneakMode + 2 x Strafing), i.e. velocityDefault, velocityCrouched, strafingDefault, strafingCrouched. The crouched and strafing rows of a player's body hold -1 (no steering) for sprint and braking, so Kiln's flight steers with velocityDefault in every slot (flight.cpp)",
+      "find": [
+        { "scope": { "symbol": "rules/FlightMover", "size": 640 }, "pattern": "48 8B 7E ?? B2 35 48 8B CF E8 ?? ?? ?? ?? B2 15 0F B6 D8 48 8B CF E8 ?? ?? ?? ?? 48 8B 56 ?? 0F 28 DF 0F B6 C8 48 8B 86 ?? ?? ?? ?? 48 89 44 24 28 F3 0F 11 74 24 20 4C 8D 04 59 49 C1 E0 04 48 8D 4C 24 40 49 83 C0 {rules/flight.spring_rows:d8} 4C 03 C5 E8" }
+      ]
+    },
+    "rules/FlightPoseState": {
+      "comment": "character flight's look (since 0.2.0-dev.32.37): locomotion_animation right after it reads DynamicLocomotion.state into esi (rax = DynamicLocomotion*, r12 = ProgramContext), before its small adjustments (Sliding, Falling and Flying shown as Walking on the ground) and the switch that picks the animation state. The switch's jump table covers 0..10; BuildingFlying (11) takes the default branch it shares with ClimbingLadder, which writes no animation state, so the graph kept the last jump's or action's state (docs/re/rules.md 10). DynamicLocomotion at [rbp + anim.dynloco] (server 27235125 0x1dad7f, client 27234833 0x43d6cf)",
+      "find": [
+        { "pattern": "48 8B 45 {rules/anim.dynloco:d8} 4C 8B 75 ?? 0F B6 70 {rules/loco.state:d8} 40 80 FE 01 75 ?? 48 8B 45 ?? 80 B8 ?? ?? ?? ?? 00 74 ?? EB ?? 40 80 FE 02", "offset": 12 }
+      ]
+    },
+    "@rules/FlightPoseState.actor": {
+      "comment": "the same pass's dead test (ActorStateTest(actor, Dead 7)): the Actor slot, rbp + (int8) (0 on every pinned build)",
+      "find": [
+        { "scope": { "symbol": "rules/FlightPoseState", "size": 4096 }, "pattern": "48 8B 4D {rules/anim.actor:d8} B2 07 E8 {rules/ActorStateTest:rel32} 84 C0 0F 85" }
+      ]
+    },
+    "@rules/FlightPoseState.graph": {
+      "comment": "since 0.2.0-dev.32.37 (flight-anim-2): the same pass's animation graph input (rules/FlightPoseMode's pose fix-up, flight_pose.cpp): the ServerAnimationGraphInput slot rbp + anim.graph_input (0xf8; the pass loads it into r14 and adds anim.inputs, AnimationGraphInputs +0x10, before it writes the float inputs) and BaseAnimationGraphInput.animationStateId (+0x22c, the compare before the pass's own state write). Server 27235125 / client 27234833: the function's tail, 0x3ac8 and 0x388c past rules/FlightPoseState",
+      "find": [
+        { "scope": { "symbol": "rules/FlightPoseState", "size": 20480 }, "pattern": "4C 8B B5 {rules/anim.graph_input:d32} 48 8B 8D ?? ?? ?? ?? 49 83 C6 {rules/anim.inputs:d8} 48 85" },
+        { "scope": { "symbol": "rules/FlightPoseState", "size": 20480 }, "pattern": "41 39 9E {rules/anim.state_id:d32} 74 ?? 4D 8B C4 8B D3 49 8B CE E8" }
+      ]
+    },
+    "@rules/FlightPoseState.levitate": {
+      "comment": "since 0.2.0-dev.32.38, docs/re/rules.md 10.2. Diving's 32-bit action guard, the Falling branch's non-aim animationStateId, the PrimaryAnimationSet id writer, the four-slot id setter and server_clear_animation_graph_inputs clearing those slots. All five are required only for Levitate. The setter and the per-pass clear must agree on anim.ids relative to AnimationGraphInputs. No additional hook.",
+      "find": [
+        { "scope": { "symbol": "rules/FlightPoseState", "size": 8192 }, "pattern": "48 8B 5D 00 44 0F 28 D0 F3 44 0F 59 D6 83 BB {rules/anim.action:d32} 00 0F 85 ?? ?? ?? ?? 48 8B 45 ?? F2 0F 10 00" },
+        { "scope": { "symbol": "rules/FlightPoseState", "size": 16384 }, "pattern": "80 39 01 BA B4 9C FB 1D 0F 10 8D ?? ?? ?? ?? 48 8D 8D ?? ?? ?? ?? B8 {rules/anim.levitate:d32} 0F 29 85 ?? ?? ?? ?? 0F 45 D0" },
+        { "pattern": "44 8B 05 ?? ?? ?? ?? 48 8B 4B 50 BA 46 FE 87 62 E8 ?? ?? ?? ?? 48 8B 43 38 0F B6 48 01 85 C9" },
+        { "pattern": "4C 8D 89 {rules/anim.ids:d32} 44 8B D0 4D 8B D9 41 39 13 74 ?? 49 FF C2 49 83 C3 08 49 83 FA 04 72 ?? 41 83 39 00" },
+        { "pattern": "49 89 80 50 01 00 00 41 0F 11 80 {rules/anim.ids:d32} 41 0F 11 88 68 01 00 00 41 0F 11 88 78 01 00 00 41 B8 38 00 00 00 E8" }
+      ]
+    },
+    "@rules/FlightPoseState.motion": {
+      "comment": "since 0.2.0-dev.32.37 (flight-anim-2): the same pass's CurrentTransform local rbp + anim.xform (int8, -0x70: the iterator's CurrentTransform, copied there before the state is read and only read after; the Diving branch reads its quaternion at xform.rotation, x y z w) and Velocity slot rbp + anim.velocity (0x70; the Swimming branch's speed test). The lean of a flying character (flight_pose.cpp) is its velocity's sideways part in that rotation",
+      "find": [
+        { "scope": { "symbol": "rules/FlightPoseState", "size": 8192 }, "pattern": "83 B8 ?? ?? ?? ?? 00 0F 85 ?? ?? ?? ?? 48 8B 45 {rules/anim.velocity:d8} F2 0F 10 00 F3 0F 10 48 08" },
+        { "scope": { "symbol": "rules/FlightPoseState", "size": 8192 }, "pattern": "49 8D 8E ?? ?? ?? ?? EB ?? 4C 8B 6D {rules/anim.xform:d8} 48 8D 8D ?? ?? ?? ?? 48 8B 55 ?? 45 0F 28 ?? F3 41 0F 10 45 ?? F3 41 0F 10 4D ?? F3 45 0F 10 5D ?? F3 45 0F 59 5D ?? F3 45 0F 10 7D ?? F3 45 0F 59 7D {rules/xform.rotation:d8}" }
+      ]
+    },
+    "rules/FlightPoseMode": {
+      "comment": "character flight's look: locomotion_animation right before the call that turns DynamicLocomotion.state (cl) into its locomotion-mode id input (hash 0xd0094953: default, Flying, HangGliding, Swimming, Diving; the player's graph turns feet IK off and picks the evade and teleport variants by it). DynamicLocomotion at [rbp + anim.dynloco] (server 27235125 0x1df983, client 27234833 0x4422d3)",
+      "find": [
+        { "pattern": "48 8B 4D {rules/anim.dynloco:d8} 0F B6 49 {rules/loco.state:d8} E8 ?? ?? ?? ?? 44 8B C0 BA 53 49 09 D0", "offset": 8 }
+      ]
+    },
+    "rules/FlightRangedGate": {
+      "comment": "character flight's actions (since 0.2.0-dev.32.37): server_player_ranged_weapon's readiness test bool(iterator*) (blocked when false: dead, sky diving, sliding, or neither Grounded nor already InRangeCombat 25), right after its Grounded test returns (al); rsi = the iterator (its first qword the ProgramContext, DynamicLocomotion at [rsi + ranged.dynloco], the Actor's record at [rsi + 0x78]). A staff cast, a bow draw and a wand attack start from this test (server 27235125 0x210de1, client 27234833 0x47adb1)",
+      "find": [
+        { "pattern": "48 8B 46 {rules/ranged.dynloco:d8} 80 78 {rules/loco.state:d8} 01 74 ?? 48 8B CF E8 ?? ?? ?? ?? 48 8B C8 E8 ?? ?? ?? ?? 84 C0 75 ?? 48 8D 4E 78 E8 ?? ?? ?? ?? 48 8B C8 33 D2 E8 ?? ?? ?? ?? 84 C0 75 ?? 48 8D 4E 78 E8 ?? ?? ?? ?? 48 8B C8 B2 19 E8 {rules/ActorStateTest:rel32}", "offset": 49 }
+      ]
+    },
+    "rules/ResolveActorCollider": {
+      "comment": "NoClip: resolve_actor_collider's per-entity step, void(ctx, iterator*, InertialFrame* own, InertialFrame* platform, then four pointers into the iterator and a null). The 6th argument (rsi) is the iterator's Actor slot; from it the MovementCollider write record is at +resolve.collider. The step's first test is MovementCollider.isEnabled (+collider.enabled): 0 branches to rules/ResolveActorColliderOff (captured here from the branch itself, checked below), which clears the collision results and returns, so the position stays where the velocity program put it. The frame bytes are kept exact: they are what makes rsi the 6th argument (server 0x95890, client 0x283ba0)",
+      "find": [
+        { "pattern": "4C 89 4C 24 20 4C 89 44 24 18 48 89 54 24 10 48 89 4C 24 08 55 53 56 57 41 54 41 55 41 56 41 57 48 8D AC 24 38 FA FF FF 48 81 EC C8 06 00 00 48 8B B5 38 06 00 00 4C 8B F1 48 8B 8D 48 06 00 00 4D 8B E9 4C 8B A5 30 06 00 00 48 8B DA 48 8D BE {rules/resolve.collider:d32} 48 8B 41 10 4C 8B 3F 48 89 85 ?? ?? ?? ?? 48 8B 41 18 48 89 85 ?? ?? ?? ?? 41 80 7F {rules/collider.enabled:d8} 00 49 8B 44 24 08 48 89 45 ?? 0F 84 {rules/ResolveActorColliderOff:rel32}" }
+      ]
+    },
+    "@rules/ResolveActorCollider.off": {
+      "comment": "where that test's branch goes when isEnabled is 0 (captured above), and that it is the exit NoClip relies on, byte for byte: if the results are set (MovementCollider +collider.results_set), mark the component written and unset them; then the function's epilogue. Nothing else: no trace, no write to the position. The scope is exactly the pattern's length, so it must match at the branch's target",
+      "find": [
+        { "scope": { "symbol": "rules/ResolveActorColliderOff", "size": 59 }, "pattern": "41 80 7F {rules/collider.results_set:d8} 00 74 E5 48 8B 4F 28 48 85 C9 74 22 0F B6 47 22 4C 8B 4F 18 4C 8B 47 10 48 8B 57 08 88 44 24 28 0F B7 47 20 66 89 44 24 20 E8 ?? ?? ?? ?? 48 8B 07 C6 40 {rules/collider.results_set:d8} 00 EB B1" }
+      ]
+    },
+    "@rules/ResolveActorCollider.dynloco": {
+      "comment": "the same step's DynamicLocomotion write record (an optional component: the step tests the data pointer for null right here)",
+      "find": [
+        { "scope": { "symbol": "rules/ResolveActorCollider", "size": 640 }, "pattern": "48 8D 8E {rules/resolve.dynloco:d32} 8B 1D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 85 C0" }
+      ]
+    },
+    "@rules/ResolveActorCollider.ready": {
+      "comment": "since 0.2.0-dev.32.17 (ProtectedTeleport, GitHub #183): the same step's second test, MovementCollider.isWorldColliderReady (+collider.ready; r15 is the MovementCollider data the scope's pattern loads from the +resolve.collider record): not 0 runs the sweep, 0 holds the position at LastTransform's (the voxels round the entity are not loaded). The byte the game itself writes in movement_collider and reads here; kiln.rules reads it, never writes it (server 0x95927, client 0x283c37)",
+      "find": [
+        { "scope": { "symbol": "rules/ResolveActorCollider", "size": 256 }, "pattern": "48 8B 46 38 48 85 C0 74 0D 80 B8 ?? ?? ?? ?? 00 0F 85 ?? ?? ?? ?? 41 80 7F {rules/collider.ready:d8} 00 0F 29 B4 24 ?? ?? ?? ?? 0F 29 BC 24 ?? ?? ?? ?? 75 ??" }
+      ]
+    },
+    "rules/ComponentUsage": {
+      "comment": "since 0.2.0-dev.32.17 (ProtectedTeleport, GitHub #183): a probe, nothing hooked or called. The scheduler's per-program pass that sets each component type's usage byte (descriptor +usage.byte) from one program entry (rdx): r11d = the entry's flags (+0x20) & 1, the client-world program bit (sigdb/programs flags 0x1); then ebp 4, r14d 1, edi 2, the client values @rules/ComponentUsage.bits picks with cmovne. Pinned literal: what a landing read on a game relies on, that the client world's TeleportCount is the server's (server 0x68ff50, client 0x9f3db0)",
+      "find": [
+        { "pattern": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 41 57 44 8B 5A 20 45 33 FF 41 83 E3 01 4C 8B D2 48 8B F1 45 8B CF BD 04 00 00 00 41 BE 01 00 00 00 4C 39 79 10 0F 86 ?? ?? ?? ?? 41 8B DF BF 02 00 00 00" }
+      ]
+    },
+    "@rules/ComponentUsage.bits": {
+      "comment": "since 0.2.0-dev.32.17: the same pass's bits, every list offset and value literal. A type the program reads (read +0x30, read_opt +0x80, with +0x5e0 of the entry: its access record at +0x30) gets 1 from a client-world program, else 8; a template read (+0xd0, +0x120) 4, else 0x20; a write (write +0x2e0, write_opt +0x330) 2, else 0x10. So TeleportCount, read by the client world's render_transform_with_teleport and written by the server's teleport program, has bits 1 and 0x10 (rules_sigdb_test check_landing reads both from each build's sigdb/programs record) (server 0x68ffa0, client 0x9f3e00)",
+      "find": [
+        { "scope": { "symbol": "rules/ComponentUsage", "size": 320 }, "pattern": "4C 8B 46 08 49 8B D1 48 C1 EA 06 49 8B C9 83 E1 3F 4C 03 C3 49 8B 44 D2 30 48 D3 E8 41 84 C6 75 20 49 8B 84 D2 80 00 00 00 48 D3 E8 41 84 C6 75 10 49 8B 84 D2 E0 05 00 00 48 D3 E8 41 84 C6 74 13 45 85 DB B8 08 00 00 00 41 0F 45 C6 41 08 80 {rules/usage.byte:d32} 49 8B 84 D2 D0 00 00 00 48 D3 E8 41 84 C6 75 10 49 8B 84 D2 20 01 00 00 48 D3 E8 41 84 C6 74 12 45 85 DB B8 20 00 00 00 0F 45 C5 41 08 80 {rules/usage.byte:d32} 49 8B C1 41 0F B6 C9 48 C1 E8 06 49 8B 94 C2 E0 02 00 00 48 D3 EA 41 84 D6 75 17 49 8B C1 48 C1 E8 06 49 8B 94 C2 30 03 00 00 48 D3 EA 41 84 D6 74 12 45 85 DB B8 10 00 00 00 0F 45 C7 41 08 80 {rules/usage.byte:d32}" }
+      ]
+    },
+    "@rules/ComponentUsage.replicated": {
+      "comment": "since 0.2.0-dev.32.17: a probe. After that pass has run over every program, the registry gets the replication bit (+usage.replicated, world/registry.replicated) of each type whose usage has 0x10 and 1: written by a server program and read by a client one. A tracked write of such a type queues the entity for the client channel, so the client world's copy follows the server's (docs/re/network.md 'Channel sets'). The tests' literal bytes are the rule (server 0x68fea1, client 0x9f3d01)",
+      "find": [
+        { "pattern": "4C 8B 47 08 4D 03 C1 41 0F B6 80 {rules/usage.byte:d32} A8 10 74 ?? A8 01 74 ?? 48 8B CB 48 8B C3 48 C1 E8 06 83 E1 3F 48 8D 14 C7 48 8B 82 {rules/usage.replicated:d32} 48 0F AB C8 48 89 82 {rules/usage.replicated:d32}" }
+      ]
+    },
+    "rules/BuffConsumed": {
+      "comment": "creative kept consumables: ApplyBuffEvent's consume in actor_apply_buff (food, drinks, potions, bandages: the used item goes before the buff), InventoryRemoveItems(out, tx, actor, used item, slot, 1); the return address of that call (server 0x76189, client 0x263049)",
+      "find": [
+        { "pattern": "C7 44 24 28 01 00 00 00 48 8D 95 ?? ?? 00 00 44 8B CF 48 89 5C 24 20 48 8D 4C 24 ?? 44 8B 00 E8 ?? ?? ?? ?? 40 38 74 24", "offset": 36 },
+        { "pattern": "C7 44 24 28 01 00 00 00 44 8B 00 48 8D 95 10 03 00 00 44 8B CF 48 89 5C 24 20 48 8D 4C 24 68 E8 ?? ?? ?? ?? 40", "offset": 36 }
+      ]
+    }
+  },
+  "constants": {
+    "rules/fly.actor": { "min_votes": 1 },
+    "rules/fly.entity": { "min_votes": 1 },
+    "rules/cursor.actor": { "min_votes": 1 },
+    "rules/cursor.cctx": { "min_votes": 1 },
+    "rules/cursor.primary": { "min_votes": 1 },
+    "rules/cursor.secondary": { "min_votes": 1 },
+    "rules/fog.actor": { "min_votes": 1 },
+    "rules/fog.attr": { "min_votes": 1 },
+    "rules/fog.state": { "min_votes": 1 },
+    "rules/glide.died": { "min_votes": 1 },
+    "rules/glide.hits": { "min_votes": 1 },
+    "rules/glide.actor_input": { "min_votes": 1 },
+    "rules/glide.xform": { "min_votes": 1 },
+    "rules/xform.rotation": { "min_votes": 1 },
+    "rules/glide.dynloco": { "min_votes": 1 },
+    "rules/glide.velocity": { "min_votes": 1 },
+    "rules/loco.player_input": { "min_votes": 1 },
+    "rules/input.stick": { "min_votes": 1 },
+    "rules/input.mask": { "min_votes": 1 },
+    "rules/input.trigger": { "min_votes": 1 },
+    "rules/grav.actor": { "min_votes": 1 },
+    "rules/grav.velocity": { "min_votes": 1 },
+    "rules/velocity.y": { "min_votes": 1 },
+    "rules/loco.actor": { "min_votes": 1 },
+    "rules/loco.dynloco": { "min_votes": 1 },
+    "rules/loco.state": { "min_votes": 2 },
+    "rules/flight.grav_actor": { "min_votes": 1 },
+    "rules/flight.dynloco": { "min_votes": 1 },
+    "rules/flight.actor": { "min_votes": 1 },
+    "rules/flight.locomotion": { "min_votes": 1 },
+    "rules/flight.spring_rows": { "min_votes": 1 },
+    "rules/anim.dynloco": { "min_votes": 2 },
+    "rules/anim.actor": { "min_votes": 1 },
+    "rules/anim.graph_input": { "min_votes": 1 },
+    "rules/anim.inputs": { "min_votes": 1 },
+    "rules/anim.state_id": { "min_votes": 1 },
+    "rules/anim.action": { "min_votes": 1 },
+    "rules/anim.levitate": { "min_votes": 1 },
+    "rules/anim.ids": { "min_votes": 2 },
+    "rules/anim.xform": { "min_votes": 1 },
+    "rules/anim.velocity": { "min_votes": 1 },
+    "rules/ranged.dynloco": { "min_votes": 1 },
+    "rules/resolve.collider": { "min_votes": 1 },
+    "rules/resolve.dynloco": { "min_votes": 1 },
+    "rules/collider.enabled": { "min_votes": 1 },
+    "rules/collider.results_set": { "min_votes": 2 },
+    "rules/collider.ready": { "min_votes": 1 },
+    "rules/usage.byte": { "min_votes": 2 },
+    "rules/usage.replicated": { "min_votes": 1 },
+    "rules/glider.yaw_speed": { "min_votes": 1 },
+    "rules/glider.pitch_speed": { "min_votes": 2 },
+    "rules/glider.roll_speed": { "min_votes": 1 },
+    "rules/rot.actor_input": { "min_votes": 1 },
+    "rules/rot.player_input": { "min_votes": 1 },
+    "rules/rot.move_z": { "min_votes": 1 },
+    "rules/input.stick_mode": { "min_votes": 1 },
+    "rules/rot.ctx": { "min_votes": 1 },
+    "rules/input.camera_rot": { "value": 64 },
+    "rules/input.attack_dir": { "min_votes": 1 },
+    "rules/terraform.arg_root": { "value": 0, "comment": "the Terraforming native's (gameplay/TerraformImpact) arguments in args[] order (tools/impact/data/natives.json \"terraforming\", argc 9; the function reads [rdx+4*i] in this order): root ecs.EntityId. Since 0.2.0-dev.32.16 (tool tuning, tuning.cpp); each is used only when its variable has the native's impact type" },
+    "rules/terraform.arg_type": { "value": 2, "comment": "type: TerraformingType (1 byte)" },
+    "rules/terraform.arg_damage": { "value": 3, "comment": "damage: impact.DamageTerraformingSetup (20 bytes)" },
+    "rules/terraform.arg_range": { "value": 5, "comment": "range: float32, the radius of Remove, Overgrowth*, Decay* (and of Flatten without rangeFlatten)" },
+    "rules/terraform.arg_range_flatten": { "value": 7, "comment": "rangeFlatten: float32, Flatten and FlattenHorizontal's radius when bound" },
+    "rules/terraform.arg_transform": { "value": 1, "comment": "transform: WorldTransform, the hit's point (its position, 32.32 fixed point); the tool radius reach check (a larger hit never reaches a base or Kiln zone its point could not)" }
+  },
+  "features": {
+    "rules.fly": {
+      "symbols": ["rules/FlyGate", "@rules/FlyGate.actor", "@rules/FlyGate.entity", "rules/ActorStateTest", "rules/CurrentEntityId", "items/JobStorage"],
+      "constants": ["rules/fly.actor", "rules/fly.entity", "storage.kind"]
+    },
+    "rules.zone": {
+      "symbols": ["rules/ZoneFlag", "rules/CurrentEntityId", "items/JobStorage"],
+      "constants": ["storage.kind"]
+    },
+    "rules.cursor": {
+      "symbols": ["rules/CursorFlags", "rules/CursorFlagsStored", "rules/CurrentEntityId", "items/JobStorage"],
+      "constants": ["rules/cursor.actor", "storage.kind"]
+    },
+    "rules.cursor_occupied": {
+      "symbols": ["rules/CursorFlags", "rules/CursorFlagsOccupied", "rules/CurrentEntityId", "items/JobStorage"],
+      "constants": ["rules/cursor.actor", "storage.kind"]
+    },
+    "rules.cursor_reported": {
+      "symbols": ["rules/CursorFlags", "rules/CursorReported", "rules/CurrentEntityId", "items/JobStorage"],
+      "constants": ["rules/cursor.actor", "rules/cursor.cctx", "rules/cursor.primary", "rules/cursor.secondary", "storage.kind"]
+    },
+    "rules.active_altar_placement": {
+      "symbols": ["rules/CursorFlags", "rules/CursorFlagsStored", "rules/CursorReported", "rules/CurrentEntityId", "items/JobStorage", "rules/AltarCursorMainReturn", "@rules/AltarCursorMainLayout", "rules/AltarPlacementCapture", "rules/AltarPlacementFinal"],
+      "constants": ["storage.kind", "rules/altar.zones", "rules/altar.bounds", "rules/altar.bounds_end", "rules/altar.query_item", "rules/altar.helper_frame", "rules/altar.outer_locals", "tools/area.bases", "tools/area.count", "tools/area.shape", "tools/area.abandoned", "build/zone.entity", "build/zone.stride"]
+    },
+    "rules.active_altar_removal": {
+      "symbols": ["rules/CurrentEntityId", "items/JobStorage", "items/ItemRegistryFind", "rules/AltarRemovalInhibitor", "rules/AltarRemovalLayout", "@rules/AltarRemovalTarget"],
+      "constants": ["storage.kind", "rules/altar.removal_zones", "rules/altar.removal_handle", "rules/altar.removal_kind", "rules/altar.removal_point", "rules/altar.removal_result", "rules/altar.removal_registry", "rules/altar.removal_item", "tools/area.bases", "tools/area.count", "tools/area.shape", "tools/area.abandoned", "build/zone.entity", "build/zone.stride"]
+    },
+    "rules.shroud": {
+      "symbols": ["rules/ShroudDrain", "@rules/ShroudDrain.delta", "@rules/ShroudDrain.attr", "@rules/ShroudDrain.state", "rules/StepDelta", "rules/CurrentEntityId", "items/JobStorage"],
+      "constants": ["rules/fog.actor", "rules/fog.attr", "rules/fog.state", "storage.kind"]
+    },
+    "rules.glide": {
+      "symbols": ["rules/GlideStep", "@rules/GlideStep.abort", "@rules/GlideStep.xform", "@rules/GlideStep.velocity", "@rules/Loco.input",
+                  "@rules/Input.mask", "@rules/Input.trigger", "rules/GlideGravity", "rules/GlideStamina", "rules/QuatRotate",
+                  "rules/StepDelta", "rules/ActorStateTest", "rules/CurrentEntityId", "items/JobStorage"],
+      "constants": ["rules/glide.actor_input", "rules/glide.xform", "rules/xform.rotation", "rules/glide.velocity", "rules/loco.player_input",
+                    "rules/input.mask", "rules/input.trigger", "rules/grav.actor", "storage.kind"]
+    },
+    "rules.glide_stick": {
+      "symbols": ["@rules/Loco.input", "rules/InputStickRead"],
+      "constants": ["rules/input.stick"]
+    },
+    "rules.glide_view": {
+      "symbols": ["@rules/Input.camera", "rules/QuatRotate"],
+      "constants": ["rules/input.camera_rot", "rules/input.attack_dir"]
+    },
+    "rules.glide_steer": {
+      "symbols": ["rules/GlideSteerInput", "rules/GlideSteer", "@rules/GlideSteer.ctx", "rules/GlideSteerEntityId", "rules/CurrentEntityId"],
+      "constants": ["rules/glider.yaw_speed", "rules/glider.pitch_speed", "rules/glider.roll_speed", "rules/rot.actor_input",
+                    "rules/rot.player_input", "rules/rot.move_z", "rules/input.stick_mode", "rules/rot.ctx"]
+    },
+    "rules.no_glider": {
+      "symbols": ["rules/GliderAllowed", "rules/CurrentEntityId"]
+    },
+    "rules.fall_speed": {
+      "symbols": ["rules/FallLimit", "rules/GlideGravity", "rules/ActorStateTest", "rules/CurrentEntityId"],
+      "constants": ["rules/grav.actor", "rules/grav.velocity", "rules/velocity.y"]
+    },
+    "rules.costs": {
+      "symbols": ["rules/ApplyMaterials"],
+      "constants": ["items/tx.operator", "world/programs.table", "world/programs.stride", "world/programs.count"]
+    },
+    "rules.storage": {
+      "symbols": ["rules/UpgradeStoragePaid", "rules/InventoryPay"],
+      "constants": ["items/tx.operator"]
+    },
+    "rules.craft": {
+      "symbols": ["rules/RecipePaid", "rules/RecipePayAlt", "rules/InventoryPay", "items/RecipeApply"],
+      "constants": ["items/tx.operator"]
+    },
+    "rules.consume": {
+      "symbols": ["rules/AmmoConsumed", "rules/CostConsumed", "items/InventoryRemoveItems"]
+    },
+    "rules.flight": {
+      "symbols": ["rules/LocoNextState", "rules/LocoStateWrite", "rules/FlightGravity", "@rules/FlightGravity.actor", "rules/FlightMover",
+                  "@rules/FlightMover.dynloco", "@rules/FlightMover.actor", "@rules/FlightMover.locomotion", "@rules/FlightMover.rows",
+                  "@rules/Loco.input", "@rules/Input.mask", "rules/ActorStateTest", "rules/CurrentEntityId"],
+      "constants": ["rules/loco.actor", "rules/loco.dynloco", "rules/loco.state", "rules/flight.grav_actor", "rules/flight.dynloco",
+                    "rules/flight.actor", "rules/flight.locomotion", "rules/flight.spring_rows", "rules/loco.player_input",
+                    "rules/input.mask"]
+    },
+    "rules.flight_pose": {
+      "comment": "since 0.2.0-dev.32.37: how a character in Kiln's flight looks (flight_pose.cpp, KILN_RULES_FLIGHT_POSE_*): locomotion_animation is shown the state whose branch animates the pose, and its locomotion-mode id follows. Needs rules.flight (its ownership of the flight)",
+      "requires": ["rules.flight"],
+      "symbols": ["rules/FlightPoseState", "@rules/FlightPoseState.actor", "@rules/FlightPoseState.graph", "@rules/FlightPoseState.motion",
+                  "rules/FlightPoseMode", "rules/ActorStateTest", "rules/CurrentEntityId"],
+      "constants": ["rules/anim.dynloco", "rules/anim.actor", "rules/anim.graph_input", "rules/anim.inputs", "rules/anim.state_id",
+                    "rules/anim.xform", "rules/anim.velocity", "rules/xform.rotation", "rules/loco.state"]
+    },
+    "rules.flight_levitate": {
+      "comment": "since 0.2.0-dev.32.38: per-character upright flight via the player graph's non-aim airborne idle. The existing pose hooks can select a loop only while the actor is free of action animation and the game's primary set input is present. Losing this probe leaves the other flight poses available.",
+      "requires": ["rules.flight_pose"],
+      "symbols": ["@rules/FlightPoseState.levitate"],
+      "constants": ["rules/anim.action", "rules/anim.levitate", "rules/anim.ids"]
+    },
+    "rules.flight_ranged": {
+      "comment": "since 0.2.0-dev.32.37: a character in Kiln's flight counts as on the ground in the ranged weapon's readiness test (flight_pose.cpp), so staffs, bows and wands act in the air. Needs rules.flight",
+      "requires": ["rules.flight"],
+      "symbols": ["rules/FlightRangedGate", "rules/ActorStateTest", "rules/CurrentEntityId"],
+      "constants": ["rules/ranged.dynloco", "rules/loco.state"]
+    },
+    "rules.noclip": {
+      "symbols": ["rules/ResolveActorCollider", "rules/ResolveActorColliderOff", "@rules/ResolveActorCollider.off",
+                  "@rules/ResolveActorCollider.dynloco", "rules/CurrentEntityId"],
+      "constants": ["rules/resolve.collider", "rules/resolve.dynloco", "rules/collider.enabled", "rules/collider.results_set",
+                    "rules/loco.state"]
+    },
+    "rules.consume_buff": {
+      "symbols": ["rules/BuffConsumed", "items/InventoryRemoveItems"]
+    },
+    "rules.landing": {
+      "comment": "since 0.2.0-dev.32.17: the landing read of ProtectedTeleport (kiln.rules landing(): a player's MovementCollider.isWorldColliderReady and TeleportCount in the server world; on a game the local player's readiness in its prediction world and its teleport count in the client world, the copy the server replicates by the game's usage rule, pinned by rules/ComponentUsage). A read only: nothing hooked, nothing written",
+      "symbols": ["rules/ResolveActorCollider", "@rules/ResolveActorCollider.ready", "GetComponent", "rules/ComponentUsage",
+                  "@rules/ComponentUsage.bits", "@rules/ComponentUsage.replicated"],
+      "constants": ["rules/collider.ready", "rules/usage.byte", "rules/usage.replicated"]
+    },
+    "rules.dig": {
+      "symbols": ["rules/TerrainDamage", "gameplay/TerraformImpact", "@gameplay/TerraformImpact.args"],
+      "constants": ["gameplay/impact.arg_offset", "gameplay/impact.arg_base", "gameplay/impact.arg_stride"]
+    },
+    "rules.tool_radius": {
+      "comment": "since 0.2.0-dev.32.16: PlayerRules.DigRadius/RakeRadius/OvergrowthRadius/DecayRadius (tuning.cpp): a link on TerraformImpact that scales a copy of its arguments; arg_base/arg_offset/arg_stride are checked against Kiln's impact context mirror (abilities/engine.h); the reach check reads BuildZoneSystem's base list (tools/area.*, build/zone.stride, as rules.active_altar_*)",
+      "symbols": ["gameplay/TerraformImpact", "@gameplay/TerraformImpact.args"],
+      "constants": ["gameplay/impact.arg_offset", "gameplay/impact.arg_base", "gameplay/impact.arg_stride", "rules/terraform.arg_root",
+                    "rules/terraform.arg_type", "rules/terraform.arg_damage", "rules/terraform.arg_range", "rules/terraform.arg_range_flatten",
+                    "rules/terraform.arg_transform", "tools/area.access_zones", "tools/area.bases", "tools/area.count", "tools/area.shape",
+                    "build/zone.stride"]
+    },
+    "rules.mine_any": {
+      "comment": "since 0.2.0-dev.32.16: PlayerRules.MineAnyMaterial, inside rules.dig's terrain damage hook (the acting player comes from its TerraformImpact link)",
+      "requires": ["rules.dig"],
+      "symbols": ["rules/TerrainDamage"]
+    }
+  }
+}

@@ -1,0 +1,848 @@
+{
+  "format": 1,
+  "side": "client",
+  "comment": "kiln.ui's game-UI integration on the client (enshrouded.exe 26404966). Evidence: docs/re/game-ui.md. The game's UI is immediate mode: GameUiSystem calls its update fn (GameUiFrame, registered at app start) once per UI frame on the UI thread; the frame context sits in the global UiApp only while that call runs. GameUiFrame's first argument is the GameUiSystem+0x10; its +sys.data is the persistent GameUiData (first field: the GameUi state, whose byte +state.ui_state is keen::UiState and +state.play the play data, whose byte +play.hud_screen is keen::HudScreenType and +play.interaction the entity the player interacts with). Menu entries are drawn by two entry renderers: MainMenuEntry(state, {text, len, fnv64, 8 option bytes}) in the main menu builder and SystemMenuEntry({text, len, fnv64}, 1, attention) in the system (pause) menu and a few other lists; both return true on activation and take part in the frame's focus/gamepad navigation. kiln.ui draws its entries through them right before the Settings entry (main menu: both layout branches, ShroudForge 1.7.6's insertion point; system menu: the Settings entry), identified by the call's return address. CraftingMenu is the crafting menu builder (every frame while one is open); its last selected recipe id is stored at data+data.craft_recipe (the player's own menu) or *(data+data.station_recipe) (a station). Main-menu page (feature ui.menu_page, docs/re/game-ui.md \"Main-menu pages\", client 26430625, static analysis): the PreGame state block (never cached: the UI's state store frees blocks not touched in a frame) keeps the current page at +pregame.page; PreGameGoTo(pregame, page) only compares and writes it. MainMenuEntry's first argument is pregame+pregame.main_menu at the Settings and Credits call sites. Kiln's MODS entry calls PreGameGoTo(pregame, pregame.page_credits); its hook on PreGameCredits (bool(void)) answers only the call from the PreGame page switch (return address PreGameCreditsRet): true stays, false makes the game go back to page_main_menu itself. The UI system's update writes the canvas (sys.canvas_w/h, UI units), the viewport (sys.viewport: x, y, w, h floats, pixels) and pixels per unit (sys.px_per_unit) at system offsets; GameUiFrame's first argument is system+sys.frame_arg. The error popup shows while the byte at frame_arg-relative sys.popups + popups.error is set. ui.menu_page_sound: UiPlaySound(*UiApp, &copy of cfg+cfg.sound_entry_cancel) as PlaySelection's back does. Main-menu footer (feature ui.menu_footer, docs/re/game-ui.md \"The main menu's footer\", client 26430625, static analysis): MainMenuFooter is the game's footer function (void(void), window \"LegalLine\": a bottom-aligned stack with the build number and the legal line), called only at the end of the main menu page. MainMenuFooterBuildLine is its call of NativeTextLine(out, GameText*, style, mode) for the build number; the text object built there sits at rbp+footer.text and the game sets its fields at rbp+footer.text_* (node pointer, a shown byte, two colours to alpha 0x7f, flags |= 0x48, flags2 = 0, a bits byte |= 1, the size from cfg+cfg.footer_font) before NativeTextDraw(object). kiln.ui runs a copy of MainMenuFooter whose build-number call goes through Kiln first: Kiln's line is drawn there the same way (XHL-Core 2.1.0 patches this very call for its \"All mods loaded\" line, which the copy leaves out). Factory screens (0.2.0-dev.29.15, docs/re/game-ui.md section 5): @ui/HudCrafting.fields is the HUD screen dispatcher's crafting cases (client 26430625: 0xbe87d0; StationBasedCrafting 25 and NpcCrafting 27). Both need play+play.target, the entity the screen is about (0: they close it), and read the station's workshop from play+0x2e48 (play.interaction) before they call CraftingMenu. FactoryCrafting 28 has no case there (PlayStateUi runs the chest-style transfer screen 0xb9d0f0 with mode 2 for it, which finds the station's inventory view by play+play.target), so kiln.ui reads play.target itself while a factory screen shows (screen_target). | Native slot background tints, since 0.2.17. Static contract on client 26430625 / 5d9ef2f1: SlotAppearance copies descriptor+0x48 {ABGR, strength} to generated appearance+0x30, which SlotBackground draws. Kiln copies the descriptor, never writes borrowed game memory. docs/re/game-ui.md. Chest buttons: ChestWindow mode 0 -> ChestFooter -> ActionRow. A mid at ActionRowEnd, before UiFrame end, draws SystemMenuEntry inside the same row. Input stays in the native entry; no vanilla action descriptors or events are reused. Current target read directly from UiApp/play. Since 0.2.17; docs/re/game-ui.md.",
+  "symbols": {
+    "ui/PlayStateUi": {
+      "find": [
+        {
+          "pattern": "4C 8B DC 55 49 8D AB ?? ?? FF FF 48 81 EC ?? ?? 00 00 48 8B 05 {ui/UiApp:rel32} 48 8B 88 {ui/ui.data:d32} 48 8B 01 48 85 C0 0F 84 ?? ?? ?? ?? 4D 89 73 ?? 4C 8B 70 {ui/state.play:d8} 4C 89 B5 ?? ?? ?? ?? 4D 85 F6 0F 84 ?? ?? ?? ?? 4D 89 63 ?? 4D 8D A6 {ui/play.hud_screen:d32} 41 0F B6 04 24 4C 89 65 ?? 3C {ui/hud.no_ui:d8} 0F 84"
+        }
+      ]
+    },
+    "@ui/PlayStateUi.fields": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "ui/PlayStateUi",
+            "size": 2048
+          },
+          "pattern": "41 8B 86 {ui/play.interaction:d32} 85 C0 74 ?? 48 8B 4D ?? 4C 8D 0D ?? ?? ?? ?? 8B D0 C7 44 24 20 01 00 00 00 41 B8 04 00 00 00 E8"
+        }
+      ]
+    },
+    "ui/GameUiFrame": {
+      "find": [
+        {
+          "pattern": "40 55 53 57 41 54 48 8D 6C 24 88 48 81 EC 78 01 00 00 0F 29 BC 24 50 01 00 00 48 8B FA 48 8B D9 E8 ?? ?? ?? ?? 4C 8B C7 48 8D 4C 24 60 48 8B D3 E8 ?? ?? ?? ?? 48 8D 54 24 20 48 8D 4C 24 60 E8 {ui/GameUiDataGet:rel32}"
+        }
+      ]
+    },
+    "@ui/GameUiFrame.fields": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "ui/GameUiFrame",
+            "size": 4096
+          },
+          "pattern": "41 0F B6 47 {ui/state.ui_state:d8} FF C8 83 F8 06 0F 87"
+        }
+      ]
+    },
+    "ui/GameUiDataGet": {
+      "find": [
+        {
+          "pattern": "48 8B 41 10 0F 10 40 {ui/sys.data:d8} 48 8B C2 0F 11 02 C3 CC 48 8B 41 10 48 05 ?? ?? 00 00 C3"
+        }
+      ]
+    },
+    "@ui/TextGet.fields": {
+      "find": [
+        {
+          "pattern": "48 8B 05 {ui/UiApp:rel32} 48 89 BD ?? ?? 00 00 48 8B 88 {ui/ui.data:d32} 48 8B 89 {ui/data.loca_pool:d32} E8"
+        }
+      ]
+    },
+    "ui/MainMenuEntry": {
+      "find": [
+        {
+          "pattern": "48 8B C4 55 53 56 57 41 54 41 56 41 57 48 8D A8 ?? ?? ?? ?? 48 81 EC ?? ?? ?? ?? 0F 29 70 B8 48 8B FA"
+        },
+        {
+          "pattern": "48 8D 4D ?? 44 0F 29 48 88 33 D2 44 0F",
+          "offset": -46
+        }
+      ]
+    },
+    "ui/MainMenuSettingsA": {
+      "find": [
+        {
+          "pattern": "E8 {ui/MainMenuEntry:rel32} 84 C0 74 0D BA 05 00 00 00 48 8B CF E8 {ui/PreGameGoTo:rel32} 48 8D 8D ?? ?? 00 00 E8",
+          "offset": 5
+        }
+      ]
+    },
+    "ui/MainMenuSettingsB": {
+      "find": [
+        {
+          "pattern": "E8 {ui/MainMenuEntry:rel32} 84 C0 74 0D BA 05 00 00 00 48 8B CF E8 {ui/PreGameGoTo:rel32} 40 84 F6 74",
+          "offset": 5
+        }
+      ]
+    },
+    "ui/SystemMenuEntry": {
+      "find": [
+        {
+          "pattern": "48 8B C4 44 88 40 18 88 50 10 48 89"
+        }
+      ]
+    },
+    "ui/SystemMenuSettings": {
+      "find": [
+        {
+          "pattern": "B2 01 F2 0F 11 4D 80 48 8D 4C 24 70 E8 {ui/SystemMenuEntry:rel32} 84 C0 74 ?? 41",
+          "offset": 17
+        }
+      ]
+    },
+    "ui/CraftingMenu": {
+      "find": [
+        {
+          "pattern": "48 8B C4 48 89 58 10 48 89 48 08 55 56 57 41 54 41 55 41 56 41 57 48 8D A8 ?? ?? FF FF 48 81 EC ?? ?? 00 00 48 C1 E9 08 8B F2 0F B6 D1 B9 10 00 00 00"
+        }
+      ]
+    },
+    "@ui/CraftingMenu.fields": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "ui/CraftingMenu",
+            "size": 2048
+          },
+          "pattern": "39 9D ?? ?? 00 00 75 1B 48 05 {ui/data.craft_recipe:d32} BF ?? ?? ?? ?? 48 39 5C 24 ?? 48 0F 45 F8 48 89 7C 24 ?? EB 1C 48 05 {ui/data.station_recipe:d32} B9"
+        }
+      ]
+    },
+    "@ui/HudCrafting.fields": {
+      "find": [
+        {
+          "pattern": "39 B8 {ui/play.target:d32} 74 ?? 8B 90 ?? ?? 00 00 85 D2 74 ?? 66 89 BD ?? ?? ?? ?? B8 ?? ?? ?? 00"
+        }
+      ]
+    },
+    "ui/HudCraftingTargetCheck": {
+      "comment": "The HUD's second test of play+ui/play.target (was the probe @ui/HudCrafting.fields' second strategy; a probe needs every strategy to match). One strategy per build shape: client 27054636 (cmp [rax + 0x2e48], edi), then client 26430625 (mov r9d, [rax + 0x2e48])",
+      "find": [
+        {
+          "pattern": "39 B8 {ui/play.target:d32} 0F 84 ?? ?? ?? ?? 39 B8 48 2E 00 00 0F 84"
+        },
+        {
+          "pattern": "39 B8 {ui/play.target:d32} 0F 84 ?? ?? ?? ?? 44 8B 88 ?? ?? 00 00 45 85 C9 74 ?? 66 89 BD ?? ?? ?? ?? B8 ?? ?? ?? 00"
+        }
+      ]
+    },
+    "ui/PreGameGoTo": {
+      "find": [
+        {
+          "pattern": "48 89 5C 24 08 57 48 81 EC 80 00 00 00 83 B9 {ui/pregame.page:d32} 0A 8B FA 48 8B D9 75 0C 48 8B 0D {ui/UiApp:rel32} E8 ?? ?? ?? ?? 83 BB {ui/pregame.page:d32} 03 75 ?? 83 FF 08"
+        }
+      ]
+    },
+    "ui/PreGameCredits": {
+      "find": [
+        {
+          "pattern": "48 8B C4 55 53 56 41 56 48 8D A8 38"
+        }
+      ]
+    },
+    "ui/PreGameCreditsRet": {
+      "find": [
+        {
+          "pattern": "84 C0 0F 85 ?? ?? ?? ?? BA {ui/pregame.page_main_menu:d32} 48 8B CE E8 {ui/PreGameGoTo:rel32} E9 ?? ?? ?? ?? 33 D2 B1 03 E8 ?? ?? ?? ?? 84 C0 0F 85 ?? ?? ?? ?? 83 BE 68 02 00 00 0A 75 ?? 48 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 0F 10 05 ?? ?? ?? ?? 48 8D 05 ?? ?? ?? ?? C7 86 68 02 00 00 03 00 00 00 48 89 44 24 30 48 8D 1D ?? ?? ?? ?? 8B 45 EC 4C 8D 44 24 58 89 44 24 5C 48 8D 15 ?? ?? ?? ?? 0F 11 44 24 70 48 8D 44 24 30 4D 8B CF F2 0F 10 05 ?? ?? ?? ?? B1 03 48 89 44 24 68 F2 0F 11 45 80 48 C7 44 24 38 08 00 00 00 C7 44 24 58 27 00 00 00 48 89 5C 24 60 E8 ?? ?? ?? ?? E9 ?? ?? ?? ?? E8 {ui/PreGameCredits:rel32} E9",
+          "offset": 189
+        }
+      ]
+    },
+    "@ui/MainMenu.credits": {
+      "find": [
+        {
+          "pattern": "48 8D 4F {ui/pregame.main_menu:d8} F2 0F 10 4C 24 ?? 48 8D 54 24 ?? 0F 29 44 24 ?? 0F 10 44 24 ?? F2 0F 10 C1 0F 11 44 24 ?? 0F 29 44 24 ?? E8 {ui/MainMenuEntry:rel32} 84 C0 74 0D BA {ui/pregame.page_credits:d32} 48 8B CF E8 {ui/PreGameGoTo:rel32} 33 C0 C7 44 24"
+        }
+      ]
+    },
+    "@ui/MainMenu.settings_state": {
+      "find": [
+        {
+          "pattern": "48 8D 4F {ui/pregame.main_menu:d8} 33 C0 F2 0F 10 4D ?? 48 8D 54 24 ?? 0F 29 44 24 ?? 48 89 44 24 ?? 66 89 44 24 ?? C7 44 24 ?? 01 00 00 00 0F 10 44 24 ?? F2 0F 10 C1 0F 11 44 24 ?? 0F 29 44 24 ?? E8 {ui/MainMenuEntry:rel32} 84 C0 74 0D BA 05 00 00 00 48 8B CF E8 {ui/PreGameGoTo:rel32}"
+        }
+      ]
+    },
+    "@ui/UiSystemUpdate.metrics": {
+      "find": [
+        {
+          "pattern": "F3 0F 11 4B {ui/sys.canvas_h:d8} F3 0F 11 43 {ui/sys.canvas_w:d8} 48 8B 83 ?? ?? 00 00 F3 0F 11 5B {ui/sys.px_per_unit:d8} 48 85 C0 74 09 48 8B D6 48 8D 4B {ui/sys.frame_arg:d8} FF D0"
+        }
+      ]
+    },
+    "@ui/UiSystemUpdate.viewport": {
+      "find": [
+        {
+          "pattern": "F3 0F 11 4B ?? 0F 11 4B {ui/sys.viewport:d8} 0F C6 C9 55 F3 0F 11 4B ?? 0F 28 CD F3 41 0F 5E D0"
+        }
+      ]
+    },
+    "@ui/PlaySelection.back": {
+      "find": [
+        {
+          "pattern": "48 8B 0D {ui/UiApp:rel32} 48 8D 54 24 ?? 48 8B 81 {ui/ui.config:d32} 0F 10 80 {ui/cfg.sound_entry_cancel:d32} 0F 29 44 24 ?? E8 {ui/UiPlaySound:rel32} 83 BF {ui/pregame.page:d32} 0A"
+        }
+      ]
+    },
+    "@ui/GameUiPopups.base": {
+      "find": [
+        {
+          "pattern": "48 8B 41 10 0F 10 40 {ui/sys.data:d8} 48 8B C2 0F 11 02 C3 CC 48 8B 41 10 48 05 {ui/sys.popups:d32} C3"
+        }
+      ]
+    },
+    "@ui/ErrorPopup.flag": {
+      "find": [
+        {
+          "pattern": "80 B9 {ui/popups.error:d32} 00 48 8B F1 0F 84 ?? ?? ?? ?? 48 89 58 10 48 8D 54 24 50"
+        }
+      ]
+    },
+    "ui/SystemMenuColumnOpened": {
+      "find": [
+        {
+          "pattern": "48 8B 4D {ui/sysmenu.column_node:d8} 48 8D 95 ?? ?? ?? ?? 66 C7 85 ?? ?? ?? ?? 01 02 E8 {ui/UiNodeAlign:rel32} 41 0F 28 ?? 48 8D 4D {ui/sysmenu.column:d8}",
+          "offset": 25
+        }
+      ]
+    },
+    "ui/SystemMenuColumnClosing": {
+      "find": [
+        {
+          "pattern": "48 8D 8D 40 08 00 00 E8 ?? ?? ?? ?? 48 8D 4D {ui/sysmenu.column:d8} E8 {ui/UiFrameEnd:rel32}",
+          "offset": 12
+        }
+      ]
+    },
+    "@ui/SystemMenu.column": {
+      "find": [
+        {
+          "pattern": "0F 28 CF 48 8D 4D {ui/sysmenu.column:d8} E8 {ui/UiVStack:rel32} F3 0F 10 15 ?? ?? ?? ?? F3 0F 10 0D ?? ?? ?? ?? 48 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? F3 0F 59 05 ?? ?? ?? ?? 48 8B 4D {ui/sysmenu.column_node:d8} 0F 28 C8 E8 ?? ?? ?? ?? 48 8B 4D 48 0F 28 C7 41 0F 14 C4 66 48 0F 7E C2 E8 {ui/UiNodeSize:rel32}"
+        }
+      ]
+    },
+    "@ui/Credits.scroll": {
+      "find": [
+        {
+          "pattern": "48 8D 8D ?? ?? ?? ?? 40 88 B5 ?? ?? ?? ?? E8 {ui/ScrollLayoutBegin:rel32} 48 8D 8D ?? ?? ?? ?? E8 {ui/ScrollLayoutSpeed:rel32} 0F 28 C8 48 8D 8D ?? ?? ?? ?? E8 {ui/ScrollLayoutSetSpeed:rel32} 48 8B 8D ?? ?? ?? ?? 48"
+        }
+      ]
+    },
+    "@ui/Credits.scroll_end": {
+      "find": [
+        {
+          "pattern": "E8 {ui/UiFrameEnd:rel32} 48 8D 8D 88 08 00 00 E8 {ui/ScrollLayoutEnd:rel32} 48 8D 8D"
+        }
+      ]
+    },
+    "@ui/Credits.scroll_params": {
+      "find": [
+        {
+          "pattern": "E8 {ui/UiNodeRect:rel32} 48 8D 8D ?? ?? 00 00 0F 10 38 E8 {ui/ScrollParamsInit:rel32}"
+        }
+      ]
+    },
+    "@ui/Credits.scroll_state": {
+      "find": [
+        {
+          "pattern": "48 8B 4D ?? 4C 8D 0D {ui/UiStateNop:rel32} 48 BA ?? ?? ?? ?? ?? ?? ?? ?? C7 44 24 20 01 00 00 00 41 B8 04 00 00 00 E8 {ui/UiFrameState:rel32} 48 8B C8 4C 8B F0 E8 {ui/UiStateIsNew:rel32} 49 8B CE E8 ?? ?? ?? ?? 33 F6"
+        }
+      ]
+    },
+    "@ui/SystemMenuEntry.rect": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "ui/SystemMenuEntry",
+            "size": 1024
+          },
+          "pattern": "48 8B 4C 24 ?? 44 0F 29 84 24 ?? ?? 00 00 E8 {ui/UiNodeRect:rel32} F3 0F 10 2D"
+        }
+      ]
+    },
+    "@ui/InfoScroller.scrollbar": {
+      "comment": "The recipe-info list (InfoScroller, 0xbb5dba on 26430625, 0xbc117a on 27093864) fills a scroll parameter block and a scrollbar block in its frame exactly as ui.menu_scroll does: ScrollParamsInit, ScrollbarParamsInit, the bar's look from the UI config, its flags and sizes, the bar copied into the parameters, the scroll keys and useGlobalFocus. Since 0.2.0-dev.32.16 every store's frame slot is captured (ui/list.*: rbp-relative, so a field is its slot minus its block's slot, menu_scroll.h resolve_params_layout) and the copy's last store gives the bar's size; the bar's sizes (24.0, 24.0, 24.0, 20.0) and the UI config slot (UiApp+0xc8) stay the pattern's bytes. The tail (consumeInput 0, then the state lookup) tells it from the other focus-navigated list of the same shape, which sets one byte more.",
+      "find": [
+        {
+          "pattern": "48 8D 8D {ui/list.params:s32} E8 {ui/ScrollParamsInit:rel32} 48 8D 8D {ui/list.bar:s32} E8 {ui/ScrollbarParamsInit:rel32} 48 8B 0D ?? ?? ?? ?? 4C 8D 0D ?? ?? ?? ?? C6 85 {ui/list.bar_flag_a:s32} 01 48 BA ?? ?? ?? ?? ?? ?? ?? ?? 41 B8 04 00 00 00 C7 44 24 20 01 00 00 00 48 8B 81 C8 00 00 00 0F 10 80 {ui/cfg.scrollbar_a:d32} 0F 11 85 {ui/list.bar_cfg_a:s32} 0F 10 88 {ui/cfg.scrollbar_a_hi:d32} 0F 11 8D {ui/list.bar_cfg_a_hi:s32} 48 8B 81 C8 00 00 00 0F 10 80 {ui/cfg.scrollbar_b:d32} 0F 11 85 {ui/list.bar_cfg_b:s32} 0F 10 88 {ui/cfg.scrollbar_b_hi:d32} C7 85 {ui/list.bar_size24_a:s32} 00 00 C0 41 C7 85 {ui/list.bar_size24_b:s32} 00 00 C0 41 0F 11 8D {ui/list.bar_cfg_b_hi:s32} C7 85 {ui/list.bar_size24_c:s32} 00 00 C0 41 C7 85 {ui/list.bar_size20:s32} 00 00 A0 41 48 8B 81 C8 00 00 00 48 8B 88 {ui/cfg.scrollbar_c:d32} 48 8D 85 {ui/list.bar:s32} 48 89 8D {ui/list.bar_cfg_c:s32} 48 8D 8D {ui/list.params_bar:s32} C6 85 {ui/list.bar_flag_b:s32} 01 0F 10 00 0F 10 48 10 0F 11 01 0F 10 40 20 0F 11 49 10 0F 10 48 30 0F 11 41 20 0F 10 40 40 0F 11 49 30 0F 10 48 50 0F 11 41 40 0F 10 40 60 0F 11 49 50 0F 10 88 80 00 00 00 0F 11 41 60 0F 10 40 70 0F 11 41 70 0F 10 80 90 00 00 00 0F 11 89 80 00 00 00 0F 10 88 A0 00 00 00 0F 11 81 90 00 00 00 0F 10 80 B0 00 00 00 0F 11 89 A0 00 00 00 0F 11 81 {ui/list.bar_copy_tail:d32} 48 8B 8D ?? ?? ?? ?? 80 8D {ui/list.hot_key_mask:s32} {ui/list.hot_keys:d8} C6 85 {ui/list.global_focus:s32} 01 C6 85 ?? ?? ?? ?? 00 E8"
+        }
+      ]
+    },
+    "@ui/Credits.scrollbar": {
+      "find": [
+        {
+          "pattern": "E8 {ui/ScrollbarParamsInit:rel32} 48 8B 0D ?? ?? ?? ?? 45 33 C9 C6 85 ?? ?? 00 00 01 4D 8B C6 B2 01 48 8B 81 ?? ?? ?? ?? 0F 10 80 {ui/cfg.scrollbar_a:d32} 0F 11 85 ?? ?? 00 00 0F 10 88 ?? ?? ?? ?? 0F 11 8D ?? ?? 00 00 48 8B 81 ?? ?? ?? ?? 0F 10 80 {ui/cfg.scrollbar_b:d32} 0F 11 85 ?? ?? 00 00 0F 10 88 ?? ?? ?? ?? C7 85 ?? ?? 00 00 00 00 C0 41 C7 85 ?? ?? 00 00 00 00 C0 41 0F 11 8D ?? ?? 00 00 C7 85 ?? ?? 00 00 00 00 C0 41 C7 85 ?? ?? 00 00 00 00 A0 41 48 8B 81 ?? ?? ?? ?? 48 8B 88 {ui/cfg.scrollbar_c:d32}"
+        }
+      ]
+    },
+    "ui/MainMenuFooter": {
+      "find": [
+        {
+          "pattern": "48 89 5C 24 18 48 89 7C 24 20 55 48 8D AC 24 ?? ?? FF FF 48 81 EC ?? ?? 00 00 33 FF 48 C7 44 24 38 09 00 00 00 48 8D 05 ?? ?? ?? ?? 89 7C 24 28 41 B9 22 00 00 00 89 7C 24 20 41 B0 01 48 89 44 24 30 48 8D 54 24 30 48 8D 4D ?? E8"
+        }
+      ]
+    },
+    "ui/MainMenuFooterWindowCall": {
+      "comment": "Since 0.2.0-dev.32.16: the footer's window call (window \"LegalLine\"), the function's first call: the E8 ui/MainMenuFooter's pattern ends with. menu_footer.cpp's copy sends it through Kiln's thunk (XHL-Core patches it too). Optional: no feature's input; without it the copy keeps the game's call.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "ui/MainMenuFooter",
+            "size": 76
+          },
+          "pattern": "48 89 5C 24 18 48 89 7C 24 20 55 48 8D AC 24 ?? ?? FF FF 48 81 EC ?? ?? 00 00 33 FF 48 C7 44 24 38 09 00 00 00 48 8D 05 ?? ?? ?? ?? 89 7C 24 28 41 B9 22 00 00 00 89 7C 24 20 41 B0 01 48 89 44 24 30 48 8D 54 24 30 48 8D 4D ?? E8",
+          "offset": 75
+        }
+      ]
+    },
+    "@ui/MainMenuFooter.next_line": {
+      "comment": "Since 0.2.0-dev.32.16: the footer's second text line, built right after the build-number line: the two text objects' frame slots (ui/footer.text, ui/footer.text_next) give the object's size, which menu_footer.cpp checks Kiln's fields and room against.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "ui/MainMenuFooter",
+            "size": 1024
+          },
+          "pattern": "48 8D 8D {ui/footer.text_next:d32} 0F 29 44 24 ?? F2 0F 11 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 8D ?? ?? ?? ?? 48 8D 95 ?? ?? ?? ?? C6 85 ?? ?? ?? ?? 01 66 C7 85 ?? ?? ?? ?? 01 03 E8"
+        }
+      ]
+    },
+    "ui/MainMenuFooterBuildLine": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "ui/MainMenuFooter",
+            "size": 1024
+          },
+          "pattern": "4C 8D 05 ?? ?? ?? ?? E8 ?? ?? ?? ?? 0F 10 44 24 70 4C 8D 83 ?? ?? ?? ?? 45 33 C9 F2 0F 10 4D ?? 48 8D 54 24 ?? 48 8D 4D {ui/footer.text:d8} 0F 29 44 24 ?? F2 0F 11 4C 24 ?? E8 {ui/NativeTextLine:rel32} 48 8B 4D {ui/footer.text_node:d8} 48 8D 95 ?? ?? ?? ?? C6 45 {ui/footer.text_shown:d8} 01 66 C7 85 ?? ?? ?? ?? 01 03 E8 {ui/UiNodeAlign:rel32} 8B 85 {ui/footer.text_color:d32} 0F B7 95 {ui/footer.text_flags:d32} 25 FF FF FF 00 80 8D {ui/footer.text_bits:d32} 01 0D 00 00 00 7F 89 85 ?? ?? ?? ?? 66 83 CA 40 8B 85 {ui/footer.text_color2:d32} 66 89 95 ?? ?? ?? ?? 25 FF FF FF 00 0D 00 00 00 7F 66 89 BD {ui/footer.text_flags2:d32} 89 85 ?? ?? ?? ?? 66 83 CA 08 48 8B 05 {ui/UiApp:rel32} 48 8B 88 {ui/ui.config:d32} F3 0F 10 81 {ui/cfg.footer_font:d32} 48 8D 4D ?? F3 0F 11 85 {ui/footer.text_size:d32} 66 89 95 ?? ?? ?? ?? E8 {ui/NativeTextDraw:rel32}",
+          "offset": 52
+        }
+      ]
+    },
+    "@ui/ScrollParamsInit.end": {
+      "comment": "Since 0.2.0-dev.32.16: ScrollParamsInit's last store, the default scrollbar block's last 16 bytes (movups [rbx+0xf4]): the parameter block is ui/params.tail + 16 bytes (0x104), which Kiln's storage must hold.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "ui/ScrollParamsInit",
+            "size": 384
+          },
+          "pattern": "48 8B C3 0F 11 8B ?? ?? ?? ?? 0F 11 83 {ui/params.tail:d32} 48 8B 9C 24 ?? ?? ?? ?? 48 81 C4 ?? ?? ?? ?? 5D C3"
+        }
+      ]
+    },
+    "@ui/UiVStack.frame": {
+      "comment": "Since 0.2.0-dev.32.16: UiVStack stores the new layout node in the builder (and reads it back) and ends the builder with a byte store: a frame builder's node pointer (ui/frame.node, with ScrollLayoutBegin's outer frame) and its last byte (ui/frame.tail; the builder is tail + 1 bytes, which Kiln's builders must hold).",
+      "find": [
+        {
+          "scope": {
+            "symbol": "ui/UiVStack",
+            "size": 134
+          },
+          "pattern": "48 89 43 {ui/frame.node:d8} C6 43 14 01 E8 ?? ?? ?? ?? 48 8B 4B {ui/frame.node:d8}"
+        },
+        {
+          "scope": {
+            "symbol": "ui/UiVStack",
+            "size": 134
+          },
+          "pattern": "C6 43 {ui/frame.tail:d8} 00 C7 44 24 40 00 00 00 00 E8"
+        }
+      ]
+    },
+    "@ui/ScrollLayoutBegin.frame": {
+      "comment": "Since 0.2.0-dev.32.16: ScrollLayoutBegin starts the scroll layout with a frame builder (its outer frame: the node pointer at ui/frame.node, as UiVStack's) and its last store is the byte at ui/scroll.layout_tail (+0x468 on 26430625 to 27093864): Kiln's layout storage must hold tail + 1 bytes.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "ui/ScrollLayoutBegin",
+            "size": 1024
+          },
+          "pattern": "48 89 47 {ui/frame.node:d8} C6 47 14 01 E8"
+        },
+        {
+          "scope": {
+            "symbol": "ui/ScrollLayoutBegin",
+            "size": 1024
+          },
+          "pattern": "44 88 AF {ui/scroll.layout_tail:d32}"
+        }
+      ]
+    },
+    "ui/SlotAppearance": {
+      "find": [
+        {
+          "pattern": "48 8B C4 48 89 58 10 48 89 68 18 48 89 70 20 57 41 54 41 55 41 56 41 57 48 81 EC B0 00 00 00 0F 29 70 C8 48 8B F9 0F 29 78 B8 45 33 E4 44 0F 29",
+          "offset": 0
+        }
+      ]
+    },
+    "@ui/SlotAppearance.fields": {
+      "comment": "SlotAppearance's reads of the slot descriptor (rdx, then rsi): the {ABGR, strength} pair it copies to the generated options + 0x30 (mov rax, [rdx + ui/slot.tint]; mov [rcx + 0x30], rax) and its furthest field (mov eax, [rsi + ui/slot.appearanceEnd], a u32: the descriptor it reads ends 4 bytes after it). Client 26430625: 0x48 and 0x8c; 27054636 (a field more in the descriptor): 0x50 and 0x94. Kiln hands SlotAppearance a copy of the descriptor with the tint changed, so the copy must cover every byte the game reads",
+      "find": [
+        {
+          "scope": {
+            "symbol": "ui/SlotAppearance",
+            "size": 1024
+          },
+          "pattern": "48 8B 42 {ui/slot.tint:d8} 48 89 41 30"
+        },
+        {
+          "scope": {
+            "symbol": "ui/SlotAppearance",
+            "size": 1024
+          },
+          "pattern": "8B 86 {ui/slot.appearanceEnd:d32} 89 87 88 00 00 00"
+        }
+      ]
+    },
+    "ui/ChestWindow": {
+      "find": [
+        {
+          "pattern": "88 4C 24 08 55 53 56 57 41 54 41 55 41 ?? 48",
+          "offset": 0
+        }
+      ]
+    },
+    "ui/ChestFooter": {
+      "find": [
+        {
+          "pattern": "48 8B C4 48 89 58 10 48 89 70 18 55 57 41 56 48 8D A8 ?? ?? ?? ?? 48 81 EC ?? ?? ?? ?? 44",
+          "offset": 0
+        }
+      ]
+    },
+    "ui/ActionRow": {
+      "find": [
+        {
+          "pattern": "48 89 5C 24 20 55 56 57 41 54 41 55 48 8D 6C",
+          "offset": 0
+        }
+      ]
+    },
+    "ui/ActionRowEnd": {
+      "find": [
+        {
+          "pattern": "48 8D 4D B7 E8 ?? ?? ?? ?? 48 8B 9C 24 F8 00 00",
+          "offset": 4
+        }
+      ]
+    }
+  },
+  "constants": {
+    "ui/ui.data": {
+      "min_votes": 2
+    },
+    "ui/state.play": {
+      "min_votes": 1
+    },
+    "ui/play.hud_screen": {
+      "min_votes": 1
+    },
+    "ui/hud.no_ui": {
+      "min_votes": 1
+    },
+    "ui/play.interaction": {
+      "min_votes": 1
+    },
+    "ui/play.target": {
+      "min_votes": 2
+    },
+    "ui/state.ui_state": {
+      "min_votes": 1
+    },
+    "ui/sys.data": {
+      "min_votes": 1
+    },
+    "ui/data.loca_pool": {
+      "min_votes": 1
+    },
+    "ui/data.craft_recipe": {
+      "min_votes": 1
+    },
+    "ui/data.station_recipe": {
+      "min_votes": 1
+    },
+    "ui/pregame.page": {
+      "min_votes": 2
+    },
+    "ui/pregame.page_credits": {
+      "min_votes": 1
+    },
+    "ui/pregame.page_main_menu": {
+      "min_votes": 1
+    },
+    "ui/pregame.main_menu": {
+      "min_votes": 2
+    },
+    "ui/sys.canvas_w": {
+      "min_votes": 1
+    },
+    "ui/sys.canvas_h": {
+      "min_votes": 1
+    },
+    "ui/sys.px_per_unit": {
+      "min_votes": 1
+    },
+    "ui/sys.frame_arg": {
+      "min_votes": 1
+    },
+    "ui/sys.viewport": {
+      "min_votes": 1
+    },
+    "ui/ui.config": {
+      "min_votes": 1
+    },
+    "ui/cfg.sound_entry_cancel": {
+      "min_votes": 1
+    },
+    "ui/sys.popups": {
+      "min_votes": 1
+    },
+    "ui/popups.error": {
+      "min_votes": 1
+    },
+    "ui/sysmenu.column": {
+      "min_votes": 2
+    },
+    "ui/sysmenu.column_node": {
+      "min_votes": 2
+    },
+    "ui/cfg.scrollbar_a": {
+      "min_votes": 2
+    },
+    "ui/cfg.scrollbar_b": {
+      "min_votes": 2
+    },
+    "ui/cfg.scrollbar_c": {
+      "min_votes": 2
+    },
+    "ui/list.params": {
+      "min_votes": 1
+    },
+    "ui/list.bar": {
+      "min_votes": 2
+    },
+    "ui/list.bar_flag_a": {
+      "min_votes": 1
+    },
+    "ui/list.bar_cfg_a": {
+      "min_votes": 1
+    },
+    "ui/list.bar_cfg_a_hi": {
+      "min_votes": 1
+    },
+    "ui/list.bar_cfg_b": {
+      "min_votes": 1
+    },
+    "ui/list.bar_cfg_b_hi": {
+      "min_votes": 1
+    },
+    "ui/list.bar_size24_a": {
+      "min_votes": 1
+    },
+    "ui/list.bar_size24_b": {
+      "min_votes": 1
+    },
+    "ui/list.bar_size24_c": {
+      "min_votes": 1
+    },
+    "ui/list.bar_size20": {
+      "min_votes": 1
+    },
+    "ui/list.bar_cfg_c": {
+      "min_votes": 1
+    },
+    "ui/list.params_bar": {
+      "min_votes": 1
+    },
+    "ui/list.bar_flag_b": {
+      "min_votes": 1
+    },
+    "ui/list.bar_copy_tail": {
+      "min_votes": 1
+    },
+    "ui/list.hot_key_mask": {
+      "min_votes": 1
+    },
+    "ui/list.hot_keys": {
+      "min_votes": 1
+    },
+    "ui/list.global_focus": {
+      "min_votes": 1
+    },
+    "ui/params.tail": {
+      "min_votes": 1
+    },
+    "ui/cfg.scrollbar_a_hi": {
+      "min_votes": 1
+    },
+    "ui/cfg.scrollbar_b_hi": {
+      "min_votes": 1
+    },
+    "ui/frame.node": {
+      "min_votes": 3
+    },
+    "ui/frame.tail": {
+      "min_votes": 1
+    },
+    "ui/scroll.layout_tail": {
+      "min_votes": 1
+    },
+    "ui/footer.text": {
+      "min_votes": 1
+    },
+    "ui/footer.text_next": {
+      "min_votes": 1
+    },
+    "ui/footer.text_node": {
+      "min_votes": 1
+    },
+    "ui/footer.text_shown": {
+      "min_votes": 1
+    },
+    "ui/footer.text_color": {
+      "min_votes": 1
+    },
+    "ui/footer.text_flags": {
+      "min_votes": 1
+    },
+    "ui/footer.text_bits": {
+      "min_votes": 1
+    },
+    "ui/footer.text_color2": {
+      "min_votes": 1
+    },
+    "ui/footer.text_flags2": {
+      "min_votes": 1
+    },
+    "ui/footer.text_size": {
+      "min_votes": 1
+    },
+    "ui/cfg.footer_font": {
+      "min_votes": 1
+    },
+    "ui/slot.tint": {
+      "min_votes": 1
+    },
+    "ui/slot.appearanceEnd": {
+      "min_votes": 1
+    }
+  },
+  "features": {
+    "ui.screens": {
+      "symbols": [
+        "ui/GameUiFrame",
+        "ui/GameUiDataGet",
+        "ui/PlayStateUi"
+      ],
+      "constants": [
+        "ui/sys.data",
+        "ui/state.ui_state",
+        "ui/state.play",
+        "ui/play.hud_screen",
+        "ui/play.interaction"
+      ]
+    },
+    "ui.main_menu": {
+      "symbols": [
+        "ui/GameUiFrame",
+        "ui/MainMenuEntry",
+        "ui/MainMenuSettingsA",
+        "ui/MainMenuSettingsB"
+      ],
+      "constants": []
+    },
+    "ui.system_menu": {
+      "symbols": [
+        "ui/GameUiFrame",
+        "ui/SystemMenuEntry",
+        "ui/SystemMenuSettings"
+      ],
+      "constants": []
+    },
+    "ui.crafting": {
+      "symbols": [
+        "ui/CraftingMenu",
+        "ui/GameUiFrame"
+      ],
+      "constants": [
+        "ui/sys.data",
+        "ui/data.craft_recipe",
+        "ui/data.station_recipe"
+      ]
+    },
+    "ui.language": {
+      "symbols": [],
+      "constants": [
+        "ui/sys.data",
+        "ui/data.loca_pool"
+      ]
+    },
+    "ui.menu_page": {
+      "symbols": [
+        "ui/GameUiFrame",
+        "ui/MainMenuEntry",
+        "ui/MainMenuSettingsA",
+        "ui/MainMenuSettingsB",
+        "ui/PreGameGoTo",
+        "ui/PreGameCredits",
+        "ui/PreGameCreditsRet"
+      ],
+      "constants": [
+        "ui/pregame.page",
+        "ui/pregame.page_credits",
+        "ui/pregame.page_main_menu",
+        "ui/pregame.main_menu",
+        "ui/sys.frame_arg",
+        "ui/sys.canvas_w",
+        "ui/sys.canvas_h",
+        "ui/sys.viewport",
+        "ui/sys.px_per_unit"
+      ]
+    },
+    "ui.menu_page_sound": {
+      "symbols": [
+        "ui/UiApp",
+        "ui/UiPlaySound"
+      ],
+      "constants": [
+        "ui/ui.config",
+        "ui/cfg.sound_entry_cancel"
+      ]
+    },
+    "ui.error_popup": {
+      "symbols": [
+        "ui/GameUiFrame"
+      ],
+      "constants": [
+        "ui/sys.popups",
+        "ui/popups.error"
+      ]
+    },
+    "ui.menu_scroll": {
+      "symbols": [
+        "ui/GameUiFrame",
+        "ui/SystemMenuEntry",
+        "ui/SystemMenuSettings",
+        "ui/SystemMenuColumnOpened",
+        "ui/SystemMenuColumnClosing",
+        "ui/UiVStack",
+        "ui/UiFrameEnd",
+        "ui/UiNodeAlign",
+        "ui/UiNodeSize",
+        "ui/UiNodeRect",
+        "ui/ScrollLayoutBegin",
+        "ui/ScrollLayoutEnd",
+        "ui/ScrollLayoutSpeed",
+        "ui/ScrollLayoutSetSpeed",
+        "ui/ScrollParamsInit",
+        "ui/UiFrameState",
+        "ui/UiStateNop",
+        "ui/UiStateIsNew",
+        "ui/ScrollbarParamsInit",
+        "ui/UiApp",
+        "@ui/InfoScroller.scrollbar",
+        "@ui/ScrollParamsInit.end",
+        "@ui/UiVStack.frame",
+        "@ui/ScrollLayoutBegin.frame"
+      ],
+      "constants": [
+        "ui/sysmenu.column",
+        "ui/sysmenu.column_node",
+        "ui/ui.config",
+        "ui/cfg.scrollbar_a",
+        "ui/cfg.scrollbar_b",
+        "ui/cfg.scrollbar_c",
+        "ui/list.params",
+        "ui/list.bar",
+        "ui/list.bar_flag_a",
+        "ui/list.bar_cfg_a",
+        "ui/list.bar_cfg_a_hi",
+        "ui/list.bar_cfg_b",
+        "ui/list.bar_cfg_b_hi",
+        "ui/list.bar_size24_a",
+        "ui/list.bar_size24_b",
+        "ui/list.bar_size24_c",
+        "ui/list.bar_size20",
+        "ui/list.bar_cfg_c",
+        "ui/list.params_bar",
+        "ui/list.bar_flag_b",
+        "ui/list.bar_copy_tail",
+        "ui/list.hot_key_mask",
+        "ui/list.hot_keys",
+        "ui/list.global_focus",
+        "ui/params.tail",
+        "ui/cfg.scrollbar_a_hi",
+        "ui/cfg.scrollbar_b_hi",
+        "ui/frame.node",
+        "ui/frame.tail",
+        "ui/scroll.layout_tail"
+      ]
+    },
+    "ui.menu_footer": {
+      "symbols": [
+        "ui/GameUiFrame",
+        "ui/MainMenuFooter",
+        "ui/MainMenuFooterBuildLine",
+        "ui/NativeTextLine",
+        "ui/NativeTextDraw",
+        "ui/UiNodeAlign",
+        "ui/UiApp",
+        "@ui/MainMenuFooter.next_line"
+      ],
+      "constants": [
+        "ui/ui.config",
+        "ui/cfg.footer_font",
+        "ui/footer.text",
+        "ui/footer.text_node",
+        "ui/footer.text_shown",
+        "ui/footer.text_color",
+        "ui/footer.text_flags",
+        "ui/footer.text_bits",
+        "ui/footer.text_color2",
+        "ui/footer.text_flags2",
+        "ui/footer.text_size",
+        "ui/footer.text_next"
+      ]
+    },
+    "ui.slots.tint": {
+      "symbols": [
+        "ui/SlotAppearance",
+        "@ui/SlotAppearance.fields",
+        "@ui/ViewFill.call",
+        "@ui/ViewFill.fields"
+      ],
+      "constants": [
+        "ui/view.stride",
+        "ui/view.inventoryPage",
+        "ui/view.slotIndex",
+        "ui/view.item",
+        "ui/view.pide",
+        "ui/slot.tint",
+        "ui/slot.appearanceEnd"
+      ]
+    },
+    "ui.chest.buttons": {
+      "symbols": [
+        "ui/ChestWindow",
+        "ui/ChestFooter",
+        "ui/ActionRow",
+        "ui/ActionRowEnd",
+        "ui/SystemMenuEntry",
+        "ui/UiApp"
+      ],
+      "constants": [
+        "ui/ui.data",
+        "ui/state.play",
+        "ui/state.ui_state",
+        "ui/play.hud_screen",
+        "ui/play.target"
+      ]
+    }
+  }
+}

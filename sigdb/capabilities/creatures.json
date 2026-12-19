@@ -1,0 +1,515 @@
+{
+  "format": 1,
+  "area": "creatures",
+  "capabilities": {
+    "creatures.ai": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.creatures",
+      "class": 4,
+      "inputs": {
+        "features": [
+          "creatures.slots"
+        ],
+        "symbols": [
+          "world/CurrentEntityId"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "creatures/HandleCondition",
+          "mode": "steer",
+          "at": "native/services/creatures/ai.cpp:140"
+        },
+        {
+          "symbol": "creatures/SetState",
+          "mode": "steer",
+          "at": "native/services/creatures/ai.cpp:140"
+        }
+      ],
+      "writes": [
+        {
+          "what": "a creature's AI switched off or its FSM steered: enabled/disabled feature words of its dynamic state written, conditions answered by Kiln (kiln.creatures ai_switch)",
+          "via": [
+            "creatures/HandleCondition",
+            "creatures/SetState",
+            "creatures/BehaviorUpdate"
+          ],
+          "constants": [
+            "creatures/ctx.dyn",
+            "creatures/ctx.tpl",
+            "creatures/ctx.program",
+            "creatures/fsm.conditions",
+            "creatures/dyn.enabled_features",
+            "creatures/dyn.disabled_features",
+            "creatures/tpl.enabled_features"
+          ],
+          "at": "native/services/creatures/ai.cpp:133-143"
+        }
+      ],
+      "api": [
+        "Creatures.AiSwitch",
+        "CreatureControl"
+      ],
+      "evidence": [
+        "native/services/creatures/creatures.cpp:94-109",
+        "native/services/creatures/ai.cpp:133-143"
+      ],
+      "confidence": "guess",
+      "note": "the mid handlers' register changes were not read line by line; the feature words are the AI-off layer creature control relies on"
+    },
+    "creatures.arsenal_writer": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.creatures",
+      "class": 4,
+      "inputs": {
+        "features": [
+          "creatures.reflection",
+          "creatures.arsenals"
+        ]
+      },
+      "writes": [
+        {
+          "what": "arsenals written into the game's arsenal map (new or changed entries), fields by name from the reflection",
+          "via": [
+            "creatures/ArsenalFind"
+          ],
+          "constants": [
+            "creatures/arsenals.map_count",
+            "creatures/arsenals.map_cap",
+            "creatures/arsenals.map_bits",
+            "creatures/arsenals.map_keys",
+            "creatures/arsenals.map_values"
+          ],
+          "at": "native/services/creatures/arsenal.cpp:967-976"
+        }
+      ],
+      "api": [
+        "CreatureRules.Arsenal"
+      ],
+      "evidence": [
+        "native/services/creatures/arsenal.cpp:967-976"
+      ],
+      "confidence": "guess",
+      "note": "the write itself is elsewhere in arsenal.cpp; arsenal_writer_ready gates it on the map layout and the reflection"
+    },
+    "creatures.arsenals": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.creatures",
+      "class": 1,
+      "api": [
+        "CreatureRules.Arsenal"
+      ],
+      "evidence": [
+        "native/services/creatures/creatures.cpp:114-118"
+      ],
+      "confidence": "checked",
+      "note": "ArsenalFind called to look an arsenal up (a read)"
+    },
+    "creatures.attacks": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.creatures",
+      "class": 3,
+      "inputs": {
+        "features": [
+          "creatures.rules",
+          "creatures.arsenals"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "creatures/FindAttackBySequence",
+          "mode": "steer",
+          "at": "native/services/creatures/rules.cpp:961"
+        },
+        {
+          "symbol": "creatures/SetCurrentAttack",
+          "mode": "steer",
+          "at": "native/services/creatures/rules.cpp:968"
+        }
+      ],
+      "writes": [
+        {
+          "what": "attack selection and availability answered by Kiln; a chosen attack begun through BeginAttack",
+          "via": [
+            "creatures/SelectAttack",
+            "creatures/AttackAvailable",
+            "creatures/FindAttackBySequence",
+            "creatures/SetCurrentAttack",
+            "creatures/BeginAttack",
+            "creatures/CurrentTarget"
+          ],
+          "constants": [
+            "creatures/ctx.arsenal",
+            "creatures/ctx.dyn"
+          ],
+          "at": "native/services/creatures/rules.cpp:950-965"
+        }
+      ],
+      "api": [
+        "CreatureRules.Attacks"
+      ],
+      "evidence": [
+        "native/services/creatures/rules.cpp:862-870",
+        "native/services/creatures/rules.cpp:950-965"
+      ],
+      "confidence": "checked"
+    },
+    "creatures.ready": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.creatures",
+      "class": 1,
+      "api": [
+        "Creatures.IsReady"
+      ],
+      "evidence": [
+        "native/services/creatures/creatures.cpp:111-113"
+      ],
+      "confidence": "checked",
+      "note": "the actor's ready bit read from its state word"
+    },
+    "creatures.reflection": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.creatures",
+      "class": 1,
+      "api": [
+        "Creatures"
+      ],
+      "evidence": [
+        "native/services/creatures/creatures.cpp:117-127"
+      ],
+      "confidence": "checked",
+      "note": "the game's type reflection read to name creature fields"
+    },
+    "creatures.rules": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.creatures",
+      "class": 3,
+      "inputs": {
+        "features": [
+          "creatures.ai"
+        ],
+        "symbols": [
+          "world/CurrentEntityId"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "creatures/ConstraintEval",
+          "mode": "steer",
+          "at": "native/services/creatures/rules.cpp:863"
+        },
+        {
+          "symbol": "creatures/ActionExec",
+          "mode": "steer",
+          "at": "native/services/creatures/rules.cpp:864"
+        }
+      ],
+      "writes": [
+        {
+          "what": "behaviour constraints and actions answered by mods' creature rules",
+          "via": [
+            "creatures/ConstraintEval",
+            "creatures/ActionExec"
+          ],
+          "constants": [
+            "creatures/ctx.dyn",
+            "creatures/ctx.program"
+          ],
+          "at": "native/services/creatures/rules.cpp:861-865"
+        }
+      ],
+      "api": [
+        "CreatureRules"
+      ],
+      "evidence": [
+        "native/services/creatures/rules.cpp:857-868"
+      ],
+      "confidence": "guess",
+      "note": "hook install sites are later in rules.cpp; the rules decide answers (steer)"
+    },
+    "creatures.slots": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.creatures",
+      "class": 1,
+      "inputs": {
+        "constants": [
+          "world.storage"
+        ]
+      },
+      "api": [
+        "Creatures.Components"
+      ],
+      "evidence": [
+        "native/services/creatures/creatures.cpp:84-96"
+      ],
+      "confidence": "checked",
+      "note": "component and template-component lookups through the entity map (reads)"
+    },
+    "creatures.stats": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.creatures",
+      "class": 1,
+      "inputs": {
+        "symbols": [
+          "@creatures/MaxHealth.growth",
+          "creatures/HealthGrowthPerLevel",
+          "@creatures/AttackDamage.points",
+          "creatures/AttributePointsPerLevel"
+        ]
+      },
+      "api": [
+        "KilnCreaturesStatus.health_growth_per_level",
+        "KilnCreaturesStatus.attribute_points_per_level"
+      ],
+      "evidence": [
+        "sigdb/symbols/server.d/creature-stats.json:5-28",
+        "native/services/creatures/stats.cpp:23-45",
+        "native/services/creatures/stats_values.h:20-53"
+      ],
+      "confidence": "checked",
+      "note": "Kiln's own (Kiln.Creatures' internal Creatures.FormulaValues, for Kiln.Admin's creature_stats): the two numbers of the game's creature formulas that are in its code, not its data (MaxHealth's growth per level, an attack's attribute points per level), read once in on_ready from the f32 values in the exe's .rdata at the addresses the probes capture. A value that does not resolve, cannot be read, or is not a finite number above 0 lowers this row (faulted) with the reason and leaves both 0; creature_stats is then off. Read only: no hook, no write. Static research only (all 7 builds: creature_stats_sigdb_test.py); no lab boot read them yet."
+    },
+    "creatures.table": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.creatures",
+      "class": 1,
+      "api": [
+        "Creatures"
+      ],
+      "evidence": [
+        "native/services/creatures/creatures.cpp:108-111",
+        "native/services/creatures/creatures.cpp:162"
+      ],
+      "confidence": "checked",
+      "note": "the FSM transition table's address is kept in fn.transition_table and only logged (creatures.cpp:167); no code in native/services reads or writes through it"
+    },
+    "kiln.creatures": {
+      "kind": "service",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.creatures",
+      "class": 4,
+      "inputs": {
+        "features": [
+          "creatures.slots"
+        ],
+        "capabilities": [
+          "creatures.ai"
+        ]
+      },
+      "writes": [
+        {
+          "what": "creatures.ai: AI switch and FSM steering (see the feature rows); PreferTarget through kiln.internal.world.aitarget",
+          "via": [
+            "creatures/SetState"
+          ],
+          "constants": [
+            "creatures/dyn.enabled_features"
+          ],
+          "at": "native/services/creatures/ai.cpp:133-143"
+        }
+      ],
+      "api": [
+        "Creatures"
+      ],
+      "evidence": [
+        "native/core/abi/services/kiln_creatures.h:27",
+        "native/services/creatures/creatures.cpp:77-137"
+      ],
+      "confidence": "guess",
+      "note": "highest class of its table (creatures.ai)"
+    },
+    "villagers.combat": {
+      "kind": "managed-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "Kiln.Creatures",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "kiln.creatures",
+          "combat.villager_guard"
+        ]
+      },
+      "writes": [
+        {
+          "what": "villagers ordered to fight, escort or watch (VillagerCombat.Fight/Stand): their AI and moves driven",
+          "at": "managed/services/Kiln.Creatures/VillagerCombat.cs:160"
+        }
+      ],
+      "api": [
+        "VillagerCombat.Fight",
+        "VillagerCombat.Stand"
+      ],
+      "evidence": [
+        "managed/services/Kiln.Creatures/VillagerCombat.cs:151-166"
+      ],
+      "confidence": "guess",
+      "note": "drives creatures through kiln.creatures and creature control; not walked"
+    },
+    "villagers.hold": {
+      "kind": "managed-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "Kiln.Creatures",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "kiln.creatures"
+        ]
+      },
+      "writes": [
+        {
+          "what": "villagers held at a place through kiln.routines (routines.decisions)",
+          "at": "managed/services/Kiln.Creatures/VillagerHolds.cs:107-109"
+        }
+      ],
+      "evidence": [
+        "managed/services/Kiln.Creatures/VillagerHolds.cs:107-109"
+      ],
+      "confidence": "checked"
+    },
+    "villagers.home": {
+      "kind": "managed-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "Kiln.Creatures",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "world.tracked_writes"
+        ]
+      },
+      "writes": [
+        {
+          "what": "a villager's home set through kiln.creatures' declared tracked writes",
+          "at": "managed/services/Kiln.Creatures/VillagerHomes.cs:45-47"
+        }
+      ],
+      "evidence": [
+        "managed/services/Kiln.Creatures/VillagerHomes.cs:45-47"
+      ],
+      "confidence": "checked"
+    },
+    "villagers.walk": {
+      "kind": "managed-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "Kiln.Creatures",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "kiln.creatures",
+          "creatures.commands",
+          "villagers.hold",
+          "queries.path",
+          "world.ecs_read",
+          "world.entity_incarnation"
+        ]
+      },
+      "writes": [
+        {
+          "what": "a villager walking to a point (Villager.WalkTo) held from roaming and tasks through kiln.routines",
+          "at": "managed/services/Kiln.Creatures/VillagerWalks.cs:435"
+        },
+        {
+          "what": "an owner-scoped worker destination with identity validation at emission",
+          "at": "managed/services/Kiln.Creatures/VillagerWalkDriver.cs:37"
+        },
+        {
+          "what": "withdraw an undelivered worker move before releasing the lease",
+          "at": "managed/services/Kiln.Creatures/VillagerWalkDriver.cs:46"
+        },
+        {
+          "what": "best-effort stop after delivery if the worker remains free",
+          "at": "managed/services/Kiln.Creatures/VillagerWalks.cs:846"
+        },
+        {
+          "what": "his leash widened on the walk's own layer when the point lies beyond it",
+          "at": "managed/services/Kiln.Creatures/VillagerWalks.cs:709"
+        }
+      ],
+      "api": [
+        "Villager.WalkTo"
+      ],
+      "evidence": [
+        "managed/services/Kiln.Creatures/VillagerWalks.cs:375-442",
+        "managed/services/Kiln.Creatures/VillagerWalks.cs:663-711",
+        "native/services/creatures/motion.cpp:147-195"
+      ],
+      "confidence": "guess",
+      "note": "composes villagers.hold, the GoTo command and queries.path; unit-tested over seams, not walked in a game"
+    },
+    "villagers.walk.fighting": {
+      "kind": "managed-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "Kiln.Creatures",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "villagers.walk",
+          "villagers.combat"
+        ]
+      },
+      "api": [
+        "Villager.WalkTo"
+      ],
+      "evidence": [
+        "managed/services/Kiln.Creatures/VillagerFights.cs:829-851",
+        "managed/services/Kiln.Creatures/VillagerWalks.cs:419-423",
+        "managed/services/Kiln.Creatures/VillagerWalks.cs:561-599",
+        "managed/services/Kiln.Creatures/VillagerWalkDriver.cs:62-80"
+      ],
+      "confidence": "guess",
+      "note": "Observes the combat order returning to its own post. Detours require a generation-safe native driver. Live movement remains unverified."
+    }
+  }
+}

@@ -1,0 +1,795 @@
+{
+  "format": 1,
+  "area": "queries",
+  "capabilities": {
+    "kiln.queries": {
+      "kind": "service",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.queries",
+      "class": 4,
+      "inputs": {
+        "features": [
+          "world.lifecycle"
+        ]
+      },
+      "writes": [
+        {
+          "what": "a game path query created on the ECS command buffer from a request record Kiln fills at captured offsets (queries.path)",
+          "via": [
+            "queries/PathQueryDefaults",
+            "queries/CreatePathQuery",
+            "queries/DestroyPathQuery"
+          ],
+          "constants": [
+            "queries/query.start",
+            "queries/query.target",
+            "queries/query.target_type",
+            "queries/query.max_iterations",
+            "queries/query.moves",
+            "queries/query.start_search_v",
+            "queries/query.target_search_v",
+            "queries/query.space_h",
+            "queries/query.space_v"
+          ],
+          "literals": [
+            "native/services/queries/path.cpp:33 kQuerySize 0x110",
+            "native/services/queries/path_core.h:32 audited query layout {0x10,0x1c,0x48,0x54,0xbb,0x36,0xf4,0xfc,0x100,0x104}"
+          ],
+          "at": "native/services/queries/path.cpp:137-157"
+        }
+      ],
+      "api": [
+        "KilnQueriesApi"
+      ],
+      "evidence": [
+        "native/services/queries/queries.cpp:674-700",
+        "native/services/queries/path.cpp:137-157"
+      ],
+      "confidence": "checked",
+      "note": "The table's ray and origin members only read; its path members create and destroy game path queries (queries.path, class 4). No hooks. Without world.lifecycle the service does not register. Its rows (queries.voxel_ray, queries.path, queries.overlap_origins and the managed compositions) depend on it, not the reverse; its class is that of queries.path."
+    },
+    "queries.ground": {
+      "kind": "managed-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "Kiln.Queries",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "kiln.queries",
+          "queries.voxel_ray"
+        ]
+      },
+      "api": [
+        "Queries.GroundBelow"
+      ],
+      "evidence": [
+        "managed/services/Kiln.Queries/QueriesCapabilities.cs:55",
+        "managed/services/Kiln.Queries/Queries.cs:39-43",
+        "native/services/queries/queries.cpp:102"
+      ],
+      "confidence": "checked",
+      "note": "A downward voxel ray; nothing beyond queries.voxel_ray. Reported by Kiln.Queries (ServiceCaps.Static); kiln.queries lowers it with the ray. ServerOnly in the API."
+    },
+    "queries.line_of_sight": {
+      "kind": "managed-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "Kiln.Queries",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "kiln.queries",
+          "queries.voxel_ray",
+          "kiln.world"
+        ],
+        "features": [
+          "world.entities"
+        ]
+      },
+      "api": [
+        "Queries.VoxelLineOfSight",
+        "NpcPerception"
+      ],
+      "evidence": [
+        "managed/services/Kiln.Queries/QueriesCapabilities.cs:56",
+        "managed/services/Kiln.Queries/Queries.cs:58-92",
+        "managed/services/Kiln.Blocks/Npc/NpcPerception.cs:61"
+      ],
+      "confidence": "checked",
+      "note": "A voxel ray between two entities' positions read through kiln.world; read only."
+    },
+    "queries.crops": {
+      "kind": "managed-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "Kiln.Queries",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "kiln.world",
+          "kiln.types"
+        ],
+        "features": [
+          "world.entities",
+          "world.find"
+        ],
+        "layouts": [
+          "keen::ecs::DynamicUpgrade.entityId",
+          "keen::ecs::DynamicUpgrade.spawnedLevel",
+          "keen::ecs::Growth@size",
+          "keen::ecs::DespawnLink.parentEntityId",
+          "keen::ecs::OwnerRelationship.ownerEntityId"
+        ]
+      },
+      "api": [
+        "Crops.Of",
+        "Crops.IsPlanted",
+        "Crops.All",
+        "CropStageEvent"
+      ],
+      "evidence": [
+        "managed/services/Kiln.Queries/QueriesCapabilities.cs:59-65",
+        "managed/services/Kiln.Queries/CropWorld.cs:55-70",
+        "managed/services/Kiln.Queries/CropWorld.cs:102-114",
+        "managed/services/Kiln.Queries/CropReads.cs:127-151",
+        "managed/services/Kiln.Queries/CropEvents.cs:167-225"
+      ],
+      "confidence": "checked",
+      "note": "A planted crop's growth stage and root through kiln.world by component name (DynamicUpgrade on the growth root names the stage and its level; the stage links back by DespawnLink, OwnerRelationship or its record's parent; the template component Growth tells a crop's root from the flame altar's), every field found by name in kiln.types per build; read only, nothing hooked. The two stage fields and the Growth type (kiln.world sizes a template read by it) are required; the two back-link fields are optional (without them the roots' own stage names, one pass per step, still tell a stage). kiln.spawn supplies template names and DisplayNames and kiln.assets the stages' order, both optional. Off on a game joined to a server (WrongSide). CropStageEvent is a managed step watch over the roots, run only while a handler subscribes."
+    },
+    "queries.doors": {
+      "kind": "managed-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "Kiln.Queries",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "kiln.world",
+          "kiln.types"
+        ],
+        "features": [
+          "world.entities",
+          "world.find"
+        ],
+        "layouts": [
+          "keen::ecs::ToggleState.state",
+          "keen::ecs::BlockWater.isDoor",
+          "keen::ecs::BlockWater.customColliderOffset",
+          "keen::ecs::BlockWater.customColliderSize",
+          "keen::ecs::PathGridInteraction.interactionObjectType"
+        ],
+        "enums": [
+          "keen::ecs::PathGridInteractionObjectType.Door"
+        ]
+      },
+      "api": [
+        "Doors.State",
+        "VoxelSightOptions.SeeDoors"
+      ],
+      "evidence": [
+        "managed/services/Kiln.Queries/QueriesCapabilities.cs:58-63",
+        "managed/services/Kiln.Queries/Doors.cs:125-138",
+        "managed/services/Kiln.Queries/Doors.cs:161-181",
+        "managed/services/Kiln.Queries/DoorSight.cs:71-184",
+        "managed/services/Kiln.Queries/Queries.cs:108-121"
+      ],
+      "confidence": "checked",
+      "note": "The game's doors through kiln.world by component name (DirectionalInteraction, BlockWater with isDoor, PathGridInteraction of type Door) and their ServerToggleState.state, every field and the enum value found by name in kiln.types per build; read only. Only the toggle field is required: a missing BlockWater or PathGridInteraction piece takes away its own door kind or the door's shape. kiln.build's grid cell sizes the water box (optional: without it shapes are unknown). kiln.spawn supplies template DisplayNames only when available; otherwise the name is derived, and door state remains available. Discovery and placement have Kiln work budgets: a partial index returns DoorIndexUnavailable, never clear."
+    },
+    "queries.overlap_origins": {
+      "kind": "managed-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "Kiln.Queries",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "kiln.queries",
+          "kiln.world"
+        ],
+        "features": [
+          "world.entities",
+          "world.find"
+        ]
+      },
+      "api": [
+        "Queries.EntitiesInSphere",
+        "Queries.EntitiesInBox"
+      ],
+      "evidence": [
+        "managed/services/Kiln.Queries/QueriesCapabilities.cs:57",
+        "native/services/queries/queries.cpp:305-329",
+        "native/services/queries/queries.cpp:652-655"
+      ],
+      "confidence": "checked",
+      "note": "kiln.world find(CurrentTransform) and position() per entity; read only. kiln.queries also honors a capability hold on this row."
+    },
+    "queries.path": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.queries",
+      "class": 4,
+      "inputs": {
+        "features": [
+          "world.programs",
+          "world.read_other",
+          "world.names.singletons"
+        ],
+        "capabilities": [
+          "kiln.world",
+          "queries.voxel_ray"
+        ],
+        "literals": [
+          "native/services/queries/path.cpp:33 kResultSize 0x28 (GetPathQueryResult's out record must fit)",
+          "native/services/queries/path_core.h:47 result record: count at +8, counter >= 0x20, counter width 2 or 4",
+          "native/services/queries/path.cpp:189 points pointer at out+0",
+          "native/services/queries/path_core.h:55 RawPoint 16 bytes",
+          "native/services/queries/path.cpp:121 job realm 0 only",
+          "native/services/queries/path.cpp:195 PathfindingResult 1 = found"
+        ]
+      },
+      "writes": [
+        {
+          "what": "a path query request record (anchor, endpoints, target type, iterations, moves, search distances, free space) filled at captured offsets after the game's defaults, then created on the program's ECS command buffer",
+          "via": [
+            "queries/PathQueryDefaults",
+            "queries/CreatePathQuery"
+          ],
+          "constants": [
+            "queries/query.start",
+            "queries/query.target",
+            "queries/query.target_type",
+            "queries/query.max_iterations",
+            "queries/query.moves",
+            "queries/query.start_search_v",
+            "queries/query.target_search_v",
+            "queries/query.space_h",
+            "queries/query.space_v",
+            "queries/job.realm"
+          ],
+          "literals": [
+            "native/services/queries/path.cpp:33 kQuerySize 0x110",
+            "native/services/queries/path_core.h:32 audited query layout {0x10,0x1c,0x48,0x54,0xbb,0x36,0xf4,0xfc,0x100,0x104}",
+            "native/services/queries/path.cpp:142 anchor u32 at +0",
+            "native/services/queries/path.cpp:145 target type 2 = UseClosestTargetNodeAsFallback",
+            "native/services/queries/path.cpp:147 moves 1 = walk only",
+            "native/services/queries/path.cpp:166-167 start vertical search from the creature profile, or 4; target vertical search 4"
+          ],
+          "at": "native/services/queries/path.cpp:137-157"
+        },
+        {
+          "what": "the game's path query destroyed through the command buffer after its result is read (or its owner is gone)",
+          "via": [
+            "queries/DestroyPathQuery",
+            "queries/GetPathQueryResult"
+          ],
+          "constants": [
+            "queries/pathresult.count",
+            "queries/pathresult.counter",
+            "queries/pathresult.result"
+          ],
+          "at": "native/services/queries/path.cpp:212-219"
+        }
+      ],
+      "api": [
+        "Queries.RequestPath",
+        "Queries.FindPath",
+        "Queries.CancelPath"
+      ],
+      "evidence": [
+        "native/services/queries/path.cpp:256-290",
+        "native/services/queries/path.cpp:302-317",
+        "native/services/queries/path.cpp:137-190",
+        "native/services/queries/path_core.h:29-53",
+        "native/services/queries/path.cpp:138-213"
+      ],
+      "confidence": "checked",
+      "note": "At cb12eff7 the result byte is NOT read at a fixed out[0x24]: it comes from the sigdb constant queries/pathresult.result (server 27054986 moved it to +0x22), validated by path_result_layout; what stays compiled in is the record shape (count +8, counter >= 0x20, width 2/4, buffer 0x28) and the audited query layout array, which refuses any other capture. The program runs through kiln.world (singletons ecs::PathGridSystem, ecs::VoxelGrid, ecs::ColliderSystem; other-read CurrentTransform, SpawnTime). No hooks."
+    },
+    "queries.reachability": {
+      "kind": "managed-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "Kiln.Queries",
+      "class": 4,
+      "inputs": {
+        "capabilities": [
+          "kiln.queries",
+          "queries.path"
+        ]
+      },
+      "writes": [
+        {
+          "what": "the same game path query as queries.path (request record at captured offsets, created and destroyed on the command buffer); only the answer is reduced to arrives or not",
+          "via": [
+            "queries/PathQueryDefaults",
+            "queries/CreatePathQuery",
+            "queries/DestroyPathQuery"
+          ],
+          "constants": [
+            "queries/query.start",
+            "queries/query.target",
+            "queries/query.target_type",
+            "queries/query.max_iterations",
+            "queries/query.moves"
+          ],
+          "literals": [
+            "native/services/queries/path.cpp:33 kQuerySize 0x110",
+            "native/services/queries/path_core.h:32 audited query layout {0x10,0x1c,0x48,0x54,0xbb,0x36,0xf4,0xfc,0x100,0x104}"
+          ],
+          "at": "native/services/queries/path.cpp:137-157"
+        }
+      ],
+      "api": [
+        "Queries.CanReach"
+      ],
+      "evidence": [
+        "managed/services/Kiln.Queries/QueriesCapabilities.cs:57",
+        "managed/services/Kiln.Queries/Paths.cs:51-62",
+        "native/services/queries/path.cpp:60-63"
+      ],
+      "confidence": "checked"
+    },
+    "queries.voxel_ray": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.queries",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "kiln.world"
+        ],
+        "literals": [
+          "native/services/queries/ray.h:13 kRayMinLengthBits 0x1e3ce508 (compared with the sigdb constant and the game's bytes)",
+          "native/services/queries/queries.cpp:249 VoxelRay options {realm,0,1,1}",
+          "native/services/queries/ray.h:65 hit record flags at +0x12/+0x13/+0x14",
+          "native/services/queries/ray.h:70 hit material +0x0c, voxel +0x10",
+          "native/services/queries/ray.h:14 kHitBytes 32"
+        ]
+      },
+      "api": [
+        "Queries.RaycastVoxels"
+      ],
+      "evidence": [
+        "native/services/queries/queries.cpp:115-134",
+        "native/services/queries/queries.cpp:249-254",
+        "native/services/queries/ray.h:13-14",
+        "native/services/queries/ray.h:64-75",
+        "native/services/queries/queries.cpp:253"
+      ],
+      "confidence": "checked",
+      "note": "Calls the game's VoxelRay, which reads the voxel grid and fills Kiln's own 32-byte hit buffer; the grid box is read through the captured grid constants. The hit record offsets and the options bytes are compiled in."
+    },
+    "queries.water": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.queries",
+      "class": 2,
+      "inputs": {
+        "capabilities": [
+          "kiln.queries"
+        ],
+        "features": [
+          "world.lifecycle"
+        ],
+        "constants": [
+          "queries/water.server_sim"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "queries/WaterServerUpdate",
+          "mode": "observe",
+          "at": "native/services/queries/water.cpp:94-99"
+        }
+      ],
+      "api": [
+        "KilnQueriesApi.water",
+        "Queries.WaterAt",
+        "Queries.WaterDepth",
+        "Queries.WaterArea",
+        "Queries.WaterAvailable"
+      ],
+      "evidence": [
+        "sigdb/symbols/server.d/queries-water.json:5-32",
+        "native/services/queries/water.cpp:661-702",
+        "native/services/queries/water.cpp:687"
+      ],
+      "confidence": "checked",
+      "note": "The update hook only notes the GameServer and its thread before calling the game's update unchanged. The answer is the game's in-water test (queries/WaterInside, a read) called on the tick thread only when it is the update's thread, between updates; otherwise OtherThread. This row only reads; the game's water writes are queries.water_write (since 0.2.0-dev.32.17), under the same gate. Town Portals 2.0.4 (GreeneyeDS / Greeneye0, MIT) showed both sites."
+    },
+    "queries.water_lakes": {
+      "kind": "sigdb-feature",
+      "sides": ["server", "client"],
+      "producer": "kiln.queries",
+      "class": 4,
+      "inputs": {
+        "capabilities": ["kiln.queries"],
+        "features": ["world.lifecycle"]
+      },
+      "hooks": [
+        {
+          "symbol": "queries/WaterServerUpdate",
+          "mode": "observe",
+          "at": "native/services/queries/water.cpp:95-101"
+        }
+      ],
+      "writes": [
+        {
+          "what": "A unique live lake's keep flag, target, pending volume delta and upper bound; cached height on enabled linked keep-level dispensers when setting, and pause flag plus lake-pointer unlink on linked keep-level dispensers when releasing",
+          "via": ["queries/WaterServerUpdate"],
+          "constants": [
+            "queries/water.server_sim", "queries/water.origin", "queries/water.origin_z",
+            "queries/water.size", "queries/water.size_z",
+            "queries/water.lake_busy", "queries/water.lake_resume",
+            "queries/water.sim_jobs", "queries/water.jobs_queue",
+            "queries/water.job_lock", "queries/water.job_queued", "queries/water.job_active",
+            "queries/water.lake_sim_state",
+            "queries/water.lakes_data", "queries/water.lakes_count", "queries/water.lake_max_cell",
+            "queries/water.lake_columns", "queries/water.lake_extent", "queries/water.lake_delta",
+            "queries/water.lake_avg_surface", "queries/water.lake_max_y", "queries/water.lake_min_y",
+            "queries/water.lake_id", "queries/water.lake_deleted", "queries/water.lake_keep",
+            "queries/water.lake_keep_height", "queries/water.disp_bits", "queries/water.disp_cap",
+            "queries/water.disp_values", "queries/water.disp_stride", "queries/water.disp_type",
+            "queries/water.disp_volume", "queries/water.disp_lake", "queries/water.disp_disabled"
+          ],
+          "literals": [
+            "native/services/queries/water.cpp:41 KeepLakeLevel type 2, pinned by the dispenser dispatch comparison",
+            "native/services/queries/water.cpp:277 minimum XZ at offset zero in the 96-byte allocation, 256 height units per cell"
+          ],
+          "at": "native/services/queries/water.cpp:827-842"
+        }
+      ],
+      "api": [
+        "KilnQueriesApi.water_lakes", "KilnQueriesApi.water_lake_set",
+        "Water.LakesAvailable", "Water.Lakes", "Water.SetLakeLevel", "Water.ReleaseLakeLevel"
+      ],
+      "evidence": [
+        "sigdb/symbols/server.d/water-lakes.json:167-180",
+        "native/services/queries/water.cpp:347-415",
+        "native/services/queries/water.cpp:793-853"
+      ],
+      "confidence": "checked",
+      "note": "Qualified by exact build and field captures. The server tick thread checks the busy flag, water job-queue quiescence (before and after reading or before committing) and a suspended calculation before staging bounded scalar stores. Release pauses and unlinks linked keep-level dispensers before clearing lake->keep; set never re-enables disabled dispensers. Managed callers check the conservative box against base and zone rules. No save region is added."
+    },
+    "queries.water_write": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.queries",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "kiln.queries"
+        ],
+        "features": [
+          "world.lifecycle"
+        ],
+        "constants": [
+          "queries/water.server_sim",
+          "queries/water.origin",
+          "queries/water.origin_z",
+          "queries/water.size",
+          "queries/water.size_z"
+        ],
+        "literals": [
+          "native/services/queries/water_core.h:106 the simulation's area: 0 <= world + origin * cell < size * cell per axis (InArea's test and ClearBox's clamp, decompiled); origin and size each read as the game's movsd reads them, x then y",
+          "native/services/queries/water.cpp:244 the server's water pointer is a handle whose first 8 bytes are the simulation (every pattern's mov reg,[rcx])"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "queries/WaterServerUpdate",
+          "mode": "observe",
+          "at": "native/services/queries/water.cpp:94-99"
+        }
+      ],
+      "writes": [
+        {
+          "what": "water added at a point: the game's own Add (the watering can's pour), units at least 1 (within the i32 Add reports), any radius above 0 that has a float value (no Kiln cap), after the game's InArea",
+          "via": [
+            "queries/WaterInArea",
+            "queries/WaterAdd"
+          ],
+          "constants": [
+            "queries/water.add_added"
+          ],
+          "literals": [
+            "native/services/queries/water_core.h:28 position as i64[3] of 32.32 fixed metres (as the reader's queries/WaterInside)",
+            "native/services/queries/water_core.h:163 Add's error byte at +0 (pinned by Add's pattern, mov [rbx],al): 0 done, 2 out of memory, 3 not active; any other code turns the row off",
+            "native/services/queries/water_core.h:79 Kiln's 64-byte scratch for Add's Result (checked against queries/water.add_added at start)"
+          ],
+          "at": "native/services/queries/water.cpp:718"
+        },
+        {
+          "what": "water removed at a point: the game's own Remove (the can's fill), after the game's InArea",
+          "via": [
+            "queries/WaterInArea",
+            "queries/WaterRemove"
+          ],
+          "literals": [
+            "native/services/queries/water_core.h:28 position as i64[3] of 32.32 fixed metres"
+          ],
+          "at": "native/services/queries/water.cpp:741"
+        },
+        {
+          "what": "the water in a box cleared: the game's own ClearBox (the flame altar's Remove water), the box clamped to the simulation's area first",
+          "via": [
+            "queries/WaterClearBox"
+          ],
+          "constants": [
+            "queries/water.origin",
+            "queries/water.origin_z",
+            "queries/water.size",
+            "queries/water.size_z"
+          ],
+          "literals": [
+            "native/services/queries/water_core.h:119 ClearBox's box f32[8] {min xyz, 0, max xyz, 0}, 16-byte aligned (pinned by its pattern: movaps [rdx], movaps [rdx+0x10])"
+          ],
+          "at": "native/services/queries/water.cpp:758"
+        }
+      ],
+      "api": [
+        "KilnQueriesApi.water_add",
+        "KilnQueriesApi.water_remove",
+        "KilnQueriesApi.water_clear_box"
+      ],
+      "evidence": [
+        "sigdb/symbols/server.d/water-write.json:5-97",
+        "native/services/queries/water.cpp:708-761",
+        "native/services/queries/water.cpp:718-758",
+        "native/services/queries/water_core.h:128-155"
+      ],
+      "confidence": "checked",
+      "note": "Kiln's own (Kiln.Queries.WaterWrites, internal, for Kiln.Build's water edits): the game's Add, Remove and ClearBox called on the tick thread only when it is the server update's thread, between updates (the reader's gate). The calls skip the game's protected-area and permission checks; Kiln.Build applies its base and zone rules first. No Kiln cap on a radius, an amount or a box, and no count of calls a step. A fault or an answer Kiln does not know turns the row off for the process; queries.water stays on. The cell size is the float the game's own area test loads (queries/WaterCellSize). Static research only (out/water-research/FINDINGS.md); no write was seen in a lab yet."
+    },
+    "queries.playable_bounds": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.queries",
+      "class": 2,
+      "inputs": {
+        "capabilities": [
+          "kiln.queries"
+        ],
+        "features": [
+          "world.lifecycle"
+        ],
+        "constants": [
+          "queries/bounds.world_min",
+          "queries/bounds.world_max"
+        ],
+        "layouts": [
+          "keen::SceneResetPlayersOutOfBounds@size",
+          "keen::SceneResetPlayersOutOfBounds.worldMin",
+          "keen::SceneResetPlayersOutOfBounds.worldMax",
+          "keen::SceneResetPlayersOutOfBounds.marginHorizontal",
+          "keen::SceneResetPlayersOutOfBounds.marginVertical",
+          "keen::WorldPosition.x",
+          "keen::WorldPosition.y",
+          "keen::WorldPosition.z"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "queries/ResetBoundsSet",
+          "mode": "observe",
+          "at": "native/services/queries/ground.cpp:88-90"
+        }
+      ],
+      "api": [
+        "KilnQueriesApi.playable_bounds"
+      ],
+      "evidence": [
+        "sigdb/symbols/server.d/queries-ground.json:6-11",
+        "native/services/queries/ground.cpp:74-116",
+        "native/services/queries/ground.cpp:221-240",
+        "native/services/queries/ground_core.h:53-87"
+      ],
+      "confidence": "checked",
+      "note": "The setter's hook only copies box 0 from the source after the game's own set, at the fields kiln.types names (keen::SceneResetPlayersOutOfBounds worldMin/worldMax/margins, keen::WorldPosition x/y/z), once they agree with the setter's own reads of the source (the two captures); it changes no argument, result or flow. The answer is that copy, any thread; dropped when the server world stops. A source that faults when read turns the row off for the process. The sites are EMF's (matenm and the EMF contributors, MIT; kiln#142 G2). Static research only (docs/re/map.md section 15); no game run yet."
+    },
+    "queries.shroud": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.queries",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "kiln.queries"
+        ],
+        "features": [
+          "world.lifecycle"
+        ],
+        "constants": [
+          "queries/fog.world",
+          "queries/fog.mapping",
+          "queries/fog.weights",
+          "queries/fog.out_tail"
+        ],
+        "layouts": [
+          "keen::ecs::ServerProgressSystem.progressLevel"
+        ],
+        "literals": [
+          "native/services/queries/ground.cpp:287 FogSample's not-loaded byte at the answer's +0 (pinned by @queries/FogSample.unloaded: mov byte [rsi], 1)",
+          "native/services/queries/ground.cpp:276 position as i64[3] of 32.32 fixed metres (as the reader's queries/WaterInside; FogSample's pattern reads [r8], [r8+8], [r8+0x10])"
+        ]
+      },
+      "api": [
+        "KilnQueriesApi.shroud_sample"
+      ],
+      "evidence": [
+        "sigdb/symbols/server.d/queries-ground.json:12-31",
+        "native/services/queries/ground.cpp:242-288",
+        "native/services/queries/ground.cpp:277",
+        "native/services/queries/ground_core.h:31-37"
+      ],
+      "confidence": "checked",
+      "note": "A read: the game's FogSample on the server world's FogQuery singleton, called on the tick thread between steps (as the voxel ray), after the query's fog world and voxel mapping were checked at the offsets FogSample itself reads; the answer's 18 weights and not-loaded byte as the game wrote them, with the progress level from kiln.types. A fault, or a FogQuery whose mapping is not the world's FogVoxelMapping, turns the row off for the process. The sites are EMF's (matenm and the EMF contributors, MIT; kiln#142 G2). Static research only (docs/re/map.md section 15); no game run yet."
+    },
+    "queries.door_control": {
+      "kind": "service-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "kiln.queries",
+      "class": 4,
+      "inputs": {
+        "capabilities": [
+          "kiln.world",
+          "kiln.types"
+        ]
+      },
+      "writes": [
+        {
+          "what": "directional-door toggle, lastChange, side and prompt-disabled flag through declared tracked write slots",
+          "literals": [
+            "native/services/queries/doors.cpp:1 reflected door fields and CurrentTransform.position width 24 at offset 0 validated before program registration"
+          ],
+          "at": "native/services/queries/doors.cpp:1"
+        }
+      ],
+      "evidence": [
+        "native/services/queries/doors.cpp:1",
+        "native/services/queries/tests/doors_test.cpp:1"
+      ],
+      "confidence": "checked",
+      "note": "No game run; native and production EMF host fixtures only. Door program refusal/fault disables the runtime row."
+    },
+    "queries.door_persistence": {
+      "kind": "service-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "kiln.queries",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "queries.door_control",
+          "kiln.saves"
+        ]
+      },
+      "evidence": [
+        "native/services/queries/doors.cpp:1",
+        "native/services/queries/tests/doors_test.cpp:1"
+      ],
+      "confidence": "checked",
+      "note": "Runtime row: world GUID and config path known, versioned sidecar loaded, serialized background I/O healthy. Position matching; no EMF slot import."
+    },
+    "queries.collider_volume": {
+      "kind": "sigdb-feature",
+      "sides": ["server", "client"],
+      "producer": "kiln.queries",
+      "class": 1,
+      "inputs": {
+        "capabilities": ["kiln.queries"]
+      },
+      "api": ["Queries.CheckBodyPlacement", "Queries.RevalidateBodyPlacement"],
+      "evidence": [
+        "sigdb/symbols/server.d/placement-colliders.json:82-96",
+        "native/services/queries/placement_colliders.cpp:35-55",
+        "native/services/queries/placement_colliders.cpp:78-97",
+        "native/services/queries/queries.cpp:515-523"
+      ],
+      "confidence": "checked",
+      "note": "The hosted or dedicated server world reads overlaps into a bounded caller-owned buffer. A hit can block placement. An empty result needs separate evidence of residency and shape registration before the query can establish clearance."
+    },
+    "queries.collider_residency": {
+      "kind": "sigdb-feature",
+      "sides": ["server", "client"],
+      "producer": "kiln.queries",
+      "class": 4,
+      "inputs": {
+        "capabilities": ["kiln.queries"],
+        "constants": ["world.storage"]
+      },
+      "writes": [
+        {
+          "what": "Acquires and releases the terrain world read lock during the tile check.",
+          "constants": ["build/wrapper.world", "build/world.lock"],
+          "literals": ["native/services/queries/residency.cpp:140 reader count below 0xffff in a signed 32-bit lock"],
+          "at": "native/services/queries/residency.cpp:177-179"
+        },
+        {
+          "what": "Acquires and releases each referenced terrain resource record's read lock.",
+          "constants": [
+            "build/world.resources", "queries/residency.tile_handles",
+            "queries/residency.resource_blocks", "queries/residency.resource_block_count",
+            "queries/residency.resource_shift", "queries/residency.resource_mask",
+            "queries/residency.block_bytes", "queries/residency.block_records", "queries/residency.block_count",
+            "queries/residency.record_bytes", "queries/residency.record_lock"
+          ],
+          "literals": ["native/services/queries/residency.cpp:140 reader count below 0xffff in a signed 32-bit lock"],
+          "at": "native/services/queries/residency.cpp:167-173"
+        }
+      ],
+      "api": ["Queries.CheckBodyPlacement", "Queries.RevalidateBodyPlacement", "KilnQueriesApi.coverage"],
+      "evidence": [
+        "sigdb/symbols/server.d/placement-colliders.json:146-176",
+        "native/services/queries/residency.cpp:57-95",
+        "native/services/queries/residency.cpp:135-153",
+        "native/services/queries/residency.cpp:214-229",
+        "native/services/queries/queries.cpp:515-523",
+        "native/services/queries/queries.cpp:544"
+      ],
+      "confidence": "checked",
+      "note": "In a hosted or dedicated server world both sides of the overlap call need the same world and step, loaded scene tiles and available terrain resources. A busy lock leaves residency unverified."
+    },
+    "queries.placement_exclusions": {
+      "kind": "service-row",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.queries",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "kiln.queries",
+          "world.entity_incarnation"
+        ]
+      },
+      "api": [
+        "Queries.CheckBodyPlacement",
+        "Queries.RevalidateBodyPlacement"
+      ],
+      "evidence": [
+        "native/services/queries/queries.cpp:368-385",
+        "native/services/queries/queries.cpp:403",
+        "native/services/queries/queries.cpp:487",
+        "native/services/queries/queries.cpp:608-621",
+        "managed/services/Kiln.Queries/BodyPlacement.cs:166"
+      ],
+      "confidence": "checked",
+      "note": "Available only while kiln.internal.world.lifetime covers the server world. Both native placement entry points take an exclusion only for an ID with an incarnation now (EntityLifetimeUnverified otherwise), before charging their budget; the managed entry points validate each handle's (ID, incarnation) in the same step. The batch origin scanner takes no exclusions: a query with exclusions uses the checked scan. creature_control.flight.landing depends on this row."
+    }
+  }
+}

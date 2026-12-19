@@ -1,0 +1,313 @@
+{
+  "format": 1,
+  "side": "client",
+  "extends": "server.d/content.json",
+  "comment": "Client build 26404966 (enshrouded.exe ce6fdba6...): every server.d/content.json pattern matches unchanged; this overlay adds the three client-only places new content needs (docs/re/content.md section 7): the loca lookup (names / descriptions of new items), the UI texture cache (an item's icon texture is looked up by the item's own GUID: aliased to the base item's), and the recipe registry's all-recipes getter (the crafting UI's unlocked_recipes_ui iterates the RecipeRegistryResource array, not the maps). RecipeAll's resource offset (+0x20) is fixed in the pattern (three getters of this shape differ only there); the service checks it equals content/recipes.resource. unlocked_recipes_ui recomputes its lists only when its knowledge versions (G38UiPlayData +ui.version_a / +ui.version_b) change: the service resets them after it adds or removes recipes in the client world (content.recipe_ui_refresh). The UI's text getter first fetches the tag's LocaTagResource record (LocaRecord: argument counts) and shows an empty string when there is none, so both lookups are answered for new tags. The crafting menu shows only recipes named in its UI configuration (app +ui.app_config: per workshop id (BlobArray at +ui.menu_workshops) a BlobArray of categories (0x38 B; subcategories BlobArray at +0x30, 0x28 B each, recipe ids BlobArray at +0x20); offsets from the code of 0xd5ade0 / 0xd5abf0 / 0xd5ee20 on 26404966; since 27054636 captured per build by @content/CraftMenu.layout, the subcategory stride pinned there): content.recipe_menu adds new recipes there, from a hook on the menu's category lookup (CraftMenuCategories): the app's UI pointer is only set while the UI builds. The LocaPool's current language (keen::LanguageId, set by 0x1216b60) sits at +loca.language (0xd8 on 26404966): LocaLookup searches the override slot +0xe0, then keenglish +0x40 when the language is 0, then the language slot +0x90, then keenglish; content.loca_language lets the hooks answer a definition's text in that language.",
+  "symbols": {
+    "content/LevelClamp": {
+      "find": [
+        {
+          "pattern": "41 8B 8E {content/clamp.min_level:d32} 40 0F B6 D6 41 8B F4 2B F2 3B F1 72 0E 41 8B 86 {content/clamp.max_level:d32} 8B CE 3B F0 0F 47 C8 44 8D 3C 0A",
+          "offset": 33
+        }
+      ]
+    },
+    "content/LocaLookup": {
+      "find": [
+        {
+          "pattern": "48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 30 33 FF 48 8B F2 48 8B D9 45 85 C0 75 21 48 89 79 08 48 8B C1 48 89 79 10 89 79 04 C6 01 12"
+        }
+      ]
+    },
+    "@content/LocaLookup.fields": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "content/LocaLookup",
+            "size": 160
+          },
+          "pattern": "44 3B 42 {content/loca.special:d8} 75 ?? 0F 10 05 ?? ?? ?? ?? 89 79 04"
+        }
+      ]
+    },
+    "content/UiTextureGet": {
+      "find": [
+        {
+          "pattern": "48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 57 41 54 41 55 41 56 41 57 48 83 EC 20 83 B9 ?? ?? 00 00 00 45 0F B6 E8 4C 8B 89 ?? ?? 00 00 4C 8B FA 48 8B D9 0F 84 ?? ?? 00 00 44 8B 52 {content/uitex.key_type:d8} 44 8B 5A {content/uitex.key_part:d8}"
+        }
+      ]
+    },
+    "content/RecipeAll": {
+      "find": [
+        {
+          "pattern": "48 8B 52 20 48 85 D2 75 0D 33 C0 48 89 41 08 48 89 01 48 8B C1 C3 48 63 42 {content/recipes.all_array:d8} 48 83 C2"
+        }
+      ]
+    },
+    "@content/RecipeUi.fields": {
+      "find": [
+        {
+          "pattern": "48 8B 55 C0 0F B7 4C 24 78 39 8A {content/ui.version_b:d32} 75 ?? 44 39 AA {content/ui.version_a:d32} 0F 84"
+        }
+      ]
+    },
+    "content/LocaRecord": {
+      "find": [
+        {
+          "pattern": "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 33 FF 48 8B F2 48 8B D9 45 85 C0 75 1D 48 89 79 08 48 8B C1 89 79 04 C6 01 12"
+        }
+      ]
+    },
+    "content/CraftMenuCategories": {
+      "find": [
+        {
+          "pattern": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 20 48 8B EA 4C 8B F1 48 8B 51 08 41 0F B6 F1 48 8B 09 41 8B D8 E8 ?? ?? ?? ?? 48 8B 05 {content/UiApp:rel32} 33 FF 49 89 7E 08 49 C7 C2 FF FF FF FF 8B D7 4C 8B 80 {content/ui.app_config:d32} 49 81 C0 {content/ui.menu_workshops:d32} 45 8B 48 04"
+        }
+      ]
+    },
+    "@content/CraftMenu.layout": {
+      "comment": "The game's own walk of the menu configuration CraftMenuCategories hands on (26430625 0xd5ae20 / 0xd5ef10, 27054636 0xd73c70 / 0xd77f10): the per-workshop category loop steps content/ui.menu_category_stride (add r15, stride); the category reader takes the subcategory BlobArray at content/ui.menu_category_subs (movsxd / lea, two captures) and, for an empty one, the recipe id BlobArray at content/ui.menu_sub_recipes of a subcategory (mov r13d, imm32). The subcategory stride exists only as the index scaling lea rax, [rdx + rdx*4]; lea r12, [rax*8] (40), which this pattern holds literally: content/ui.menu_sub_stride stays a fixed 40 that a build matching this probe confirms. kiln.craftmenu also compares both strides with the reflected keen::FbUiCraftingRecipeGroup / FbUiCraftingRecipeSet sizes before it writes.",
+      "find": [
+        {
+          "pattern": "41 8B 46 04 48 FF C5 49 83 C7 {content/ui.menu_category_stride:d8} BE 00 00 00 00 48 3B E8 0F 82"
+        },
+        {
+          "pattern": "48 63 43 {content/ui.menu_category_subs:d8} 85 C0 75 ?? 49 8B C9 48 C7 44 24 ?? 10 00 00 00 41 BF ?? ?? ?? ?? 41 BD {content/ui.menu_sub_recipes:d32} EB ?? 48 8D 48 {content/ui.menu_category_subs:d8} 4C 8D 78 ?? 48 03 CB 4C 8D 68 ?? 4C 03 FB 4C 03 EB 48 83 C0 ?? 48 03 C3 48 89 44 24 ?? 48 8D 04 92 4C 8D 24 C5 00 00 00 00 4D 8D 34 0C"
+        }
+      ]
+    },
+    "@content/LocaLookup.language": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "content/LocaLookup",
+            "size": 192
+          },
+          "pattern": "48 8D 6E 40 39 BE {content/loca.language:d32} 75"
+        }
+      ]
+    },
+    "@content/LocaLookup.tables": {
+      "comment": "content.loca_tables (since 0.2.0-dev.32.17): LocaLookup's first search, `add rdx, active_slot` then `cmp [rdx+slot_table], rdi` (the slot's table pointer, null while that language has no table) and the call of the per-slot search content/LocaSlotFind (`bool (StringView* out, Slot* slot, u32 tag)`, a read of one table). 26430625: LocaLookup 0x12169b0 +0x67, active slot +0xe0, table +0x20, LocaSlotFind 0x1216280. The selected language's table (the one 0x1216b60 loads from the settings) sits in this slot; docs/re/content.md section 8.1.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "content/LocaLookup",
+            "size": 256
+          },
+          "pattern": "48 81 C2 {content/loca.active_slot:d32} 48 89 6C 24 ?? 48 89 7C 24 ?? 48 89 7C 24 ?? 48 39 7A {content/loca.slot_table:d8} 74 ?? 48 8D 4C 24 ?? E8 {content/LocaSlotFind:rel32} 84 C0"
+        }
+      ]
+    },
+    "@content/LocaLookup.fallback": {
+      "comment": "content.loca_tables: LocaLookup's search of the fallback language's slot (`lea rdx, [rsi+fallback_slot]`, the same table check and per-slot search; 26430625 +0xae, slot +0x90). The pattern alone also matches LocaRecord's twin (its own per-slot search); the scope keeps LocaLookup's, and its LocaSlotFind must agree with @content/LocaLookup.tables'.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "content/LocaLookup",
+            "size": 256
+          },
+          "pattern": "48 8D 96 {content/loca.fallback_slot:d32} 48 39 7A {content/loca.slot_table:d8} 74 ?? 48 8D 4C 24 ?? E8 {content/LocaSlotFind:rel32} 84 C0"
+        }
+      ]
+    },
+    "@content/LocaLoad.languages": {
+      "comment": "content.loca_tables: the pool's table loader compares a table's language with the selected language (+loca.language) and the fallback language (+loca.fallback_language: En_Us, written when the game makes the pool) before it fills the matching slot (26430625 0x1217097). A second vote for content/loca.language.",
+      "find": [
+        {
+          "pattern": "44 8B 8F {content/loca.language:d32} 48 8B CE 48 63 43 ?? 85 C0 75 ?? 4C 8B C6 B8 ?? 00 00 00 EB ?? 4C 8D 43 ?? 4C 03 C0 48 83 C0 ?? 48 03 C3 46 8B 04 01 45 3B C1 75 ?? 0F 10 04 01 0F 11 45 ?? 0F 10 4C 01 10 0F 11 4D ?? EB ?? 44 3B 87 {content/loca.fallback_language:d32} 75"
+        }
+      ]
+    },
+    "@content/LocaLoad.slots": {
+      "comment": "content.loca_tables: the same loader hands the fallback slot, then the active slot, to the slot fill (26430625 0x1217106): second votes for both slot offsets.",
+      "find": [
+        {
+          "pattern": "48 8D 97 {content/loca.fallback_slot:d32} 48 8B CF 4C 8D 45 ?? E8 ?? ?? ?? ?? 48 8D 97 {content/loca.active_slot:d32} 48 8B CF 4C 8D 45 ?? E8"
+        }
+      ]
+    },
+    "content/ItemShown": {
+      "comment": "The item view helper (26430625 0xd3e130, 27054636 0xd56800, 27063612 0xd566b0; docs/re/building.md \"In an inventory\"): {item, name tag, description tag, present}* (out, ItemInfo*). It reads ItemInfo.flags (the d32 after 8B 82: +0x5d8 on 26430625, +0x5dc since 27054636) and swaps the item for a tool by the first flag it finds (test al,8: IsBlueprint, the Construction Hammer's id; then al,0x10 / 0x20 / 0x40 and bt 8), present 1; none: present 0. Callers (27063612) 0xc054b7, 0xc1bc06, 0xc30484, 0xd32508 take the item's own name, description and icon when present is 0. Same function as tools/RootIdentity (kiln.tools' family roots, 26430625 only). content.shown_self: a new item swapped to its root base gets present 0 (shown_self.h).",
+      "find": [
+        {
+          "pattern": "48 89 5C 24 20 56 48 83 EC 20 48 8B F1 48 85 D2 0F 84 ?? ?? ?? ?? 8B 82 ?? ?? ?? ?? A8 08 74 07 BB ?? ?? ?? ?? EB ?? A8 10 74 07 BB"
+        }
+      ]
+    },
+    "@content/ItemShown.layout": {
+      "comment": "The helper's actual answer stores, checked against shown::Identity before installing its hook: id at +0 is literal, name / description / present captured per build. A changed answer layout disables only content.shown_self.",
+      "find": [
+        {
+          "scope": { "symbol": "content/ItemShown", "size": 288 },
+          "pattern": "89 1E 48 8B C6 89 6E {content/shown.name:d8} 89 7E {content/shown.description:d8} 4C 8B 74 24 ?? 48 8B 7C 24 ?? 48 8B 6C 24 ?? C6 46 {content/shown.present:d8} 01"
+        }
+      ]
+    },
+    "content/ItemShownTooltip": {
+      "comment": "The item tooltip after its tool lookup (26430625 0xb212d1 in 0xb21000, 27054636 0xb275d1, 27063612 0xb275a1 in 0xb272d0): the three flag branches (IsBlueprint: ItemRegistryFind of the Construction Hammer's id; 0x40; bit 8) meet, store the tool's label text (movups [rdi+disp32], xmm0, the hooked 7 bytes) and then compare: test rsi,rsi (rsi the ItemInfo looked up for the tool, may be null); mov eax,[r14] (r14 the item's ItemInfo); cmp [rsi],eax; je (same id: the item's own name); lea rcx,[rsi+0x48] (the tool's name tag). The pattern pins those registers and the +0 id compare. content.shown_self_tooltip: rsi := r14 for a new item swapped to its root base (shown_self.h).",
+      "find": [
+        {
+          "pattern": "0F 11 87 ?? ?? ?? ?? F2 0F 11 8F ?? ?? ?? ?? 48 85 F6 74 ?? 41 8B 06 39 06 74 ?? 48 8D 4E 48"
+        }
+      ]
+    },
+    "content/ItemShownPresentation": {
+      "comment": "The item presentation constructor tools/MaterialPreview after its tool lookup (26430625 0xb1a5a6 in 0xb1a230, 27054636 0xb209a6, 27063612 0xb20976 in 0xb20600): the flag branches meet, store the tool's label text (movaps / movups [rbp+disp32], xmm0, the hooked 7 bytes: 0F 29 on 26430625, 0F 11 since 27054636) and compare: test rdi,rdi (rdi the ItemInfo looked up for the tool, may be null); mov eax,[rsi] (rsi the item's); cmp [rdi],eax; je; lea rcx,[rdi+0x48]. A different id makes it name the tool (and join the tool's and the item's names). content.shown_self_presentation: rdi := rsi for a new item swapped to its root base (shown_self.h).",
+      "find": [
+        {
+          "pattern": "0F ?? 85 ?? ?? ?? ?? 48 85 FF 74 ?? 8B 06 39 07 74 ?? 48 8D 4F 48"
+        }
+      ]
+    }
+  },
+  "constants": {
+    "content/loca.special": {
+      "min_votes": 1
+    },
+    "content/uitex.key_type": {
+      "min_votes": 1
+    },
+    "content/uitex.key_part": {
+      "min_votes": 1
+    },
+    "content/recipes.all_array": {
+      "min_votes": 1
+    },
+    "content/ui.version_a": {
+      "min_votes": 1
+    },
+    "content/ui.version_b": {
+      "min_votes": 1
+    },
+    "content/ui.app_config": {
+      "min_votes": 1
+    },
+    "content/ui.menu_workshops": {
+      "min_votes": 1
+    },
+    "content/ui.menu_category_stride": {
+      "min_votes": 1
+    },
+    "content/ui.menu_category_subs": {
+      "min_votes": 1
+    },
+    "content/ui.menu_sub_stride": {
+      "value": 40
+    },
+    "content/ui.menu_sub_recipes": {
+      "min_votes": 1
+    },
+    "content/loca.language": {
+      "min_votes": 1
+    },
+    "content/loca.active_slot": { "min_votes": 2 },
+    "content/loca.fallback_slot": { "min_votes": 2 },
+    "content/loca.slot_table": { "min_votes": 2 },
+    "content/loca.fallback_language": { "min_votes": 1 },
+    "content/shown.name": { "min_votes": 1 },
+    "content/shown.description": { "min_votes": 1 },
+    "content/shown.present": { "min_votes": 1 }
+  },
+  "features": {
+    "content.loca": {
+      "symbols": [
+        "content/LocaLookup",
+        "@content/LocaLookup.fields",
+        "content/LocaRecord"
+      ],
+      "constants": [
+        "content/loca.special"
+      ]
+    },
+    "content.ui_texture": {
+      "symbols": [
+        "content/UiTextureGet"
+      ],
+      "constants": [
+        "content/uitex.key_type",
+        "content/uitex.key_part"
+      ]
+    },
+    "content.recipe_ui": {
+      "symbols": [
+        "content/RecipeAll"
+      ],
+      "constants": [
+        "content/recipes.all_array",
+        "content/recipes.resource"
+      ]
+    },
+    "content.recipe_ui_refresh": {
+      "symbols": [
+        "@content/RecipeUi.fields"
+      ],
+      "constants": [
+        "content/ui.version_a",
+        "content/ui.version_b"
+      ]
+    },
+    "content.recipe_menu": {
+      "symbols": [
+        "content/CraftMenuCategories",
+        "@content/CraftMenu.layout"
+      ],
+      "constants": [
+        "content/ui.app_config",
+        "content/ui.menu_workshops",
+        "content/ui.menu_category_stride",
+        "content/ui.menu_category_subs",
+        "content/ui.menu_sub_stride",
+        "content/ui.menu_sub_recipes"
+      ]
+    },
+    "content.loca_language": {
+      "symbols": [
+        "content/LocaLookup",
+        "@content/LocaLookup.language"
+      ],
+      "constants": [
+        "content/loca.language"
+      ]
+    },
+    "content.loca_tables": {
+      "comment": "since 0.2.0-dev.32.17: the LocaPool's selected and fallback languages and their tables, and the game's per-table search: kiln.content's text_language() (the language texts really come in) and item_name() (an item's name, also in the fallback language)",
+      "symbols": [
+        "content/LocaLookup",
+        "@content/LocaLookup.tables",
+        "@content/LocaLookup.fallback",
+        "@content/LocaLoad.languages",
+        "@content/LocaLoad.slots",
+        "content/LocaSlotFind"
+      ],
+      "constants": [
+        "content/loca.language",
+        "content/loca.active_slot",
+        "content/loca.fallback_slot",
+        "content/loca.slot_table",
+        "content/loca.fallback_language"
+      ]
+    },
+    "content.shown_self": {
+      "symbols": [
+        "content/ItemShown",
+        "@content/ItemShown.layout"
+      ],
+      "constants": [
+        "content/shown.name",
+        "content/shown.description",
+        "content/shown.present"
+      ]
+    },
+    "content.shown_self_tooltip": {
+      "symbols": [
+        "content/ItemShownTooltip"
+      ]
+    },
+    "content.shown_self_presentation": {
+      "symbols": [
+        "content/ItemShownPresentation"
+      ]
+    }
+  }
+}

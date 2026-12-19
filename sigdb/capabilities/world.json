@@ -1,0 +1,1630 @@
+{
+  "format": 1,
+  "area": "world",
+  "capabilities": {
+    "kiln.internal.world.aitarget": {
+      "kind": "service",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.world",
+      "class": 4,
+      "inputs": {
+        "capabilities": [
+          "world.tracked_writes"
+        ]
+      },
+      "writes": [
+        {
+          "what": "one coordinated tracked write of a creature's SelectedTargets and DynamicAggro: forget (reset the aggro slots naming an entity, drop the selection) or prefer (select a target, arm the switch timer); every offset and size is the build's, read by name from kiln.types (ai_target_layout.h) and checked by the codec (invalid())",
+          "via": [
+            "items/WriteOther",
+            "items/JobTracker",
+            "items/JobWriteFlag",
+            "world/ReadOther"
+          ],
+          "at": "native/services/world/gate_ai_target.h:735-738",
+          "layouts": [
+            "keen::ecs::DynamicAggro@size",
+            "keen::ecs::DynamicAggro.targets",
+            "keen::ecs::DynamicAggro.pathQueries",
+            "keen::ecs::DynamicAggro.nextAllowedTargetChangeTime",
+            "keen::ecs::DynamicAggro.allowTargetSwitches",
+            "keen::ecs::AggroTarget@size",
+            "keen::ecs::AggroTarget.entityId",
+            "keen::ecs::AggroTargetPathQuery@size",
+            "keen::ecs::AggroTargetPathQuery.nextCheckTime",
+            "keen::ecs::SelectedTargets@size",
+            "keen::ecs::SelectedTargets.targets",
+            "keen::ecs::TargetInfo@size",
+            "keen::ecs::TargetInfo.targetEntityId",
+            "keen::ecs::TargetInfo.changeCounter",
+            "keen::ecs::TargetInfo.flags"
+          ]
+        }
+      ],
+      "api": [
+        "KilnWorldAiTargetInternalApi.forget",
+        "KilnWorldAiTargetInternalApi.prefer"
+      ],
+      "evidence": [
+        "native/services/world/kiln_world_aitarget_internal.h:1-15",
+        "native/services/world/ai_target_codec.h:1-6",
+        "native/services/world/ai_target_codec.h:96-125",
+        "native/services/world/ai_target_layout.h:81-131",
+        "native/services/world/gate_ai_target.h:235-247",
+        "native/services/world/gate_ai_target.h:735-738",
+        "native/services/world/gate_frame.cpp:202"
+      ],
+      "confidence": "checked",
+      "note": "Since 4c25571a (game update 27054986: AggroTarget 0x1b0 -> 0x1a8, DynamicAggro 0xb20 -> 0xaf0) the layout is read from kiln.types by name at kiln.world's on_ready; an unknown or broken layout refuses every operation from ready() with the reason (no more silent 'available while off'). The element types (AggroTarget, AggroTargetPathQuery, TargetInfo) are reached through the StaticArray fields, not by name. kiln.combat (shelter) and kiln.creatures (PreferTarget) write through it."
+    },
+    "kiln.world": {
+      "kind": "service",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.world",
+      "class": 4,
+      "inputs": {
+        "features": [
+          "world.programs",
+          "world.entities",
+          "world.lifecycle"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "world/RegisterAllPrograms",
+          "mode": "steer",
+          "at": "native/services/world/programs.cpp:954"
+        },
+        {
+          "symbol": "types/ProgramRunner",
+          "mode": "observe",
+          "at": "native/services/world/wraps.cpp:1019"
+        }
+      ],
+      "writes": [
+        {
+          "what": "the table's write members: program registration (EngineDesc), command-buffer records (add/remove/teleport), written marks, tracked writes, program-table wraps, ECS and named-service compare-exchange under the engine gate, the lab players-mask switch (see the rows)",
+          "via": [
+            "world/RegisterProgram",
+            "world/QueuePush",
+            "world/MarkWritten",
+            "items/WriteOther"
+          ],
+          "constants": [
+            "world/record.data",
+            "world/teleport.applied",
+            "world/programs.table"
+          ],
+          "literals": [
+            "native/services/world/world_internal.h:60 EngineDesc 0x188 (program descriptor layout compiled in; only flags/interval/names offsets are checked against sigdb)",
+            "native/services/world/wraps.h:14 kEntryUpdateAt 0x28",
+            "native/services/world/teleport.cpp:37 Teleport size 80"
+          ],
+          "at": "native/services/world/world.cpp:538",
+          "layouts": [
+            "keen::ecs::DynamicAggro@size",
+            "keen::ecs::SelectedTargets@size"
+          ]
+        }
+      ],
+      "api": [
+        "KilnWorldApi"
+      ],
+      "evidence": [
+        "native/core/abi/services/kiln_world.h:48",
+        "native/services/world/world.cpp:497-546"
+      ],
+      "confidence": "checked",
+      "note": "The highest class of its table: an available table admits every member; the per-path detail is in the rows (world.programs, world.queue, world.teleport, systems.wraps, world.tracked_writes, world.ecs_write, world.named_write, kiln.internal.world.aitarget). It does not register at all when neither world.entities nor world.programs resolved."
+    },
+    "kiln.world.budget": {
+      "kind": "service",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.world",
+      "class": 1,
+      "inputs": {
+        "features": [
+          "world.programs"
+        ]
+      },
+      "api": [
+        "KilnWorldBudgetApi.program_budget",
+        "KilnWorldBudgetApi.program_reservation"
+      ],
+      "evidence": [
+        "native/services/world/program_budget.cpp:1-6",
+        "native/services/world/program_budget.cpp:111-112",
+        "native/core/abi/services/kiln_world_budget.h:27"
+      ],
+      "confidence": "checked",
+      "note": "Answered from kiln.world's own ledger and its program-table directory (read under world.programs' constants); no write, no hook."
+    },
+    "systems.define": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.world",
+      "class": 4,
+      "inputs": {
+        "features": [
+          "world.programs"
+        ],
+        "capabilities": [
+          "kiln.world.budget"
+        ]
+      },
+      "writes": [
+        {
+          "what": "a mod's [Query] program registered into the game's program table through kiln.world's program path",
+          "via": [
+            "world/RegisterAllPrograms",
+            "world/RegisterProgram"
+          ],
+          "constants": [
+            "world/desc.flags",
+            "world/programs.table"
+          ],
+          "literals": [
+            "native/services/world/world_internal.h:60 EngineDesc 0x188 (program descriptor layout compiled in; only flags/interval/names offsets are checked against sigdb)"
+          ],
+          "at": "native/services/world/programs.cpp:864-873"
+        }
+      ],
+      "api": [
+        "Systems.Define"
+      ],
+      "evidence": [
+        "native/services/world/wraps.cpp:941-949",
+        "native/services/world/world.cpp:506",
+        "managed/services/Kiln.Systems/Define.cs:155-180"
+      ],
+      "confidence": "checked"
+    },
+    "systems.threads": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.world",
+      "class": 4,
+      "inputs": {
+        "features": [
+          "world.systems"
+        ]
+      },
+      "writes": [
+        {
+          "what": "lab only: the players mask's bit 15 (kiln.world lab_parallel, behind kiln/control/systems.parallel)",
+          "constants": [
+            "world/storage.players_mask"
+          ],
+          "literals": [
+            "native/services/world/game_programs.cpp:29 kForcedBit 0x8000"
+          ],
+          "at": "native/services/world/game_programs.cpp:257-266"
+        }
+      ],
+      "evidence": [
+        "native/services/world/game_programs.cpp:327-328",
+        "native/services/world/game_programs.cpp:340-345",
+        "native/services/world/game_programs.cpp:516-523"
+      ],
+      "confidence": "checked",
+      "note": "The row says the players mask can be read (thread facts); the same flag admits the lab parallel switch's write."
+    },
+    "systems.wraps": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.world",
+      "class": 4,
+      "inputs": {
+        "features": [
+          "world.programs"
+        ]
+      },
+      "writes": [
+        {
+          "what": "the update pointer of a game program's table entry swapped (compare-exchange) for a kiln.world trampoline that runs the mods' Before/After/Replace stages around (or instead of) the game's update, and swapped back when the last stage goes",
+          "constants": [
+            "world/programs.table",
+            "world/programs.stride"
+          ],
+          "literals": [
+            "native/services/world/wraps.h:14 kEntryUpdateAt 0x28 (the entry's update pointer)",
+            "native/services/world/game_programs.cpp:31 kEntryName 0x10"
+          ],
+          "at": "native/services/world/wraps.cpp:750-770"
+        }
+      ],
+      "api": [
+        "Systems.Wrap"
+      ],
+      "evidence": [
+        "native/services/world/wraps.cpp:7-11",
+        "native/services/world/wraps.cpp:750-770",
+        "native/services/world/wraps.cpp:916-924",
+        "native/services/world/wraps.h:14"
+      ],
+      "confidence": "checked",
+      "note": "No detour: a data write of the engine's program table entry (entry+0x28 compiled in, the table from sigdb). Replace stages skip the game's update."
+    },
+    "systems.wraps.client": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.world",
+      "class": 4,
+      "inputs": {
+        "features": [
+          "world.lifecycle"
+        ],
+        "capabilities": [
+          "systems.wraps"
+        ]
+      },
+      "writes": [
+        {
+          "what": "the client world's program table entries' update pointers swapped for trampolines (as systems.wraps)",
+          "constants": [
+            "world/programs.table",
+            "world/programs.stride"
+          ],
+          "literals": [
+            "native/services/world/wraps.h:14 kEntryUpdateAt 0x28 (the entry's update pointer)",
+            "native/services/world/game_programs.cpp:31 kEntryName 0x10"
+          ],
+          "at": "native/services/world/wraps.cpp:750-770"
+        }
+      ],
+      "evidence": [
+        "native/services/world/wraps.cpp:533-539",
+        "native/services/world/wraps.cpp:926-938",
+        "native/services/world/wraps.cpp:1336-1343"
+      ],
+      "confidence": "checked",
+      "note": "Unavailable (wrong side) on a dedicated server."
+    },
+    "systems.wraps.prediction": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.world",
+      "class": 4,
+      "inputs": {
+        "capabilities": [
+          "systems.wraps.client"
+        ]
+      },
+      "writes": [
+        {
+          "what": "the client table entries the prediction storage runs, swapped as systems.wraps.client; the prediction stages run only for storage kind 1",
+          "constants": [
+            "world/programs.table",
+            "world/programs.stride"
+          ],
+          "literals": [
+            "native/services/world/wraps.h:14 kEntryUpdateAt 0x28 (the entry's update pointer)",
+            "native/services/world/game_programs.cpp:31 kEntryName 0x10",
+            "native/services/world/wraps.cpp:140 prediction StepPrograms skips engine bits 0x1, 0x10, 0x40"
+          ],
+          "at": "native/services/world/wraps.cpp:750-770"
+        }
+      ],
+      "api": [
+        "Systems.PredictionCapability"
+      ],
+      "evidence": [
+        "native/services/world/wraps.cpp:531-539",
+        "native/services/world/wraps.cpp:1311-1317"
+      ],
+      "confidence": "checked"
+    },
+    "systems.wraps.typed": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.world",
+      "class": 4,
+      "inputs": {
+        "capabilities": [
+          "systems.wraps"
+        ]
+      },
+      "writes": [
+        {
+          "what": "the update pointer of a game program's table entry swapped (compare-exchange) for a kiln.world trampoline that runs the mods' Before/After/Replace stages around (or instead of) the game's update, and swapped back when the last stage goes",
+          "constants": [
+            "world/programs.table",
+            "world/programs.stride"
+          ],
+          "literals": [
+            "native/services/world/wraps.h:14 kEntryUpdateAt 0x28 (the entry's update pointer)",
+            "native/services/world/game_programs.cpp:31 kEntryName 0x10"
+          ],
+          "at": "native/services/world/wraps.cpp:750-770"
+        }
+      ],
+      "api": [
+        "Systems.WrapTyped"
+      ],
+      "evidence": [
+        "native/services/world/wraps.cpp:516",
+        "native/services/world/wraps.cpp:916-924",
+        "managed/services/Kiln.Systems/Systems.cs:182-194"
+      ],
+      "confidence": "checked",
+      "note": "Same wrap mechanism; each typed view checks its contract against the live descriptor."
+    },
+    "world.component_bits": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 1,
+      "evidence": [
+        "sigdb/symbols/server.d/world.json:620",
+        "native/services/world/writes.cpp:588-593",
+        "native/services/world/writes.cpp:473-485",
+        "native/services/world/writes.cpp:887"
+      ],
+      "confidence": "checked",
+      "note": "Reads the registry's saved and replicated bit sets for a component index; only reported back as KILN_WORLD_WROTE_SAVED/REPLICATED flags on a tracked write's result, never used to choose a write."
+    },
+    "world.dead_check": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "world.teleport"
+        ],
+        "literals": [
+          "native/services/world/teleport.cpp:294 actor state bit 7 = dead"
+        ]
+      },
+      "writes": [
+        {
+          "what": "decides whether a teleport record is staged: an entity whose Actor state word (at world/actor.state) has bit 7 set is refused",
+          "via": [
+            "world/QueuePush"
+          ],
+          "constants": [
+            "world/actor.state"
+          ],
+          "literals": [
+            "native/services/world/teleport.cpp:294 actor state bit 7 = dead"
+          ],
+          "at": "native/services/world/teleport.cpp:290-297"
+        }
+      ],
+      "evidence": [
+        "native/services/world/world.cpp:86",
+        "native/services/world/world.cpp:188",
+        "native/services/world/teleport.cpp:290-297"
+      ],
+      "confidence": "checked",
+      "note": "A read that picks a write path: it gates world.teleport's write. The dead bit is compiled in."
+    },
+    "world.ecs_read": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.world",
+      "class": 4,
+      "inputs": {
+        "engineProfile": [
+          "ownerLayout",
+          "ecsReadLayout",
+          "ecsWriteLayout"
+        ],
+        "constants": [
+          "world.storage",
+          "world/storage.entities",
+          "world/entity.layout",
+          "spawn/record.id",
+          "world/entity.chunk",
+          "world/entity.index",
+          "world/layout.offsets",
+          "world/layout.strides"
+        ],
+        "capabilities": [
+          "engine.ecs_read",
+          "kiln.internal.engine"
+        ]
+      },
+      "writes": [
+        {
+          "what": "on a dedicated server each view takes the engine's thread-registry lock word Shared (CAS increment, then decrement) for its traversal (kiln.internal.engine ecs_view)",
+          "literals": [
+            "native/services/engine/memory_win.cpp:56 0x7fffffff (shared-count bound of the lock word)"
+          ],
+          "at": "native/services/engine/resolve.cpp:130-140",
+          "engineProfile": [
+            "ecsWriteLayout"
+          ]
+        }
+      ],
+      "api": [
+        "WorldConcurrent"
+      ],
+      "evidence": [
+        "native/services/world/ecs_prod.cpp:163-201",
+        "native/services/world/ecs_prod.cpp:227-240",
+        "native/services/engine/resolve.cpp:125-140",
+        "managed/services/Kiln.World/WorldConcurrent.cs:302"
+      ],
+      "confidence": "checked",
+      "note": "Reads are SEH copies through the exact profile's ECS layout, on only when the profile's entity table agrees with kiln.world's own sigdb resolution. Class 4 only because the dedicated server's view CASes the registry lock word at a profile offset; otherwise read only."
+    },
+    "world.ecs_write": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.world",
+      "class": 4,
+      "inputs": {
+        "engineProfile": [
+          "ecsWriteLayout",
+          "ecsReadLayout"
+        ],
+        "capabilities": [
+          "world.ecs_read",
+          "engine.ecs_write",
+          "kiln.internal.engine",
+          "kiln.types"
+        ]
+      },
+      "writes": [
+        {
+          "what": "compare-exchange of bytes of an untracked plain component of the server world, under the engine's Scene write gate, restored on fault; the component's location comes from the profile's ECS layout, its size must equal kiln.types' reflected size and every reflected field must be plain",
+          "literals": [
+            "native/services/engine/memory_win.cpp:68 0x80000000 (Scene lock word exclusive value)"
+          ],
+          "at": "native/services/world/ecs_write_hold.cpp:127",
+          "engineProfile": [
+            "ecsReadLayout",
+            "ecsWriteLayout"
+          ]
+        }
+      ],
+      "api": [
+        "WorldConcurrent.WriteCapability",
+        "KilnWorldApi.ecs_compare_exchange"
+      ],
+      "evidence": [
+        "native/services/world/ecs_prod.cpp:207-231",
+        "native/services/world/ecs_writes.cpp:152-163",
+        "native/services/world/ecs_write_policy.cpp:41-100",
+        "native/services/world/ecs_write_policy.cpp:136-138",
+        "native/services/world/ecs_write_hold.cpp:127",
+        "native/services/world/ecs_write_hold.cpp:159"
+      ],
+      "confidence": "checked",
+      "note": "Which component and which bytes is the caller's choice: the layout check is kiln.types' reflection of that component by hash at run time (size and plainness), so no fixed kiln.types member can be named here; the engine side is the exact-exe profile."
+    },
+    "world.find": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 1,
+      "inputs": {
+        "features": [
+          "world.entities"
+        ]
+      },
+      "api": [
+        "KilnWorldApi.find",
+        "EntitySet"
+      ],
+      "evidence": [
+        "sigdb/symbols/server.d/world.json:588",
+        "native/services/world/world.cpp:122",
+        "native/services/world/world.cpp:186",
+        "native/services/queries/queries.cpp:315"
+      ],
+      "confidence": "checked",
+      "note": "Walks the storage's entity map and the components registry for a component hash; read only."
+    },
+    "world.named_read": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.world",
+      "class": 4,
+      "inputs": {
+        "engineProfile": [
+          "serviceLayout",
+          "ecsWriteLayout"
+        ],
+        "capabilities": [
+          "kiln.internal.engine",
+          "kiln.types"
+        ]
+      },
+      "writes": [
+        {
+          "what": "a view or snapshot of a named plain-data service is taken inside the engine's write gate: the registry lock word Shared and the Scene lock word Exclusive (CAS) for the hold",
+          "literals": [
+            "native/services/engine/memory_win.cpp:68 0x80000000 (Scene lock word exclusive value)"
+          ],
+          "at": "native/services/engine/gate.cpp:269-277",
+          "engineProfile": [
+            "ecsWriteLayout",
+            "serviceLayout"
+          ]
+        }
+      ],
+      "api": [
+        "KilnWorldApi.named_service_open",
+        "KilnWorldApi.named_service_snapshot"
+      ],
+      "evidence": [
+        "native/services/world/named_prod.cpp:83-120",
+        "native/services/world/named_services.cpp:86",
+        "native/services/world/named_services.cpp:268"
+      ],
+      "confidence": "checked",
+      "note": "The data itself is only read (contracts from the profile; the service's reflected type hash and size must equal the contract's). Class 4 because every read holds the engine's write gate (lock-word CAS at profile offsets)."
+    },
+    "world.named_write": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.world",
+      "class": 4,
+      "inputs": {
+        "engineProfile": [
+          "serviceLayout",
+          "ecsWriteLayout"
+        ],
+        "capabilities": [
+          "world.named_read",
+          "kiln.internal.engine",
+          "kiln.types"
+        ]
+      },
+      "writes": [
+        {
+          "what": "compare-exchange of a named plain-data service's bytes (a contract of the profile's serviceLayout: key, type hash, size) under the engine's write gate",
+          "literals": [
+            "native/services/engine/memory_win.cpp:68 0x80000000 (Scene lock word exclusive value)"
+          ],
+          "at": "native/services/world/named_services.cpp:326-354",
+          "engineProfile": [
+            "serviceLayout"
+          ]
+        }
+      ],
+      "api": [
+        "KilnWorldApi.named_service_compare_exchange"
+      ],
+      "evidence": [
+        "native/services/world/named_prod.cpp:100-115",
+        "native/services/world/named_services.cpp:268",
+        "native/services/world/named_services.cpp:326-354"
+      ],
+      "confidence": "checked",
+      "note": "The type check is kiln.types by the contract's type hash and size (reflection), but the contract and the record offsets are the exact-exe profile's."
+    },
+    "world.names": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 1,
+      "api": [
+        "KilnWorldApi.component_hash"
+      ],
+      "evidence": [
+        "sigdb/symbols/server.d/world.json:520",
+        "native/services/world/world.cpp:82",
+        "native/services/world/world.cpp:120-122"
+      ],
+      "confidence": "checked",
+      "note": "Reads the components/templates registries and the entity map to name components; read only."
+    },
+    "world.names.events": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 1,
+      "evidence": [
+        "sigdb/symbols/server.d/world.json:543",
+        "native/services/world/world.cpp:84",
+        "native/services/world/programs.cpp:910-921"
+      ],
+      "confidence": "checked",
+      "note": "Reads the event type map of a world to list its event types; read only."
+    },
+    "world.names.singletons": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 1,
+      "evidence": [
+        "sigdb/symbols/server.d/world.json:534",
+        "native/services/world/world.cpp:83",
+        "native/services/world/world.cpp:147-155"
+      ],
+      "confidence": "checked",
+      "note": "Reads the singleton name map (generic keen hash map fields); read only."
+    },
+    "world.program_budget": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.world",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "kiln.world.budget"
+        ]
+      },
+      "api": [
+        "ProgramBudget"
+      ],
+      "evidence": [
+        "native/services/world/program_budget.cpp:1-6",
+        "native/services/world/program_budget.cpp:117-131",
+        "managed/services/Kiln.World/ProgramBudget.cs:43"
+      ],
+      "confidence": "checked",
+      "note": "Says kiln.world.budget is published; its answers count Kiln's slot ledger and the program-table directory kiln.world read in each world's Pre (no game memory read for it)."
+    },
+    "world.programs": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 4,
+      "inputs": {
+        "constants": [
+          "world.storage",
+          "storage.kind",
+          "world/programs.count",
+          "world/programs.max",
+          "world/programs.table",
+          "world/programs.stride",
+          "world/desc.flags",
+          "world/world.may_finalize"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "world/RegisterAllPrograms",
+          "mode": "steer",
+          "at": "native/services/world/programs.cpp:954"
+        }
+      ],
+      "writes": [
+        {
+          "what": "Kiln's programs added to the game world's program table: after the game's own registrations, RegisterProgram is called with a descriptor Kiln builds (name lists, update trampoline, flags)",
+          "via": [
+            "world/RegisterAllPrograms",
+            "world/RegisterProgram"
+          ],
+          "constants": [
+            "world/desc.flags",
+            "world/programs.table",
+            "world/programs.count",
+            "world/programs.max"
+          ],
+          "literals": [
+            "native/services/world/world_internal.h:60 EngineDesc 0x188 (program descriptor layout compiled in; only flags/interval/names offsets are checked against sigdb)",
+            "native/services/world/programs.cpp:791 world+0 finalized byte (table closed)"
+          ],
+          "at": "native/services/world/programs.cpp:864-873"
+        }
+      ],
+      "api": [
+        "KilnWorldApi.register_program",
+        "EcsPrograms"
+      ],
+      "evidence": [
+        "native/services/world/world.cpp:183",
+        "native/services/world/world.cpp:136-143",
+        "native/services/world/programs.cpp:784-873",
+        "native/services/world/programs.cpp:954",
+        "native/services/world/world_internal.h:46-63"
+      ],
+      "confidence": "checked",
+      "note": "The detour calls the original first and then registers Kiln's programs into the same table (a steering hook: it adds programs the game then runs). The descriptor struct is Kiln's compiled 0x188-byte copy of the engine's; resolve() turns programs off when world/desc.flags, world/desc.interval or world/programs.names disagree with it."
+    },
+    "world.programs.client": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.world",
+      "class": 4,
+      "inputs": {
+        "features": [
+          "world.programs",
+          "world.lifecycle"
+        ]
+      },
+      "writes": [
+        {
+          "what": "Kiln's client-side programs registered into a client world's program table (RegisterAllPrograms detour, then RegisterProgram), refused when the table is finalized",
+          "via": [
+            "world/RegisterAllPrograms",
+            "world/RegisterProgram"
+          ],
+          "constants": [
+            "world/desc.flags",
+            "world/programs.table",
+            "world/programs.count",
+            "storage.kind"
+          ],
+          "literals": [
+            "native/services/world/world_internal.h:60 EngineDesc 0x188 (program descriptor layout compiled in; only flags/interval/names offsets are checked against sigdb)",
+            "native/services/world/programs.cpp:791 world+0 finalized byte"
+          ],
+          "at": "native/services/world/programs.cpp:820-830"
+        }
+      ],
+      "api": [
+        "EcsPrograms.ClientWorldCapability"
+      ],
+      "evidence": [
+        "native/services/world/programs.cpp:1668-1672",
+        "native/services/world/programs.cpp:820-830",
+        "managed/Kiln.Api/EcsPrograms.cs:63"
+      ],
+      "confidence": "checked"
+    },
+    "world.queue": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 4,
+      "inputs": {
+        "features": [
+          "world.programs"
+        ]
+      },
+      "writes": [
+        {
+          "what": "ECS command records pushed on a program's command buffer: component add (kind 3: hash, size, data), component remove (kind 4)",
+          "via": [
+            "world/QueuePush"
+          ],
+          "constants": [
+            "world/job.cmdbuf",
+            "world/cmdbuf.queue",
+            "world/record.hashes",
+            "world/record.sizes",
+            "world/record.data",
+            "world/record.remove_size"
+          ],
+          "literals": [
+            "native/services/world/programs.cpp:1313 command kind 3 = add component",
+            "native/services/world/programs.cpp:1326 command kind 4 = remove component",
+            "native/services/world/programs.cpp:1297 kind 0x11 fatal, record size 16..0x8000"
+          ],
+          "at": "native/services/world/programs.cpp:1309-1331"
+        }
+      ],
+      "api": [
+        "KilnWorldApi.queue_push",
+        "KilnWorldApi.queue_add",
+        "KilnWorldApi.queue_remove"
+      ],
+      "evidence": [
+        "native/services/world/programs.cpp:1300",
+        "native/services/world/world.cpp:114-119",
+        "native/services/world/programs.cpp:1295-1331",
+        "native/services/world/programs.cpp:1300"
+      ],
+      "confidence": "checked",
+      "note": "Record bytes Kiln fills at captured offsets; the command kind numbers are compiled in."
+    },
+    "world.rider_realm": {
+      "kind": "sigdb-feature",
+      "sides": ["server", "client"],
+      "producer": "kiln.world",
+      "class": 1,
+      "inputs": {
+        "capabilities": ["world.lifecycle", "tick.wait_jobs", "queries.voxel_ray", "kiln.window_clock"]
+      },
+      "evidence": ["docs/re/rider-realm.md:5-42", "native/services/world/tests/rider_realm_test.cpp:279-330"],
+      "confidence": "checked"
+    },
+    "kiln.internal.rider_realm": {
+      "kind": "service",
+      "sides": ["server", "client"],
+      "producer": "kiln.world",
+      "class": 1,
+      "inputs": { "capabilities": ["world.rider_realm"] },
+      "evidence": ["native/core/src/services/rider_realm.h:9-19", "docs/re/rider-realm.md:28-42"],
+      "confidence": "checked"
+    },
+    "world.rider_teleport": {
+      "kind": "sigdb-feature",
+      "sides": ["server", "client"],
+      "producer": "kiln.world",
+      "class": 4,
+      "inputs": {
+        "capabilities": ["world.teleport", "world.entity_incarnation", "world.programs", "kiln.players"],
+        "literals": ["native/services/world/wraps.h:14 program update pointer at 0x28"]
+      },
+      "hooks": [
+        {
+          "symbol": "world/GuardedTeleportUpdate",
+          "mode": "steer",
+          "at": "native/services/world/teleport.cpp:211-213"
+        }
+      ],
+      "writes": [
+        {
+          "what": "Stages a sealed recovery move in the stock Teleport component. Enables the single matching row for one update after the destination and rider are revalidated, then seals it again.",
+          "via": ["world/QueuePush", "world/GuardedTeleportUpdate", "@world/GuardedTeleportRemoveOnly"],
+          "constants": ["world/teleport.applied", "world/teleport.target_entity", "world/teleport.find_ground"],
+          "layouts": [
+            "keen::ecs::Teleport@size", "keen::ecs::Teleport.targetEntityId", "keen::ecs::Teleport.delayEndTime",
+            "keen::ecs::Teleport.applied", "keen::ecs::Teleport.searchBestSpawnPosition",
+            "keen::ecs::CurrentTransform.transform", "keen::WorldTransform.position",
+            "keen::ecs::PlayerSpawnPoint@size", "keen::ecs::PlayerSpawnPoint.target", "keen::ecs::PlayerSpawnPoint.landingPads",
+            "keen::ecs::Offset.localOffset", "keen::ecs::Offset.worldOffset"
+          ],
+          "enums": ["keen::ecs::PlayerSpawnType.StartLocation", "keen::ecs::PlayerSpawnType.SavePoint", "keen::ecs::PlayerSpawnType.Base"],
+          "literals": [
+            "native/services/world/teleport.cpp:37 Teleport size 80",
+            "native/services/world/rider_teleport_permit.h:16-21 two four-byte serial halves in padding after targetEntityId and searchBestSpawnPosition"
+          ],
+          "at": "native/services/world/teleport.cpp:166-172"
+        }
+      ],
+      "evidence": [
+        "sigdb/symbols/server.d/rider-teleport.json:21-24",
+        "native/services/world/teleport.cpp:139-145",
+        "native/services/world/teleport.cpp:175-190",
+        "native/services/world/teleport.cpp:219-232",
+        "native/services/world/teleport.cpp:339",
+        "native/services/world/teleport.cpp:362-377",
+        "native/services/world/teleport.cpp:438-451"
+      ],
+      "confidence": "checked",
+      "note": "The declaration is shared. Only a qualified hosted or dedicated server world with the expected stock program, writable Teleport slot and matching layout can publish the private recovery service. Rider admission is checked separately."
+    },
+    "world.read_other": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 1,
+      "inputs": {
+        "features": [
+          "world.programs"
+        ]
+      },
+      "api": [
+        "KilnWorldApi.read_other"
+      ],
+      "evidence": [
+        "native/services/world/programs.cpp:1358-1367",
+        "native/services/world/world.cpp:116",
+        "native/services/world/writes.cpp:108-122"
+      ],
+      "confidence": "checked",
+      "note": "The game's ReadOther returns a slice of another entity's component from a program's job; read only. The tracked writes also call it, but their write is WriteOther (world.tracked_writes)."
+    },
+    "world.slice_record": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 3,
+      "inputs": {
+        "symbols": [
+          "types/ProgramRunner"
+        ],
+        "capabilities": [
+          "systems.wraps"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "types/ProgramRunner",
+          "mode": "observe",
+          "at": "native/services/world/wraps.cpp:1019"
+        }
+      ],
+      "writes": [
+        {
+          "what": "selects per slice which wrap stages (Before/After/Replace) of a WhenArchetype filter run, from the archetype read out of the runner's slice record",
+          "via": [
+            "types/ProgramRunner"
+          ],
+          "constants": [
+            "world/slice.entry",
+            "world/slice.layout",
+            "world/slice.first",
+            "world/slice.end"
+          ],
+          "at": "native/services/world/wraps.cpp:212-234"
+        }
+      ],
+      "evidence": [
+        "native/services/world/world.cpp:131-134",
+        "native/services/world/wraps.cpp:898-910",
+        "native/services/world/wraps.cpp:212-234",
+        "native/services/world/wraps.cpp:995-1018"
+      ],
+      "confidence": "checked",
+      "note": "The detour itself only records the slice and calls the original (observe). Its record then chooses whether a mod's Replace stage stands in for the game's update on that slice: a read that picks a steering path, so class 3."
+    },
+    "world.systems": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 4,
+      "writes": [
+        {
+          "what": "lab only (kiln/control/systems.parallel on a dedicated server): bit 15 of the server storage's players mask set for N steps to force the parallel program path, then cleared",
+          "constants": [
+            "world/storage.players_mask",
+            "world.storage"
+          ],
+          "literals": [
+            "native/services/world/game_programs.cpp:29 kForcedBit 0x8000 (player 16's bit of the u16 mask)"
+          ],
+          "at": "native/services/world/game_programs.cpp:257-266"
+        }
+      ],
+      "evidence": [
+        "native/services/world/game_programs.cpp:327-336",
+        "native/services/world/game_programs.cpp:222-270",
+        "native/services/world/game_programs.cpp:516-523"
+      ],
+      "confidence": "checked",
+      "note": "Normally read only (the players mask, systems.threads); the only write is the lab switch, which needs the control file. world/StepPrograms, RunInitPrograms and SliceTaskFn are not called by Kiln; they anchor the drain analysis (native/core/src/tick_drain.h)."
+    },
+    "world.teleport": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 4,
+      "inputs": {
+        "features": [
+          "world.queue",
+          "world.programs",
+          "world.entities"
+        ],
+        "symbols": [
+          "GetComponent"
+        ]
+      },
+      "writes": [
+        {
+          "what": "a keen::ecs::Teleport component added to the entity through the command buffer (target transform, target entity, find-ground and applied bytes), then removed after it applied or timed out; optional checkpoint record",
+          "via": [
+            "world/QueuePush"
+          ],
+          "constants": [
+            "world/teleport.applied",
+            "world/teleport.find_ground",
+            "world/teleport.target_entity",
+            "world/record.teleport_size",
+            "world/record.remove_size",
+            "world/record.hashes",
+            "world/record.sizes",
+            "world/record.data"
+          ],
+          "literals": [
+            "native/services/world/teleport.cpp:31 keen::ecs::Teleport hash 0x23384d40",
+            "native/services/world/teleport.cpp:37 Teleport size 80",
+            "native/services/world/teleport.cpp:714 checkpoint record kind 0x10, size 0x10, entity at +0xC",
+            "native/services/world/teleport.cpp:285 CurrentTransform at least 52 bytes"
+          ],
+          "at": "native/services/world/teleport.cpp:697-713",
+          "layouts": [
+            "keen::ecs::CurrentTransform.transform",
+            "keen::ecs::Teleport.targetTransform",
+            "keen::WorldTransform.position",
+            "keen::WorldTransform.orientation",
+            "keen::WorldTransform.scale",
+            "keen::WorldPosition.x",
+            "keen::WorldPosition.y",
+            "keen::WorldPosition.z"
+          ]
+        }
+      ],
+      "api": [
+        "KilnWorldApi.teleport",
+        "World.Teleport"
+      ],
+      "evidence": [
+        "native/services/world/world.cpp:85",
+        "native/services/world/world.cpp:125-129",
+        "native/services/world/teleport.cpp:318-336",
+        "native/services/world/teleport.cpp:697-713",
+        "native/services/world/transform_layout.h:20-100"
+      ],
+      "confidence": "checked",
+      "note": "Since 0.2.0-dev.32.15 the transform fields are read by name through kiln.types, including their scalar kinds, widths and enclosing component bounds. Missing transform fields refuse only teleport/transform operations that read them; position reads and scale writes remain independent. The existing bounded byte codecs refuse fields outside their capacity. Trailing Teleport fields remain sigdb constants."
+    },
+    "world.tracked_writes": {
+      "kind": "managed-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "Kiln.World",
+      "class": 4,
+      "inputs": {
+        "features": [
+          "world.programs",
+          "world.read_other",
+          "world.names"
+        ],
+        "symbols": [
+          "items/AttrChanged"
+        ],
+        "capabilities": [
+          "kiln.world"
+        ]
+      },
+      "writes": [
+        {
+          "what": "a declared component of an entity written in kiln.world's write program through the game's tracked write (WriteOther returns the writable slice; the caller's change callback edits it), so saving and replication see it",
+          "via": [
+            "items/WriteOther",
+            "items/JobTracker",
+            "items/JobWriteFlag",
+            "world/ReadOther"
+          ],
+          "at": "native/services/world/writes.cpp:124-143"
+        },
+        {
+          "what": "for an attribute block whose 'has values' flag (byte 6 bit 0) is set, the game's AttrChanged recalculation is called after the write",
+          "via": [
+            "items/AttrChanged"
+          ],
+          "literals": [
+            "native/services/world/writes.cpp:158 attribute block 'has values' flag at byte 6 bit 0"
+          ],
+          "at": "native/services/world/writes.cpp:153-163"
+        }
+      ],
+      "api": [
+        "World.SupportsTrackedWrites",
+        "World.WriteAt"
+      ],
+      "evidence": [
+        "managed/services/Kiln.World/WorldCapabilities.cs:50-86",
+        "native/services/world/writes.cpp:96-156",
+        "native/services/world/programs.cpp:1389-1393",
+        "native/services/world/world.cpp:88-92"
+      ],
+      "confidence": "checked",
+      "note": "Needs world.programs, items.fuel's captured WriteOther/JobTracker/JobWriteFlag, world.read_other and world.names (WorldCapabilities.Needs). Which bytes are written is the caller's (its type and offsets); kiln.world only bounds them by the slice the game returns."
+    },
+    "world.transform_scale": {
+      "kind": "managed-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "Kiln.World",
+      "class": 4,
+      "inputs": {
+        "layouts": [
+          "keen::ecs::CurrentTransform.transform",
+          "keen::WorldTransform.scale",
+          "keen::ecs::CurrentTransform@size"
+        ],
+        "capabilities": [
+          "world.tracked_writes",
+          "kiln.types"
+        ]
+      },
+      "writes": [
+        {
+          "what": "the 12-byte scale (three float32) of an entity's CurrentTransform, at the offset reflection gives (transform + scale), as one tracked write",
+          "via": [
+            "items/WriteOther",
+            "items/JobTracker",
+            "items/JobWriteFlag",
+            "world/ReadOther"
+          ],
+          "layouts": [
+            "keen::ecs::CurrentTransform.transform",
+            "keen::WorldTransform.scale",
+            "keen::ecs::CurrentTransform@size"
+          ],
+          "at": "managed/services/Kiln.World/TransformScale.cs:173"
+        }
+      ],
+      "api": [
+        "World.SetTransformScale"
+      ],
+      "evidence": [
+        "managed/services/Kiln.World/TransformScale.cs:181-242",
+        "managed/services/Kiln.World/TransformScale.cs:247-271"
+      ],
+      "confidence": "checked",
+      "note": "Fully by name: the field 'transform' of keen::ecs::CurrentTransform, its field 'scale', of an accepted shape (three contiguous float32, 4-aligned, inside the component)."
+    },
+    "world.write": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 3,
+      "inputs": {
+        "features": [
+          "world.programs"
+        ]
+      },
+      "writes": [
+        {
+          "what": "the game's written-mark for a component a program wrote in place (MarkWritten with the iterator's storage, job and slot)",
+          "via": [
+            "world/MarkWritten"
+          ],
+          "at": "native/services/world/programs.cpp:1350"
+        },
+        {
+          "what": "the same mark from a wrap stage's typed view",
+          "via": [
+            "world/MarkWritten"
+          ],
+          "at": "native/services/world/wraps.cpp:1647"
+        }
+      ],
+      "api": [
+        "KilnWorldApi.mark_written"
+      ],
+      "evidence": [
+        "native/services/world/programs.cpp:1340-1347",
+        "native/services/world/programs.cpp:1334-1349",
+        "native/services/world/wraps.cpp:1640-1649"
+      ],
+      "confidence": "checked",
+      "note": "Kiln calls the game's change mark; the component bytes themselves are written by the mod's program through its own slot pointer (the mod's layout, not Kiln's), so no layout is named here."
+    },
+    "kiln.world.area": {
+      "kind": "service",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.world",
+      "class": 4,
+      "inputs": {
+        "capabilities": [
+          "kiln.world"
+        ],
+        "features": [
+          "world.keep_area.cells",
+          "world.keep_area.creatures",
+          "world.keep_area.relevance"
+        ]
+      },
+      "writes": [
+        {
+          "what": "nothing of its own: a lease only records a point; the parts it asks for (world.keep_area.cells, .creatures, .relevance) are hooked at the first lease and write through their own rows' constants and layouts",
+          "via": [
+            "world/SceneCellUnload",
+            "world/DespawnGather",
+            "world/ObserverList"
+          ],
+          "constants": [
+            "world/storage.hot_x",
+            "world/storage.hot_z",
+            "world/storage.hot_set",
+            "world/gather_list.count",
+            "world/gather_entry.stride",
+            "world/storage.cell_grid"
+          ],
+          "layouts": [
+            "keen::WorldTransform.position",
+            "keen::WorldTransform.orientation",
+            "keen::WorldTransform.scale",
+            "keen::Quaternion.w"
+          ],
+          "at": "native/services/world/area.cpp:254-279"
+        }
+      ],
+      "api": [
+        "KilnWorldAreaApi.keep",
+        "KilnWorldAreaApi.renew",
+        "KilnWorldAreaApi.release",
+        "KilnWorldAreaApi.info",
+        "KilnWorldAreaApi.status",
+        "KilnWorldAreaApi.parts",
+        "World.KeepAreaLoaded"
+      ],
+      "evidence": [
+        "native/services/world/area.cpp:314-349",
+        "native/services/world/area.cpp:389-391",
+        "native/services/world/area.cpp:510-512",
+        "native/core/abi/services/kiln_world_area.h:1-30"
+      ],
+      "confidence": "checked",
+      "note": "The table's keep hooks the parts a lease asks for (lazily, on the tick thread); each part checks its own feature and fault latch in code, so the table carries the highest class of the three (relevance and creatures write through captured offsets). Leases are Kiln's own records. Town Portals 2.0.4 (GreeneyeDS / Greeneye0, MIT) showed each site; docs/re/world.md 'Keeping a far area'."
+    },
+    "world.keep_area": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.world",
+      "class": 4,
+      "inputs": {
+        "capabilities": [
+          "kiln.world.area",
+          "world.keep_area.cells",
+          "world.keep_area.creatures",
+          "world.keep_area.relevance"
+        ]
+      },
+      "writes": [
+        {
+          "what": "nothing of its own: a lease only records a point; the parts it asks for (world.keep_area.cells, .creatures, .relevance) are hooked at the first lease and write through their own rows' constants and layouts",
+          "via": [
+            "world/SceneCellUnload",
+            "world/DespawnGather",
+            "world/ObserverList"
+          ],
+          "constants": [
+            "world/storage.hot_x",
+            "world/storage.hot_z",
+            "world/storage.hot_set",
+            "world/gather_list.count",
+            "world/gather_entry.stride",
+            "world/storage.cell_grid"
+          ],
+          "layouts": [
+            "keen::WorldTransform.position",
+            "keen::WorldTransform.orientation",
+            "keen::WorldTransform.scale",
+            "keen::Quaternion.w"
+          ],
+          "at": "native/services/world/area.cpp:280-306"
+        }
+      ],
+      "api": [
+        "World.KeepAreaLoaded",
+        "World.KeepAreaAvailable",
+        "AreaLease"
+      ],
+      "evidence": [
+        "native/services/world/area.cpp:280-306",
+        "managed/services/Kiln.World/KeepArea.cs:184-229",
+        "managed/services/Kiln.World/WorldRows.cs:36-39"
+      ],
+      "confidence": "checked",
+      "note": "Reported by kiln-world.dll at on_ready and whenever a part turns off: available while any of the three parts is (its text lists which); faulted when every part this build had turned off. Kiln.World reports it unavailable when kiln.world.area is not loaded. Town Portals 2.0.4 (GreeneyeDS / Greeneye0, MIT) showed each site; docs/re/world.md 'Keeping a far area'."
+    },
+    "world.keep_area.cells": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.world",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "kiln.world"
+        ],
+        "constants": [
+          "world/storage.cell_grid",
+          "world/cell_grid.columns",
+          "world/cell.index",
+          "world/scene_cell.size"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "world/SceneCellUnload",
+          "mode": "steer",
+          "at": "native/services/world/area.cpp:233-250"
+        }
+      ],
+      "writes": [
+        {
+          "what": "a scene cell unload the game asks for is answered 'did nothing' (the function's own false result) while a lease's circle touches the cell; the game asks again next step",
+          "via": [
+            "world/SceneCellUnload"
+          ],
+          "constants": [
+            "world/storage.cell_grid",
+            "world/cell_grid.columns",
+            "world/cell.index",
+            "world/scene_cell.size"
+          ],
+          "at": "native/services/world/area.cpp:246"
+        }
+      ],
+      "api": [
+        "World.KeepAreaLoaded (KeepAreaParts.Cells)"
+      ],
+      "evidence": [
+        "sigdb/symbols/server.d/world-area.json:54-65",
+        "sigdb/symbols/server.d/world-area.json:128-138",
+        "native/services/world/area.cpp:221-249",
+        "native/services/world/area_core.h:304-323"
+      ],
+      "confidence": "checked",
+      "note": "Hooked only when the first lease asks for it. Server world only (the storage is compared with kiln.world's server world). Town Portals 2.0.4 (GreeneyeDS / Greeneye0, MIT) showed each site; docs/re/world.md 'Keeping a far area'."
+    },
+    "world.keep_area.creatures": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.world",
+      "class": 4,
+      "inputs": {
+        "capabilities": [
+          "kiln.world",
+          "kiln.types"
+        ],
+        "layouts": [
+          "keen::WorldTransform.position",
+          "keen::WorldTransform.orientation",
+          "keen::WorldTransform.scale",
+          "keen::Quaternion.w"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "world/DespawnGather",
+          "mode": "steer",
+          "at": "native/services/world/area.cpp:198-212"
+        }
+      ],
+      "writes": [
+        {
+          "what": "after the game's own gatherer, one entry per lease appended to the player-position list the creature despawn check compares with (only for the despawn check's call, by its return address), while the list has room: zeroed, a keen::WorldTransform with the lease's centre, identity orientation and unit scale",
+          "via": [
+            "world/DespawnGather",
+            "world/DespawnCheck",
+            "world/DespawnGatherReturn"
+          ],
+          "constants": [
+            "world/gather_list.count",
+            "world/gather_list.capacity",
+            "world/gather_entry.stride",
+            "world/gather_entry.id_from_end",
+            "world/gather_entry.transform_from_end"
+          ],
+          "layouts": [
+            "keen::WorldTransform.position",
+            "keen::WorldTransform.orientation",
+            "keen::WorldTransform.scale",
+            "keen::Quaternion.w"
+          ],
+          "literals": [
+            "native/services/world/area.cpp:187 the list's data pointer at +0, before its captured count and capacity (area_core.h:285-296 creatures_layout_ok: off unless count and capacity are the second and third fields)"
+          ],
+          "at": "native/services/world/area_core.h:364-377"
+        }
+      ],
+      "api": [
+        "World.KeepAreaLoaded (KeepAreaParts.Creatures)"
+      ],
+      "evidence": [
+        "sigdb/symbols/server.d/world-area.json:24-53",
+        "sigdb/symbols/server.d/world-area.json:114-127",
+        "native/services/world/area.cpp:177-214",
+        "native/services/world/area.cpp:454-482"
+      ],
+      "confidence": "checked",
+      "note": "The transform's fields come from kiln.types by name at on_ready; without them the part is off. Town Portals 2.0.4 (GreeneyeDS / Greeneye0, MIT) showed each site; docs/re/world.md 'Keeping a far area'."
+    },
+    "world.keep_area.relevance": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.world",
+      "class": 4,
+      "inputs": {
+        "capabilities": [
+          "kiln.world"
+        ],
+        "constants": [
+          "world/storage.send_states",
+          "world/send_states.count",
+          "world/send_states.data",
+          "world/send_state.player",
+          "world/send_state.stride",
+          "world/send_state.factor"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "world/ObserverList",
+          "mode": "steer",
+          "at": "native/services/world/area.cpp:159-175"
+        }
+      ],
+      "writes": [
+        {
+          "what": "before the game lists its observers, a lease's player gets its second streaming point (x, z whole metres and the set byte) at the lease's centre, unless the game set it this step or that player's send factor is under 1",
+          "via": [
+            "world/ObserverList"
+          ],
+          "constants": [
+            "world/storage.hot_x",
+            "world/storage.hot_z",
+            "world/storage.hot_set",
+            "world/hot.count",
+            "world/hot.stride",
+            "world/storage.send_states",
+            "world/send_states.count",
+            "world/send_states.data",
+            "world/send_state.player",
+            "world/send_state.stride",
+            "world/send_state.factor"
+          ],
+          "literals": [
+            "native/services/world/area_core.h:357 the set byte's value 1 (as the game and Town Portals 2.0.4 write it)",
+            "native/services/world/area_core.h:334 a send state's in-use byte at +0"
+          ],
+          "at": "native/services/world/area_core.h:351-359"
+        }
+      ],
+      "api": [
+        "World.KeepAreaLoaded (KeepAreaParts.Relevance, with a player slot)"
+      ],
+      "evidence": [
+        "sigdb/symbols/server.d/world-area.json:6-23",
+        "sigdb/symbols/server.d/world-area.json:96-113",
+        "native/services/world/area.cpp:128-175",
+        "native/services/world/area_core.h:329-347"
+      ],
+      "confidence": "checked",
+      "note": "Reads each lease's player send state in place (a state is over a megabyte); a slot seen with a player and then without ends the lease (PlayerLeft). Town Portals 2.0.4 (GreeneyeDS / Greeneye0, MIT) showed each site; docs/re/world.md 'Keeping a far area'."
+    },
+    "world.entity_incarnation": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.world",
+      "class": 2,
+      "inputs": {
+        "constants": [
+          "spawn/storage.entity_map",
+          "spawn/record.id",
+          "world/lifetime.emplace_inserted",
+          "storage.kind",
+          "world.storage"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "world/EntityRetire",
+          "mode": "observe",
+          "at": "native/services/world/lifetime.cpp:73"
+        },
+        {
+          "symbol": "world/EntityMapEmplace",
+          "mode": "observe",
+          "at": "native/services/world/lifetime.cpp:95"
+        }
+      ],
+      "api": [
+        "KilnWorldLifetimeInternalApi.ready",
+        "KilnWorldLifetimeInternalApi.current",
+        "KilnWorldLifetimeInternalApi.same",
+        "KilnWorldLifetimeInternalApi.epoch",
+        "KilnObjectRef.generation",
+        "OwnedEntityEngine.EntityIncarnation"
+      ],
+      "evidence": [
+        "sigdb/symbols/server.d/entity-lifetime.json:1",
+        "native/services/world/lifetime.cpp:120-139",
+        "native/services/world/lifetime.cpp:195-236",
+        "native/services/world/lifetime.cpp:243-250",
+        "native/services/world/lifetime_ledger.h:1",
+        "native/services/world/tests/entity_lifetime_sigdb_test.py:1",
+        "docs/re/entity-lifetime.md:1"
+      ],
+      "confidence": "checked",
+      "note": "kiln.world's entity lifetime ledger: an incarnation per numeric entity ID from two gameFunctions entries (paired observers on entity map emplace and a before observer on the lower retirement routine), installed only where sigdb qualifies world.entity_incarnation on the exact build (dedicated 27054986, 27235125 and 27410843, hosted 27234833 and 27410447). Only server storage contributes identities. Entities from before coverage have no incarnation and refuse identity-bound writes; a storage stop forgets its incarnations. An unreadable point or capacity failure invalidates coverage. Consumers: kiln.world's entity reads (KilnObjectRef.generation), ecs_compare_exchange, tracked writes, the Gate frame, attachments, kiln.creature_control's bodies, kiln.playeranim's actors, kiln.queries' placement exclusions, Kiln.Saves' owned restores."
+    },
+    "kiln.internal.world.lifetime": {
+      "kind": "service",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.world",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "world.entity_incarnation"
+        ]
+      },
+      "api": [
+        "KilnWorldLifetimeInternalApi.ready",
+        "KilnWorldLifetimeInternalApi.current",
+        "KilnWorldLifetimeInternalApi.same",
+        "KilnWorldLifetimeInternalApi.epoch"
+      ],
+      "evidence": [
+        "native/services/world/kiln_world_lifetime_internal.h:1",
+        "native/services/world/lifetime.cpp:149-176",
+        "native/services/world/lifetime.cpp:238-241"
+      ],
+      "confidence": "checked",
+      "note": "Kiln-internal table over kiln.world's entity lifetime ledger for kiln.creature_control, kiln.playeranim and kiln.queries: reads only (the hooks are world.entity_incarnation's). Published on both sides; ready() refuses wherever the ledger does not cover the server world (including unqualified builds), and its consumers then keep their nonplayer identity rows held."
+    }
+  }
+}
