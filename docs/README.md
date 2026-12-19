@@ -69,3 +69,6 @@ Share data and reproducible observations. Keep game executables, dumps and
 personal paths out of new submissions.
 
 See [source and notices](../CREDITS.md) for the exact import revision.
+
+To check the same records against ShroudForge's catalog and schema, follow
+the [profile export guide](shroudforge.md).
