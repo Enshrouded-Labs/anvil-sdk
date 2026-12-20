@@ -28,7 +28,9 @@ HEX = re.compile(r"0x[0-9a-f]+")
 BYTES = re.compile(r"[0-9A-F]{2}( [0-9A-F]{2})*")
 KINDS = ("code", "data", "layout", "witness")
 SOURCES = ("sf-source", "sf-profile", "sf-rule")
-ANCHOR_KEYS = {"kind", "what", "sf", "sf_builds", "names", "expect", "expect_from", "witness", "type", "comment"}
+ANCHOR_KEYS = {"kind", "what", "sf", "sf_builds", "names", "expect", "expect_from", "witness", "type", "not_compared",
+               "comment"}
+PIN = re.compile(r"pinned by (@sf/\S+?):")
 RESULT_KEYS = {"format", "side", "sha256", "steam_build", "resolver", "definitions", "symbols", "constants",
                "probes", "features", "unresolved", "witnesses"}
 
@@ -122,7 +124,7 @@ def check_definition(path, doc, docs):
     for name, entry in doc.get("constants", {}).items():
         # A fixed value is only for a value no displacement or immediate holds. A probe of the same file pins it.
         if "value" in entry:
-            pin = re.match(r"pinned by (@sf/\S+?):", entry.get("comment", ""))
+            pin = PIN.match(entry.get("comment", ""))
             require(type(entry["value"]) is int and pin and pin.group(1) in doc.get("symbols", {}),
                     f"{name}: a fixed value needs a comment 'pinned by @sf/<probe of this file>: ...'")
 
@@ -202,6 +204,16 @@ def check_anchor(key, anchor, side, sides, results, docs):
             and all(n in symbols | constants for n in names), f"{key}: names are not declared on the {side}")
     expect, witness, typed = anchor.get("expect", {}), anchor.get("witness", {}), anchor.get("type")
     require(expect or witness or typed, f"{key}: nothing compares the entry with ShroudForge's value")
+    # Fields ShroudForge defines for the anchor that no name, witness or type entry compares, each with the reason.
+    partial = anchor.get("not_compared")
+    require(partial is None or (isinstance(partial, dict) and partial and all(
+        isinstance(k, str) and k.strip() and isinstance(v, str) and v.strip() for k, v in partial.items())),
+        f"{key}: not_compared must map each field not compared to the reason")
+    # A fixed value is only as good as the instruction that implies it, so its probe must match wherever the
+    # anchor is checked, whether or not the anchor lists the probe.
+    composed = sides[side][0]
+    pins = {name: PIN.match(composed["constants"][name].get("comment", "")).group(1)
+            for name in names if "value" in composed["constants"].get(name, {})}
     require(not expect or anchor.get("expect_from") in SOURCES, f"{key}: invalid expect_from")
     require(isinstance(expect, dict) and set(expect) <= set(names), f"{key}: expect names an undeclared name")
     require(isinstance(witness, dict) and set(witness) <= set(names) - constants
@@ -213,6 +225,9 @@ def check_anchor(key, anchor, side, sides, results, docs):
         for name in names:
             require(name in found, f"{key}: {name} does not resolve on {side} {build}: "
                                    f"{doc['unresolved'].get(name, 'not listed')}")
+        for name, probe in sorted(pins.items()):
+            require(probe in doc["probes"], f"{key}: {name} is fixed by {probe}, which does not resolve on "
+                                            f"{side} {build}: {doc['unresolved'].get(probe, 'not listed')}")
         for name, rule in expect.items():
             if "value" in rule:
                 require(rule.keys() == {"value"} and HEX.fullmatch(rule["value"]), f"{key}: invalid expect")
@@ -236,14 +251,16 @@ def check_anchor(key, anchor, side, sides, results, docs):
             if "size" in typed:
                 require(entry.get("size") == int(typed["size"], 16),
                         f"{key}: {typed['qualifiedName']} has size {entry.get('size')} on {side} {build}")
-    return set(witness)
+    return set(witness), partial is not None
 
 
 def check_area(docs):
-    """Cross-file checks of sigdb/shroudforge/. Returns the number of anchors added."""
+    """Cross-file checks of sigdb/shroudforge/. Returns the number of anchors added, of those added with fields not
+    compared (partial) and of those not added."""
+    counts = {"added": 0, "partial": 0, "not_added": 0}
     area = {path: doc for path, doc in docs.items() if path.parts[0] == AREA}
     if not area:
-        return 0
+        return counts
     for path, name in kiln_names(docs):
         require(not name.lstrip("@").startswith("sf/"), f"{path}: {name} uses ShroudForge's sf/ prefix")
     for path, doc in area.items():
@@ -269,6 +286,9 @@ def check_area(docs):
     for side in TARGETS:
         composed = compose(docs, side)
         sides[side] = (composed, declared(composed))
+        for name, entry in composed["constants"].items():
+            require("value" not in entry or name in listed,
+                    f"{AREA} {side}: {name} has a fixed value but is no anchor's name")
     results = {side: {} for side in TARGETS}
     for path, doc in sorted(area.items()):
         if path.parts[1] == "results":
@@ -277,7 +297,7 @@ def check_area(docs):
             except ValueError as error:
                 raise ValueError(f"{path}: {error}") from None
             results[path.parts[2]][doc["steam_build"]] = path.stem
-    seen, added, witnessed = set(), 0, {side: set() for side in TARGETS}
+    seen, witnessed = set(), {side: set() for side in TARGETS}
     for path, doc in sorted(area.items()):
         if path.parts[1] != "anchors":
             continue
@@ -288,17 +308,20 @@ def check_area(docs):
             require(match and key not in seen, f"{path}: invalid or repeated anchor {key}")
             seen.add(key)
             try:
-                witnessed[match.group(1)] |= check_anchor(key, anchor, match.group(1), sides, results, docs)
+                got, partial = check_anchor(key, anchor, match.group(1), sides, results, docs)
             except ValueError as error:
                 raise ValueError(f"{path}: {error}") from None
-            added += 1
+            witnessed[match.group(1)] |= got
+            counts["added"] += 1
+            counts["partial"] += partial
         for key, reason in doc.get("not_added", {}).items():
             require(re.fullmatch(r"sf:(client|server):\S+", key) and key not in seen,
                     f"{path}: invalid or repeated anchor {key}")
             require(isinstance(reason, str) and reason.strip(), f"{path}: {key} needs a reason")
             seen.add(key)
+            counts["not_added"] += 1
     for side in TARGETS:
         for build, sha in results[side].items():
             got = set(docs[Path(AREA, "results", side, f"{sha}.json")]["witnesses"])
             require(got == witnessed[side], f"{AREA}/results/{side}/{sha}.json: witnesses disagree with anchors")
-    return added
+    return counts

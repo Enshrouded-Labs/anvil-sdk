@@ -120,6 +120,7 @@ def main():
         except ValueError as error:
             sys.exit(f"{path}: {error}")
 
+    sys.dont_write_bytecode = True  # importing the area's check must leave no __pycache__ in the checkout
     from check_shroudforge import check_area
     try:
         anchors = check_area(files)
@@ -129,7 +130,8 @@ def main():
     builds = sum(path.parts[0] == "builds" for path in files)
     profiles = sum(path.parts[0] == "engine" for path in files)
     print(f"Checked {len(files)} JSON files, {builds} build records, {profiles} engine profiles, "
-          f"{anchors} ShroudForge anchors.")
+          f"{anchors['added']} ShroudForge anchors added ({anchors['partial']} with fields not compared), "
+          f"{anchors['not_added']} not added.")
 
 
 if __name__ == "__main__":

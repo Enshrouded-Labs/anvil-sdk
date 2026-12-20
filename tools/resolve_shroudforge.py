@@ -19,6 +19,7 @@ import runpy
 import sys
 from tempfile import TemporaryDirectory
 
+sys.dont_write_bytecode = True  # importing the checks must leave no __pycache__ in the checkout
 from check_sigdb import ROOT, TARGETS, load, read_tree, require
 from check_shroudforge import AREA, compose, declared, digest
 

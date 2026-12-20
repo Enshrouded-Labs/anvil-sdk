@@ -2,8 +2,10 @@
 
 from copy import deepcopy
 from pathlib import Path
+import sys
 import unittest
 
+sys.dont_write_bytecode = True  # importing the tools under test must leave no __pycache__ in the checkout
 from check_sigdb import ROOT, load, read_tree
 from check_shroudforge import AREA, check_area, compose, digest
 
@@ -79,7 +81,7 @@ class ShroudForgeTests(unittest.TestCase):
         check_area(database())
 
     def test_fixture_passes(self):
-        self.assertEqual(check_area(self.fixture.docs), 4)
+        self.assertEqual(check_area(self.fixture.docs), {"added": 4, "partial": 0, "not_added": 0})
 
     def test_kiln_definitions_stay_selected_by_their_exporter(self):
         from export_kiln import GROUPS
@@ -90,17 +92,54 @@ class ShroudForgeTests(unittest.TestCase):
         definition["constants"]["test.other"] = {"min_votes": 1}
         self.fails("expected an sf/ name")
 
-    def test_fixed_values_are_pinned(self):
+    def fixed_value(self):
+        """A fixed 0 pinned by a probe of its own that captures nothing, named by an anchor on both sides."""
         definition = self.fixture.docs[Path(AREA, "symbols", "server.d", "test.json")]
-        definition["constants"]["sf/test.zero"] = {"value": 0, "comment": "From the source"}
-        self.fails("needs a comment 'pinned by")
-        definition["constants"]["sf/test.zero"]["comment"] = "pinned by @sf/test.Site: mov eax,[rcx]"
-        self.fixture.results()
+        definition["symbols"]["@sf/test.Zero"] = {"find": [{"pattern": "8B 01 C3"}]}
+        definition["constants"]["sf/test.zero"] = {"value": 0, "comment": "pinned by @sf/test.Zero: mov eax,[rcx]"}
         for side in SIDES:
-            for path, result in self.fixture.docs.items():
-                if path.parts[:3] == (AREA, "results", side):
-                    result["constants"]["sf/test.zero"] = "0x0"
+            builds = [b for b, _ in profile_builds(self.fixture.docs, side)]
+            self.fixture.anchors["anchors"][f"sf:{side}:code.test.zero"] = {
+                "kind": "layout", "what": "A field at +0", "sf": "test.cpp:4", "sf_builds": builds,
+                "names": ["sf/test.zero"], "expect": {"sf/test.zero": {"value": "0x0"}},
+                "expect_from": "sf-source"}
+        self.fixture.results()
+        for path, result in self.fixture.docs.items():
+            if path.parts[:2] == (AREA, "results"):
+                result["constants"]["sf/test.zero"] = "0x0"
+                result["probes"] = sorted(result["probes"] + ["@sf/test.Zero"])
+        return definition
+
+    def test_fixed_values_are_pinned(self):
+        definition = self.fixed_value()
         check_area(self.fixture.docs)
+        definition["constants"]["sf/test.zero"]["comment"] = "From the source"
+        self.fails("needs a comment 'pinned by")
+
+    def test_fixed_value_needs_its_probe_to_resolve(self):
+        # The resolver reports a fixed value as resolved even when its probe matches nothing. The anchor does not
+        # list the probe, so only the pin itself can refuse the entry.
+        self.fixed_value()
+        result = self.fixture.result("server")
+        result["probes"].remove("@sf/test.Zero")
+        result["unresolved"]["@sf/test.Zero"] = "0 matches"
+        self.fails(r"sf/test.zero is fixed by @sf/test.Zero, which does not resolve on server \d+: 0 matches")
+
+    def test_fixed_value_belongs_to_an_anchor(self):
+        self.fixed_value()
+        for side in SIDES:
+            del self.fixture.anchors["anchors"][f"sf:{side}:code.test.zero"]
+        self.fails("has a fixed value but is no anchor's name")
+
+    def test_fields_not_compared(self):
+        anchor = self.fixture.anchors["anchors"]["sf:client:code.test.value"]
+        anchor["not_compared"] = {}
+        self.fails("not_compared must map each field")
+        anchor["not_compared"] = {"size 16": " "}
+        self.fails("not_compared must map each field")
+        anchor["not_compared"] = {"size 16": "No instruction holds it."}
+        self.fixture.anchors["not_added"]["sf:client:code.test.other"] = "No instruction holds it."
+        self.assertEqual(check_area(self.fixture.docs), {"added": 4, "partial": 1, "not_added": 1})
 
     def test_kiln_cannot_use_the_prefix(self):
         self.fixture.docs[Path("symbols", "server.json")]["constants"]["sf/clash"] = {"value": 1}
