@@ -191,6 +191,12 @@ def check_results(path, doc, docs, sides):
             "probes and symbols are mixed up")
     require(set(doc["constants"]) | (set(unresolved) & constants) == constants,
             "constants disagree with definitions")
+    # The resolver reports a fixed value as it is defined, so a results file that differs was made from other
+    # definitions, whatever its digest says.
+    for name, entry in composed["constants"].items():
+        if "value" in entry and name in doc["constants"]:
+            require(doc["constants"][name] == f"{entry['value']:#x}",
+                    f"{name} is fixed at {entry['value']:#x}, the results have {doc['constants'][name]}")
     require(isinstance(doc["witnesses"], dict) and all(isinstance(v, str) and BYTES.fullmatch(v)
                                                        for v in doc["witnesses"].values()), "invalid witnesses")
 

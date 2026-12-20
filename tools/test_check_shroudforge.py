@@ -241,6 +241,16 @@ class ShroudForgeTests(unittest.TestCase):
         self.fixture.result()["unresolved"]["sf/test.other"] = "no match"
         self.fails("unresolved lists a name the definitions do not declare")
 
+    def test_results_keep_fixed_values(self):
+        # A fixed value is copied by the resolver, so results that disagree with it were not made from these
+        # definitions, whatever their digest says.
+        definition = self.fixed_value()
+        definition["constants"]["sf/test.zero"]["value"] = 8
+        for path, result in self.fixture.docs.items():
+            if path.parts[:2] == (AREA, "results"):
+                result["definitions"] = digest(compose(self.fixture.docs, path.parts[2]))
+        self.fails("sf/test.zero is fixed at 0x8, the results have 0x0")
+
     def test_every_anchor_is_compared(self):
         del self.fixture.anchors["anchors"]["sf:client:code.test.value"]["expect"]
         self.fails("nothing compares the entry")
