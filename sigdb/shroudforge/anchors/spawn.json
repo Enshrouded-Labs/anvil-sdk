@@ -1,0 +1,393 @@
+{
+  "format": 1,
+  "comment": "ShroudForge's building-prop spawn anchors and how sigdb/shroudforge/symbols/server.d/spawn.json finds them. sf-rule values come from ShroudForge's runtime search (named system, two call edges, instruction recipes) reproduced on each executable; sf-source values are compiled into ShroudForge.",
+  "source": "bonsaibauer/shroudforge 1ecdb80e7106a1cfe0c29bcc4f3e62a6a7b219a4 (MIT, licenses/ShroudForge-LICENSE.txt)",
+  "anchors": {
+    "sf:client:op.runtime.world.entity.spawn": {
+      "kind": "code",
+      "what": "Original game function for legacy world operation runtime.world.entity.spawn",
+      "sf": "modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:25-254,561-594,629-683",
+      "sf_builds": [1076226, 25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/op.runtime.world.entity.spawn"],
+      "expect": {
+        "sf/op.runtime.world.entity.spawn": {
+          "builds": {
+            "26430625": "0x48d410",
+            "27054636": "0x492d70",
+            "27063612": "0x492d70",
+            "27093864": "0x492ea0",
+            "27234833": "0x493550",
+            "27410447": "0x493550"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "ShroudForge's profile value (worldOperations/runtime.world.entity.spawn/functionRva) exists only for the legacy KFC3 builds 1076226/1024233, which sigdb does not carry. On the KFC4 builds ShroudForge compiles in the helper recipe (spawn.helper) and finds the function at runtime. sf-rule: the one function within two call edges of the engine system player_building_place_prop whose canonical instructions equal the recipe with the profile's allocation-failure marker, checked down the whole callee chain."
+    },
+    "sf:server:op.runtime.world.entity.spawn": {
+      "kind": "code",
+      "what": "Original game function for legacy world operation runtime.world.entity.spawn",
+      "sf": "modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:25-254,561-594,629-683",
+      "sf_builds": [1024233, 25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/op.runtime.world.entity.spawn"],
+      "expect": {
+        "sf/op.runtime.world.entity.spawn": {
+          "builds": {
+            "26430253": "0x2248e0",
+            "27054986": "0x2281e0",
+            "27094742": "0x2281e0",
+            "27235125": "0x2281d0",
+            "27410843": "0x228220"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "ShroudForge's profile value (worldOperations/runtime.world.entity.spawn/functionRva) exists only for the legacy KFC3 builds 1076226/1024233, which sigdb does not carry. On the KFC4 builds ShroudForge compiles in the helper recipe (spawn.helper) and finds the function at runtime. sf-rule: the one function within two call edges of the engine system player_building_place_prop whose canonical instructions equal the recipe with the profile's allocation-failure marker, checked down the whole callee chain."
+    },
+    "sf:client:code.spawn.transform": {
+      "kind": "code",
+      "what": "Spawn helper callee: position fixed-point/transform converter (transform_recipe)",
+      "sf": "modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:278-307,644-648",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/spawn.transform"],
+      "expect": {
+        "sf/spawn.transform": {
+          "builds": {
+            "26430625": "0xf6a800",
+            "27054636": "0xf8d410",
+            "27063612": "0xf8def0",
+            "27093864": "0xf8e780",
+            "27234833": "0xf8eab0",
+            "27410447": "0xf8eb80"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "sf-rule: the spawn helper's calls[2], equal to transform_recipe. The definition finds it by its own bytes and by the helper's call; both must agree."
+    },
+    "sf:server:code.spawn.transform": {
+      "kind": "code",
+      "what": "Spawn helper callee: position fixed-point/transform converter (transform_recipe)",
+      "sf": "modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:278-307,644-648",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/spawn.transform"],
+      "expect": {
+        "sf/spawn.transform": {
+          "builds": {
+            "26430253": "0x805eb0",
+            "27054986": "0x810440",
+            "27094742": "0x8109d0",
+            "27235125": "0x810860",
+            "27410843": "0x8108c0"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "sf-rule: the spawn helper's calls[2], equal to transform_recipe. The definition finds it by its own bytes and by the helper's call; both must agree."
+    },
+    "sf:client:code.spawn.prepare": {
+      "kind": "code",
+      "what": "Spawn helper callee: command prepare helper (prepare_recipe)",
+      "sf": "modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:309-331,644-649",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/spawn.prepare"],
+      "expect": {
+        "sf/spawn.prepare": {
+          "builds": {
+            "26430625": "0x95f7f0",
+            "27054636": "0x965f30",
+            "27063612": "0x965ea0",
+            "27093864": "0x965fa0",
+            "27234833": "0x966300",
+            "27410447": "0x9663d0"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "sf-rule: the spawn helper's calls[3], equal to prepare_recipe with one call. The definition finds it by its own bytes and by the helper's call; both must agree."
+    },
+    "sf:server:code.spawn.prepare": {
+      "kind": "code",
+      "what": "Spawn helper callee: command prepare helper (prepare_recipe)",
+      "sf": "modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:309-331,644-649",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/spawn.prepare"],
+      "expect": {
+        "sf/spawn.prepare": {
+          "builds": {
+            "26430253": "0x5fb340",
+            "27054986": "0x5fef50",
+            "27094742": "0x5feeb0",
+            "27235125": "0x5fee30",
+            "27410843": "0x5fee90"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "sf-rule: the spawn helper's calls[3], equal to prepare_recipe with one call. The definition finds it by its own bytes and by the helper's call; both must agree."
+    },
+    "sf:client:code.spawn.flag_global": {
+      "kind": "data",
+      "what": "Global byte flag read (movzx rip) by the spawn helper; must be 0 or 1",
+      "sf": "modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:655-658,665,787-791",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/spawn.flag_global"],
+      "expect": {
+        "sf/spawn.flag_global": {
+          "builds": {
+            "26430625": "0x1530234",
+            "27054636": "0x156128c",
+            "27063612": "0x156228c",
+            "27093864": "0x156128c",
+            "27234833": "0x156229c",
+            "27410447": "0x15622dc"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "sf-rule: the one rip-relative MOVZX operand of the helper. ShroudForge's runtime check that the byte is 0 or 1 is a live value and is not checked here."
+    },
+    "sf:server:code.spawn.flag_global": {
+      "kind": "data",
+      "what": "Global byte flag read (movzx rip) by the spawn helper; must be 0 or 1",
+      "sf": "modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:655-658,665,787-791",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/spawn.flag_global"],
+      "expect": {
+        "sf/spawn.flag_global": {
+          "builds": {
+            "26430253": "0xbe9204",
+            "27054986": "0xbfb764",
+            "27094742": "0xbfb764",
+            "27235125": "0xbfb754",
+            "27410843": "0xbfb774"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "sf-rule: the one rip-relative MOVZX operand of the helper. ShroudForge's runtime check that the byte is 0 or 1 is a live value and is not checked here."
+    },
+    "sf:client:code.spawn.explicit_id_global": {
+      "kind": "data",
+      "what": "Global uint32 explicit-entity-id default read by the prepare helper; must be 0",
+      "sf": "modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:655-658,666,787-791",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/spawn.explicit_id_global"],
+      "expect": {
+        "sf/spawn.explicit_id_global": {
+          "builds": {
+            "26430625": "0x1d80660",
+            "27054636": "0x1dbbed0",
+            "27063612": "0x1dbd620",
+            "27093864": "0x1dbc620",
+            "27234833": "0x1dbda80",
+            "27410447": "0x1dbdb00"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "sf-rule: the one rip-relative MOV operand of prepare. ShroudForge's runtime check that the u32 is 0 is a live value and is not checked here."
+    },
+    "sf:server:code.spawn.explicit_id_global": {
+      "kind": "data",
+      "what": "Global uint32 explicit-entity-id default read by the prepare helper; must be 0",
+      "sf": "modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:655-658,666,787-791",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/spawn.explicit_id_global"],
+      "expect": {
+        "sf/spawn.explicit_id_global": {
+          "builds": {
+            "26430253": "0x1301130",
+            "27054986": "0x131bae0",
+            "27094742": "0x131c0e0",
+            "27235125": "0x131c6e0",
+            "27410843": "0x131c6e0"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "sf-rule: the one rip-relative MOV operand of prepare. ShroudForge's runtime check that the u32 is 0 is a live value and is not checked here."
+    },
+    "sf:client:code.spawn.fixed_point_constants": {
+      "kind": "witness",
+      "what": "Two .rdata float constants read by the transform helper, verified to be 4294967296.0f (Q32.32 scale) and 0.5f",
+      "sf": "modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:655-661",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/spawn.fixed_point_constants.multiplier", "sf/spawn.fixed_point_constants.rounding"],
+      "expect": {
+        "sf/spawn.fixed_point_constants.multiplier": {
+          "builds": {
+            "26430625": "0x13d2a7c",
+            "27054636": "0x1401a8c",
+            "27063612": "0x1402a8c",
+            "27093864": "0x1401a8c",
+            "27234833": "0x1402a8c",
+            "27410447": "0x1402acc"
+          }
+        },
+        "sf/spawn.fixed_point_constants.rounding": {
+          "builds": {
+            "26430625": "0x13d0c94",
+            "27054636": "0x13ffc94",
+            "27063612": "0x1400c94",
+            "27093864": "0x13ffc94",
+            "27234833": "0x1400c94",
+            "27410447": "0x1400cd4"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "witness": {
+        "sf/spawn.fixed_point_constants.multiplier": "00 00 80 4F",
+        "sf/spawn.fixed_point_constants.rounding": "00 00 00 3F"
+      },
+      "comment": "sf-rule addresses: the two MOVSS rip operands of transform, in order; ShroudForge requires 4294967296.0f and 0.5f there (the witness bytes)."
+    },
+    "sf:server:code.spawn.fixed_point_constants": {
+      "kind": "witness",
+      "what": "Two .rdata float constants read by the transform helper, verified to be 4294967296.0f (Q32.32 scale) and 0.5f",
+      "sf": "modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:655-661",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/spawn.fixed_point_constants.multiplier", "sf/spawn.fixed_point_constants.rounding"],
+      "expect": {
+        "sf/spawn.fixed_point_constants.multiplier": {
+          "builds": {
+            "26430253": "0xbd862c",
+            "27054986": "0xbea62c",
+            "27094742": "0xbea62c",
+            "27235125": "0xbea62c",
+            "27410843": "0xbea62c"
+          }
+        },
+        "sf/spawn.fixed_point_constants.rounding": {
+          "builds": {
+            "26430253": "0xbd6b94",
+            "27054986": "0xbe8b94",
+            "27094742": "0xbe8b94",
+            "27235125": "0xbe8b94",
+            "27410843": "0xbe8b94"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "witness": {
+        "sf/spawn.fixed_point_constants.multiplier": "00 00 80 4F",
+        "sf/spawn.fixed_point_constants.rounding": "00 00 00 3F"
+      },
+      "comment": "sf-rule addresses: the two MOVSS rip operands of transform, in order; ShroudForge requires 4294967296.0f and 0.5f there (the witness bytes)."
+    },
+    "sf:client:code.ecs.create_entity_command": {
+      "kind": "layout",
+      "what": "ECS create-entity command layout (123 bytes): length +0, system/subtask +4/+6, entity id +12, template uuid +20, flag +37, component count +40 (=3), then {hash u32, size u16, data} for CurrentTransform (+44), DisableRandomLootOnDestroy (+106), UsedItem (+113), tracking +119",
+      "sf": "modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:488-495,757-785; modules/game-runtime/native/ecs/registry/read_component_registry.h:39-43",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.create_entity_command.length", "sf/ecs.create_entity_command.system_id", "sf/ecs.create_entity_command.subtask_id", "sf/ecs.create_entity_command.entity_id", "sf/ecs.create_entity_command.template_uuid", "sf/ecs.create_entity_command.flag", "sf/ecs.create_entity_command.component_count", "sf/ecs.create_entity_command.components", "sf/ecs.create_entity_command.component_header", "sf/ecs.create_entity_command.current_transform.hash", "sf/ecs.create_entity_command.current_transform.size", "sf/ecs.create_entity_command.disable_random_loot.hash", "sf/ecs.create_entity_command.disable_random_loot.size", "sf/ecs.create_entity_command.used_item.hash", "sf/ecs.create_entity_command.used_item.size", "@sf/spawn.CommandHeader"],
+      "expect": {
+        "sf/ecs.create_entity_command.length": {
+          "value": "0x0"
+        },
+        "sf/ecs.create_entity_command.system_id": {
+          "value": "0x4"
+        },
+        "sf/ecs.create_entity_command.subtask_id": {
+          "value": "0x6"
+        },
+        "sf/ecs.create_entity_command.entity_id": {
+          "value": "0xc"
+        },
+        "sf/ecs.create_entity_command.template_uuid": {
+          "value": "0x14"
+        },
+        "sf/ecs.create_entity_command.flag": {
+          "value": "0x25"
+        },
+        "sf/ecs.create_entity_command.component_count": {
+          "value": "0x28"
+        },
+        "sf/ecs.create_entity_command.components": {
+          "value": "0x2c"
+        },
+        "sf/ecs.create_entity_command.component_header": {
+          "value": "0x6"
+        },
+        "sf/ecs.create_entity_command.current_transform.hash": {
+          "value": "0x27ac564"
+        },
+        "sf/ecs.create_entity_command.current_transform.size": {
+          "value": "0x38"
+        },
+        "sf/ecs.create_entity_command.disable_random_loot.hash": {
+          "value": "0x72462ce1"
+        },
+        "sf/ecs.create_entity_command.disable_random_loot.size": {
+          "value": "0x1"
+        },
+        "sf/ecs.create_entity_command.used_item.hash": {
+          "value": "0xb02361d"
+        },
+        "sf/ecs.create_entity_command.used_item.size": {
+          "value": "0x4"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "ShroudForge's expected command: header length +0, system/subtask +4/+6, entity id +12, template uuid +20, flag +37, component count +40, entries from +44 of {hash u32, size u16 (6 bytes), data}. Hashes are ShroudForge's hash_name (FNV-1a) of the keen::ecs:: names, sizes 56/1/4. The total 123 = 44 + (6+56) + (6+1) + (6+4) is not one instruction's value and has no name; the count value 3 is not in code either (the helper's optional fourth component is CollisionFeedbackMaterialComponent)."
+    },
+    "sf:server:code.ecs.create_entity_command": {
+      "kind": "layout",
+      "what": "ECS create-entity command layout (123 bytes): length +0, system/subtask +4/+6, entity id +12, template uuid +20, flag +37, component count +40 (=3), then {hash u32, size u16, data} for CurrentTransform (+44), DisableRandomLootOnDestroy (+106), UsedItem (+113), tracking +119",
+      "sf": "modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:488-495,757-785; modules/game-runtime/native/ecs/registry/read_component_registry.h:39-43",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.create_entity_command.length", "sf/ecs.create_entity_command.system_id", "sf/ecs.create_entity_command.subtask_id", "sf/ecs.create_entity_command.entity_id", "sf/ecs.create_entity_command.template_uuid", "sf/ecs.create_entity_command.flag", "sf/ecs.create_entity_command.component_count", "sf/ecs.create_entity_command.components", "sf/ecs.create_entity_command.component_header", "sf/ecs.create_entity_command.current_transform.hash", "sf/ecs.create_entity_command.current_transform.size", "sf/ecs.create_entity_command.disable_random_loot.hash", "sf/ecs.create_entity_command.disable_random_loot.size", "sf/ecs.create_entity_command.used_item.hash", "sf/ecs.create_entity_command.used_item.size", "@sf/spawn.CommandHeader"],
+      "expect": {
+        "sf/ecs.create_entity_command.length": {
+          "value": "0x0"
+        },
+        "sf/ecs.create_entity_command.system_id": {
+          "value": "0x4"
+        },
+        "sf/ecs.create_entity_command.subtask_id": {
+          "value": "0x6"
+        },
+        "sf/ecs.create_entity_command.entity_id": {
+          "value": "0xc"
+        },
+        "sf/ecs.create_entity_command.template_uuid": {
+          "value": "0x14"
+        },
+        "sf/ecs.create_entity_command.flag": {
+          "value": "0x25"
+        },
+        "sf/ecs.create_entity_command.component_count": {
+          "value": "0x28"
+        },
+        "sf/ecs.create_entity_command.components": {
+          "value": "0x2c"
+        },
+        "sf/ecs.create_entity_command.component_header": {
+          "value": "0x6"
+        },
+        "sf/ecs.create_entity_command.current_transform.hash": {
+          "value": "0x27ac564"
+        },
+        "sf/ecs.create_entity_command.current_transform.size": {
+          "value": "0x38"
+        },
+        "sf/ecs.create_entity_command.disable_random_loot.hash": {
+          "value": "0x72462ce1"
+        },
+        "sf/ecs.create_entity_command.disable_random_loot.size": {
+          "value": "0x1"
+        },
+        "sf/ecs.create_entity_command.used_item.hash": {
+          "value": "0xb02361d"
+        },
+        "sf/ecs.create_entity_command.used_item.size": {
+          "value": "0x4"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "ShroudForge's expected command: header length +0, system/subtask +4/+6, entity id +12, template uuid +20, flag +37, component count +40, entries from +44 of {hash u32, size u16 (6 bytes), data}. Hashes are ShroudForge's hash_name (FNV-1a) of the keen::ecs:: names, sizes 56/1/4. The total 123 = 44 + (6+56) + (6+1) + (6+4) is not one instruction's value and has no name; the count value 3 is not in code either (the helper's optional fourth component is CollisionFeedbackMaterialComponent)."
+    }
+  },
+  "not_added": {}
+}

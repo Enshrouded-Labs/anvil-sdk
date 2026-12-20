@@ -1,0 +1,107 @@
+{
+  "format": 1,
+  "side": "server",
+  "comment": "ShroudForge's building-prop spawn chain (modules/game-runtime/native/impact/submit_building_prop_spawn.cpp at 1ecdb80e). ShroudForge selects the helper by a full instruction recipe within two call edges of the engine system player_building_place_prop, then reads its callees by call position: calls[2] transform, calls[3] prepare, whose only call is append. Every function here matches ShroudForge's recipe exactly, so its bytes are the same on every build apart from rel32 operands. The same bytes match the client, which uses this file unchanged.",
+  "symbols": {
+    "sf/op.runtime.world.entity.spawn": {
+      "comment": "The spawn helper (ShroudForge: spawn.helper / runtime.world.entity.spawn): prologue, then queue and source leaf calls and the movdqa of the transform defaults.",
+      "find": [
+        { "pattern": "48 89 5C 24 10 55 56 57 41 56 41 57 48 8D 6C 24 90 48 81 EC 70 01 00 00 48 8B D9 49 8B F9 48 8B 09 49 8B F0 4C 8B F2 E8 ?? ?? ?? ?? 48 8B 0B 48 8D 95 B8 00 00 00 4C 8B F8 E8 ?? ?? ?? ?? 66 0F 6F 0D ?? ?? ?? ?? 48 8D 44 24 78 33 DB" }
+      ]
+    },
+    "@sf/spawn.TransformCall": {
+      "comment": "Helper calls[2]: the last of the six unit-scale stores, then call transform; mov rdx,[rsp+0x58]; lea rcx,[rdx+1].",
+      "find": [
+        { "scope": { "symbol": "sf/op.runtime.world.entity.spawn", "size": 1024 },
+          "pattern": "C7 44 24 48 00 00 80 3F E8 {sf/spawn.transform:rel32} 48 8B 54 24 58 48 8D 4A 01" }
+      ]
+    },
+    "@sf/spawn.PrepareCall": {
+      "comment": "Helper calls[3] and its only rip-relative MOVZX: movzx eax,byte [flag]; mov [rsp+0x38],al; lea rax,[rbp-0x10]; mov byte [rsp+0x30],0; mov [rsp+0x28],rax; mov [rsp+0x20],r14; call prepare; mov ebx,[rax].",
+      "find": [
+        { "scope": { "symbol": "sf/op.runtime.world.entity.spawn", "size": 1024 },
+          "pattern": "0F B6 05 {sf/spawn.flag_global:rel32} 88 44 24 38 48 8D 45 F0 C6 44 24 30 00 48 89 44 24 28 4C 89 74 24 20 E8 {sf/spawn.prepare:rel32} 8B 18" }
+      ]
+    },
+    "sf/spawn.transform": {
+      "comment": "Position fixed-point converter (ShroudForge: transform_recipe). Its two MOVSS rip operands are the Q32.32 scale and the rounding term.",
+      "find": [
+        { "pattern": "48 83 EC 18 F2 0F 10 12 44 8B 52 08 0F 28 C2 F3 0F 10 25 {sf/spawn.fixed_point_constants.multiplier:rel32} 0F 28 CA F3 0F 10 1D {sf/spawn.fixed_point_constants.rounding:rel32} F3 0F 59 C4 0F C6 C9 55" }
+      ]
+    },
+    "sf/spawn.prepare": {
+      "comment": "Command prepare helper (ShroudForge: prepare_recipe). Its only rip-relative MOV reads the explicit entity-id default.",
+      "find": [
+        { "pattern": "40 53 48 83 EC 60 33 C0 44 89 4C 24 30 44 8B 0D {sf/spawn.explicit_id_global:rel32} 48 8B DA 66 89 44 24 5A 0F B6 84 24 A0 00 00 00 88 44 24 5C" }
+      ]
+    },
+    "@sf/spawn.AppendCall": {
+      "comment": "Prepare's only call (ShroudForge: append_recipe): movups [rsp+0x48],xmm1; call append; mov rax,rbx; add rsp,0x60; pop rbx; ret.",
+      "find": [
+        { "scope": { "symbol": "sf/spawn.prepare", "size": 128 },
+          "pattern": "0F 11 4C 24 48 E8 {sf/spawn.Append:rel32} 48 8B C3 48 83 C4 60 5B C3" }
+      ]
+    },
+    "@sf/spawn.AllocateCall": {
+      "comment": "Append's call of the command allocate (ShroudForge: append calls[1], allocate_recipe): lea r9d,[r11+0x2c]; xor r8d,r8d; mov [rsp+0x70],rbp; lea rdx,[rcx+0x10]; call allocate; mov rbp,rax; test rax,rax.",
+      "find": [
+        { "scope": { "symbol": "sf/spawn.Append", "size": 384 },
+          "pattern": "45 33 C0 48 89 6C 24 70 48 8D 51 10 E8 {sf/spawn.Allocate:rel32} 48 8B E8 48 85 C0" }
+      ]
+    },
+    "@sf/spawn.CommandHeader": {
+      "comment": "Allocate writes the command header: mov [rbx+2],r8b; mov [rbx],r9w (length at +0); mov byte [rbx+3],0; mov [rbx+4],ax (system id); mov [rbx+6],cx (subtask id).",
+      "find": [
+        { "scope": { "symbol": "sf/spawn.Allocate", "size": 160 },
+          "pattern": "44 88 43 02 66 44 89 0B C6 43 03 00 0F B7 41 28 66 89 43 {sf/ecs.create_entity_command.system_id:d8} 0F B7 49 2A 66 89 4B {sf/ecs.create_entity_command.subtask_id:d8}" }
+      ]
+    },
+    "@sf/spawn.CommandLength": {
+      "comment": "Append sizes the create-entity command: add r11d,6; add r11d,eax per component, then lea r9d,[r11+0x2c] for the fixed part.",
+      "find": [
+        { "scope": { "symbol": "sf/spawn.Append", "size": 384 },
+          "pattern": "41 0F B7 01 4D 8D 49 18 41 83 C3 {sf/ecs.create_entity_command.component_header:d8} 44 03 D8 49 83 EA 01 75 ??" },
+        { "scope": { "symbol": "sf/spawn.Append", "size": 384 },
+          "pattern": "44 89 44 24 20 45 8D 4B {sf/ecs.create_entity_command.components:d8} 45 33 C0 48 89 6C 24 70 48 8D 51 10 E8" }
+      ]
+    },
+    "@sf/spawn.CommandFields": {
+      "comment": "Append fills the command after the shared header: mov [rbp+0xc],ebx (entity id); lea rdi,[rbp+0x2c] (first component); movups [rbp+0x14],xmm0 (template uuid); mov [rbp+0x25],al (flag); mov [rbp+0x28],al (component count); per component mov [rdi],eax (hash); mov [rdi+4],ax (size); add rdi,6.",
+      "find": [
+        { "scope": { "symbol": "sf/spawn.Append", "size": 384 },
+          "pattern": "89 5D {sf/ecs.create_entity_command.entity_id:d8} 48 8D 7D {sf/ecs.create_entity_command.components:d8} 41 8B 06 89 45 10 41 0F 10 46 04 0F 11 45 {sf/ecs.create_entity_command.template_uuid:d8} 41 0F B6 46 2C 88 45 {sf/ecs.create_entity_command.flag:d8} 41 0F B7 46 2A 66 89 45 26 41 0F B6 46 20 88 45 {sf/ecs.create_entity_command.component_count:d8}" },
+        { "scope": { "symbol": "sf/spawn.Append", "size": 384 },
+          "pattern": "8B 02 89 07 0F B7 42 10 66 89 47 04 48 83 C7 {sf/ecs.create_entity_command.component_header:d8} 48 8B 5A 10" }
+      ]
+    },
+    "@sf/spawn.Components": {
+      "comment": "The helper's three component entries in ShroudForge's order: mov dword [rax],hash; mov [rax+8],data; mov qword [rax+0x10],size for CurrentTransform, DisableRandomLootOnDestroy and UsedItem.",
+      "find": [
+        { "scope": { "symbol": "sf/op.runtime.world.entity.spawn", "size": 1024 },
+          "pattern": "C7 00 {sf/ecs.create_entity_command.current_transform.hash:d32} 48 8D 4D 30 48 89 48 08 48 C7 40 10 {sf/ecs.create_entity_command.current_transform.size:d32}" },
+        { "scope": { "symbol": "sf/op.runtime.world.entity.spawn", "size": 1024 },
+          "pattern": "48 8D 8D A0 00 00 00 C7 00 {sf/ecs.create_entity_command.disable_random_loot.hash:d32} 48 89 48 08 48 C7 40 10 {sf/ecs.create_entity_command.disable_random_loot.size:d32}" },
+        { "scope": { "symbol": "sf/op.runtime.world.entity.spawn", "size": 1024 },
+          "pattern": "48 8D 8D B0 00 00 00 C7 00 {sf/ecs.create_entity_command.used_item.hash:d32} 48 89 48 08 48 C7 40 10 {sf/ecs.create_entity_command.used_item.size:d32}" }
+      ]
+    }
+  },
+  "constants": {
+    "sf/ecs.create_entity_command.length": { "value": 0, "comment": "pinned by @sf/spawn.CommandHeader: mov [rbx],r9w stores the command length at +0." },
+    "sf/ecs.create_entity_command.system_id": { "min_votes": 1, "comment": "Create-entity command header: system id (u16)." },
+    "sf/ecs.create_entity_command.subtask_id": { "min_votes": 1, "comment": "Create-entity command header: subtask id (u16)." },
+    "sf/ecs.create_entity_command.entity_id": { "min_votes": 1, "comment": "Create-entity command: entity id (u32)." },
+    "sf/ecs.create_entity_command.template_uuid": { "min_votes": 1, "comment": "Create-entity command: template uuid (16 bytes)." },
+    "sf/ecs.create_entity_command.flag": { "min_votes": 1, "comment": "Create-entity command: the spawn flag byte." },
+    "sf/ecs.create_entity_command.component_count": { "min_votes": 1, "comment": "Create-entity command: component count byte." },
+    "sf/ecs.create_entity_command.components": { "min_votes": 2, "comment": "Create-entity command: the first component entry, which is also the size of the fixed part." },
+    "sf/ecs.create_entity_command.component_header": { "min_votes": 2, "comment": "Bytes of a component entry before its data: hash u32 and size u16." },
+    "sf/ecs.create_entity_command.current_transform.hash": { "min_votes": 1, "comment": "Component hash of keen::ecs::CurrentTransform." },
+    "sf/ecs.create_entity_command.current_transform.size": { "min_votes": 1, "comment": "Data size of the CurrentTransform entry." },
+    "sf/ecs.create_entity_command.disable_random_loot.hash": { "min_votes": 1, "comment": "Component hash of keen::ecs::DisableRandomLootOnDestroy." },
+    "sf/ecs.create_entity_command.disable_random_loot.size": { "min_votes": 1, "comment": "Data size of the DisableRandomLootOnDestroy entry." },
+    "sf/ecs.create_entity_command.used_item.hash": { "min_votes": 1, "comment": "Component hash of keen::ecs::UsedItem." },
+    "sf/ecs.create_entity_command.used_item.size": { "min_votes": 1, "comment": "Data size of the UsedItem entry." }
+  },
+  "features": {}
+}
