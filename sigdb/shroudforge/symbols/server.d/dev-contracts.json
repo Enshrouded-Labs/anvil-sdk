@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "side": "server",
+  "comment": "Small structural contracts ShroudForge's diagnostics and reflection rely on (1ecdb80e): the attribute program word encoding (modules/mod-runtime/reflection), the resource metadata map's bucket entry (modules/game-profile-discovery/live_profile_layout.cpp) and the inventory quantity-decrement helper's journal record and stack count (modules/runtime-diagnostics/.../verify_inventory_decrement.py). Each value is captured in the game function that uses it. The same bytes match the client, which uses this file unchanged.",
+  "symbols": {
+    "sf/dev-contracts.SignedAttributeInterpreter": {
+      "comment": "The signed (sint32) attribute interpreter, found by its signed division (test ecx,ecx; je; cdq; idiv ecx; lea rdx,[rbx+1]) 0x3ef bytes after its start on every executable here. The unsigned interpreter has div at that place and the float one divss.",
+      "find": [
+        { "pattern": "85 C9 0F 84 ?? ?? ?? ?? 99 F7 F9 48 8D 53 01 48 89 54 24 20 44 8B E0", "offset": -1007 }
+      ]
+    },
+    "@sf/dev-contracts.AttributeDispatch": {
+      "comment": "The interpreter's dispatch: mov r9d,[r12+rax*4] (the program word); mov r10d,0xffff; mov edx,r9d; movzx r8d,cx; shr edx,0x10 (the opcode); cmp dx,0x15; ja.",
+      "find": [
+        { "scope": { "symbol": "sf/dev-contracts.SignedAttributeInterpreter", "size": 256 },
+          "pattern": "45 8B 0C 84 41 BA FF FF 00 00 41 8B D1 44 0F B7 C1 C1 EA {sf/attr.bytecode:d8} 66 83 FA 15 77" }
+      ]
+    },
+    "@sf/dev-contracts.ResourceIdCallback": {
+      "comment": "The resource service's id callback: mov rcx,[rdx+8] (the reader); call the metadata map getter ([reader+0x60]+0x48); call the map lookup with the key; test rax,rax; jne. Captures the lookup.",
+      "find": [
+        { "pattern": "48 8B F9 49 8B D8 48 8B 4A 08 E8 ?? ?? ?? ?? 48 8B D3 48 8B C8 48 8B F0 E8 {sf/dev-contracts.ResourceMetadataLookup:rel32} 48 8B D0 48 85 C0 75" }
+      ]
+    },
+    "@sf/dev-contracts.ResourceBucketRead": {
+      "comment": "The map lookup's bucket read (r8 = buckets, rdx = hash & (bucket count - 1)): mov edi,[r8+rdx*8+4] (the key count); mov r9d,[r8+rdx*8] (the first key index); test edi,edi; je.",
+      "find": [
+        { "scope": { "symbol": "sf/dev-contracts.ResourceMetadataLookup", "size": 256 },
+          "pattern": "41 8B 7C D0 {sf/discovery.resource_bucket.length:d8} 45 8B 0C D0 85 FF 74" }
+      ]
+    },
+    "sf/dev-contracts.QuantityDecrement": {
+      "comment": "The inventory quantity-decrement helper ShroudForge's inventory inspector selects (seven arguments, six direct calls, one kind-one journal record). Its prologue: saves rbx and rdx, pushes seven registers, sub rsp,0x40, then loads stack arguments 5 and 7.",
+      "find": [
+        { "pattern": "48 89 5C 24 08 48 89 54 24 10 55 56 57 41 54 41 55 41 56 41 57 48 83 EC 40 0F B6 BC 24 A0 00 00 00 4C 8B FA 8B AC 24 B0 00 00 00" }
+      ]
+    },
+    "@sf/dev-contracts.JournalRecord": {
+      "comment": "The helper's journal record (rax = the appended record, r15w = the quantity taken): mov [rax+0x24],r15w; mov byte [rax+0x26],1; cmp r15d,[rsp+..].",
+      "find": [
+        { "scope": { "symbol": "sf/dev-contracts.QuantityDecrement", "size": 512 },
+          "pattern": "66 44 89 78 {sf/dev.inventory_journal.quantity_offset:d8} C6 40 {sf/dev.inventory_journal.kind_offset:d8} {sf/dev.inventory_journal.kind_decrement:d8} 44 3B BC 24" }
+      ]
+    },
+    "@sf/dev-contracts.TrackedCount": {
+      "comment": "The helper's write of the decremented count (rax + r13 = the slot's item stack): cmp [rax+r13+4],ebx; je; call the writable accessor; mov [rax+r13+4],ebx.",
+      "find": [
+        { "scope": { "symbol": "sf/dev-contracts.QuantityDecrement", "size": 512 },
+          "pattern": "41 2B DF 42 39 5C 28 {sf/dev.inventory_stack.count_offset:d8} 74 ?? 49 8B CC E8 ?? ?? ?? ?? 42 89 5C 28 {sf/dev.inventory_stack.count_offset:d8}" }
+      ]
+    }
+  },
+  "constants": {
+    "sf/attr.bytecode": { "min_votes": 1, "comment": "Attribute program word: the opcode's shift (operand = the low 16 bits)." },
+    "sf/discovery.resource_bucket.first": { "value": 0, "comment": "pinned by @sf/dev-contracts.ResourceBucketRead: mov r9d,[r8+rdx*8] (45 8B 0C D0, no displacement) reads the bucket's first key index at +0." },
+    "sf/discovery.resource_bucket.length": { "min_votes": 1, "comment": "Resource metadata map bucket: the key count." },
+    "sf/dev.inventory_journal.quantity_offset": { "min_votes": 1, "comment": "Inventory journal record: the u16 quantity taken." },
+    "sf/dev.inventory_journal.kind_offset": { "min_votes": 1, "comment": "Inventory journal record: the kind byte." },
+    "sf/dev.inventory_journal.kind_decrement": { "min_votes": 1, "comment": "Inventory journal record: the kind of a quantity decrement." },
+    "sf/dev.inventory_stack.count_offset": { "min_votes": 1, "comment": "Item stack: the u32 count (ItemStack.data + ItemData.count)." }
+  },
+  "features": {}
+}
