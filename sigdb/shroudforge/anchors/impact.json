@@ -179,6 +179,9 @@
         }
       },
       "expect_from": "sf-source",
+      "not_compared": {
+        "name length nonzero and below capacity, name NUL-terminated printable text": "checks ShroudForge makes on each live record (resolve_registered_operation.cpp:71-76); not checked offline"
+      },
       "comment": "Fields as ShroudForge's OperationRecord (static_asserts: size 80, inline name +40, arguments +72); inline_capacity is the capacity value ShroudForge requires (32, the inline buffer size). Read from the Impact VM's operation lookup and from the game's register call."
     },
     "sf:server:code.impact.operation_record": {
@@ -217,6 +220,9 @@
         }
       },
       "expect_from": "sf-source",
+      "not_compared": {
+        "name length nonzero and below capacity, name NUL-terminated printable text": "checks ShroudForge makes on each live record (resolve_registered_operation.cpp:71-76); not checked offline"
+      },
       "comment": "Fields as ShroudForge's OperationRecord (static_asserts: size 80, inline name +40, arguments +72); inline_capacity is the capacity value ShroudForge requires (32, the inline buffer size). Read from the Impact VM's operation lookup and from the game's register call."
     },
     "sf:client:code.impact.vm_variable": {
