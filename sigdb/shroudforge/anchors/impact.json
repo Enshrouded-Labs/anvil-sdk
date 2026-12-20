@@ -411,7 +411,12 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Field offsets of ShroudForge's DestroyCommand plus the two values its expected command fixes (length 16, type 1). The header fields come from the game's command allocate, which destroyEntity's push calls."
+      "not_compared": {
+        "flags value 0": "a literal byte of @sf/impact.CommandHeader's pattern (mov byte [rbx+3],0): checked to match, not captured",
+        "source id value 0": "the command allocate stores its caller's stack argument and destroyEntity's push passes a register, so no instruction here holds the 0",
+        "system and subtask ids equal to the queue's": "copied from the queue at +0x28/+0x2a, literal bytes of @sf/impact.CommandHeader's pattern"
+      },
+      "comment": "Field offsets of ShroudForge's DestroyCommand plus two of the values its expected command fixes (length 16, type 1; submit_entity_destruction.cpp:156). The header fields come from the game's command allocate, which destroyEntity's push calls."
     },
     "sf:server:code.ecs.destroy_command": {
       "kind": "layout",
@@ -449,7 +454,12 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Field offsets of ShroudForge's DestroyCommand plus the two values its expected command fixes (length 16, type 1). The header fields come from the game's command allocate, which destroyEntity's push calls."
+      "not_compared": {
+        "flags value 0": "a literal byte of @sf/impact.CommandHeader's pattern (mov byte [rbx+3],0): checked to match, not captured",
+        "source id value 0": "the command allocate stores its caller's stack argument and destroyEntity's push passes a register, so no instruction here holds the 0",
+        "system and subtask ids equal to the queue's": "copied from the queue at +0x28/+0x2a, literal bytes of @sf/impact.CommandHeader's pattern"
+      },
+      "comment": "Field offsets of ShroudForge's DestroyCommand plus two of the values its expected command fixes (length 16, type 1; submit_entity_destruction.cpp:156). The header fields come from the game's command allocate, which destroyEntity's push calls."
     },
     "sf:client:code.impact.op.isSameEntity": {
       "kind": "code",
