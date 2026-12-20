@@ -70,5 +70,6 @@ personal paths out of new submissions.
 
 See [source and notices](../CREDITS.md) for the exact import revision.
 
-To check the same records against ShroudForge's catalog and schema, follow
-the [profile export guide](shroudforge.md).
+Use the [profile export guide](shroudforge.md) to check ShroudForge's
+catalog and schema. To generate both archives and run the native readers,
+follow the [Kiln import and comparison guide](kiln/import.md).
