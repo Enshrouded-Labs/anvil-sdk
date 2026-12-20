@@ -251,6 +251,10 @@ class ShroudForgeTests(unittest.TestCase):
                 result["definitions"] = digest(compose(self.fixture.docs, path.parts[2]))
         self.fails("sf/test.zero is fixed at 0x8, the results have 0x0")
 
+    def test_anchors_cite_shroudforge_lines(self):
+        self.fixture.anchors["anchors"]["sf:client:code.test.value"]["sf"] = "ShroudForge's source"
+        self.fails("sf must cite")
+
     def test_every_anchor_is_compared(self):
         del self.fixture.anchors["anchors"]["sf:client:code.test.value"]["expect"]
         self.fails("nothing compares the entry")

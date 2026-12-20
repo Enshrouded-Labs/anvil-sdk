@@ -37,6 +37,7 @@ TOKEN = re.compile(r"[0-9A-Fa-f]{2}|\?\?")
 ENTRY_KEYS = {"symbols": {"find", "comment"}, "constants": {"min_votes", "value", "comment"},
               "features": {"symbols", "constants", "comment"}}
 STRATEGY_KEYS = {"pattern", "scope", "offset", "comment"}
+CITE = re.compile(r"[\w./-]+:\d+(-\d+)?(,\d+(-\d+)?)*( \([^()]+\))?")
 RESULT_KEYS = {"format", "side", "sha256", "steam_build", "resolver", "definitions", "symbols", "constants",
                "probes", "features", "unresolved", "witnesses"}
 
@@ -219,6 +220,8 @@ def check_anchor(key, anchor, side, sides, results, docs):
     require(anchor.get("kind") in KINDS, f"{key}: invalid kind")
     for field in ("what", "sf"):
         require(isinstance(anchor.get(field), str) and anchor[field].strip(), f"{key}: missing {field}")
+    require(all(CITE.fullmatch(part) for part in anchor["sf"].split("; ")),
+            f"{key}: sf must cite ShroudForge's file and lines, e.g. path/file.cpp:12-20,31; other/file.h:7")
     builds = anchor.get("sf_builds")
     require(isinstance(builds, list) and builds and all(type(b) is int for b in builds)
             and builds == sorted(set(builds)), f"{key}: invalid sf_builds")
