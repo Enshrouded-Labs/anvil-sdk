@@ -224,6 +224,19 @@ class ShroudForgeTests(unittest.TestCase):
         self.fixture.anchors["not_added"]["sf:client:code.test.other"] = " "
         self.fails("needs a reason")
 
+    def test_patterns_use_the_resolvers_grammar(self):
+        # The resolver's parser skips text it does not know, so a malformed byte would silently leave the pattern.
+        definition = self.fixture.docs[Path(AREA, "symbols", "server.d", "test.json")]
+        site = definition["symbols"]["@sf/test.Site"]["find"][0]
+        for pattern in ("8B 41 {sf/test.value:d8} C3 4G", "8B 41 {sf/test.value:d8} C3C", "8B 41 {sf/test.value:d9} C3"):
+            site["pattern"] = pattern
+            self.fixture.results()
+            self.fails("invalid pattern")
+        site["pattern"] = "8B 41 {sf/test.value:d8} C3"
+        definition["constants"]["sf/test.value"] = {"min_vote": 2}
+        self.fixture.results()
+        self.fails("unexpected field")
+
     def test_every_anchor_is_compared(self):
         del self.fixture.anchors["anchors"]["sf:client:code.test.value"]["expect"]
         self.fails("nothing compares the entry")

@@ -31,6 +31,12 @@ SOURCES = ("sf-source", "sf-profile", "sf-rule")
 ANCHOR_KEYS = {"kind", "what", "sf", "sf_builds", "names", "expect", "expect_from", "witness", "type", "not_compared",
                "comment"}
 PIN = re.compile(r"pinned by (@sf/\S+?):")
+# A pattern token besides a typed hole. Kiln's resolver skips text its parser does not know, so a typo would silently
+# drop out of the pattern instead of failing.
+TOKEN = re.compile(r"[0-9A-Fa-f]{2}|\?\?")
+ENTRY_KEYS = {"symbols": {"find", "comment"}, "constants": {"min_votes", "value", "comment"},
+              "features": {"symbols", "constants", "comment"}}
+STRATEGY_KEYS = {"pattern", "scope", "offset", "comment"}
 RESULT_KEYS = {"format", "side", "sha256", "steam_build", "resolver", "definitions", "symbols", "constants",
                "probes", "features", "unresolved", "witnesses"}
 
@@ -119,9 +125,24 @@ def check_definition(path, doc, docs):
         for name, entry in entries.items():
             require(NAME.fullmatch(name) and isinstance(entry, dict), f"{section} {name!r}: expected an sf/ name")
             require(not name.startswith("@") or section == "symbols", f"{name}: only symbols can be probes")
+            require(entry.keys() <= ENTRY_KEYS[section], f"{section} {name}: unexpected field")
+    for name, entry in doc.get("symbols", {}).items():
+        find = entry.get("find")
+        require(isinstance(find, list) and find, f"{name}: expected find strategies")
+        for strategy in find:
+            require(isinstance(strategy, dict) and strategy.keys() <= STRATEGY_KEYS, f"{name}: unexpected field")
+            tokens = strategy.get("pattern").split() if isinstance(strategy.get("pattern"), str) else []
+            require(tokens and all(TOKEN.fullmatch(t) or HOLE.fullmatch(t) for t in tokens),
+                    f"{name}: invalid pattern: expected bytes, ?? and typed holes separated by spaces")
+            scope = strategy.get("scope", {"symbol": "", "size": 1})
+            require(isinstance(scope, dict) and scope.keys() == {"symbol", "size"} and isinstance(scope["symbol"], str)
+                    and type(scope["size"]) is int and scope["size"] > 0, f"{name}: invalid scope")
+            require(type(strategy.get("offset", 0)) is int, f"{name}: invalid offset")
     for name, _ in holes(doc):
         require(NAME.fullmatch(name) and not name.startswith("@"), f"hole {name!r}: expected an sf/ name")
     for name, entry in doc.get("constants", {}).items():
+        votes = entry.get("min_votes", 1)
+        require(type(votes) is int and votes > 0, f"{name}: invalid min_votes")
         # A fixed value is only for a value no displacement or immediate holds. A probe of the same file pins it.
         if "value" in entry:
             pin = PIN.match(entry.get("comment", ""))
