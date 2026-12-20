@@ -3,7 +3,7 @@
   "side": "client",
   "comment": "ShroudForge's main menu (modules/game-runtime/native/main-menu/ at 1ecdb80e). Client only. The menu builder takes the address of the label \"mainMenuEntries\" (length 15) next to its 64-bit FNV-1a identity 0xa89d9c6039aff7d5.",
   "symbols": {
-    "@sf/ui.MainMenuEntriesLabel": {
+    "@sf/main-menu.EntriesLabel": {
       "comment": "lea rax,[mainMenuEntries]; mov qword [rbp+..],0xf; mov [rbp+..],rax; lea rdx,[rbp+..]; mov rax,0xa89d9c6039aff7d5",
       "find": [
         { "pattern": "48 8D 05 {sf/ui.str.mainMenuEntries:rel32} 48 C7 45 ?? 0F 00 00 00 48 89 45 ?? 48 8D 55 ?? 48 B8 D5 F7 AF 39 60 9C 9D A8" }

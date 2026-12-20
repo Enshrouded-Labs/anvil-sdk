@@ -23,7 +23,8 @@ Every name starts with `sf/`; probes start with `@sf/`. Kiln never uses that pre
 the check rejects it in `sigdb/symbols/`. The part after the prefix follows ShroudForge's
 own identifier, for example `sf/voxel.storage.dirty` for ShroudForge's
 `code.voxel.storage.dirty`. The anchor ID keeps ShroudForge's spelling and side:
-`sf:<side>:<identifier>`.
+`sf:<side>:<identifier>`. A probe or helper symbol that represents no anchor starts with its file's
+area, such as `@sf/voxels.DirtyCommitFlag` in `voxels.json`.
 
 ## Kinds of anchors
 

@@ -119,6 +119,12 @@ def check_definition(path, doc, docs):
             require(not name.startswith("@") or section == "symbols", f"{name}: only symbols can be probes")
     for name, _ in holes(doc):
         require(NAME.fullmatch(name) and not name.startswith("@"), f"hole {name!r}: expected an sf/ name")
+    for name, entry in doc.get("constants", {}).items():
+        # A fixed value is only for a value no displacement or immediate holds. A probe of the same file pins it.
+        if "value" in entry:
+            pin = re.match(r"pinned by (@sf/\S+?):", entry.get("comment", ""))
+            require(type(entry["value"]) is int and pin and pin.group(1) in doc.get("symbols", {}),
+                    f"{name}: a fixed value needs a comment 'pinned by @sf/<probe of this file>: ...'")
 
 
 def kiln_names(docs):
@@ -249,6 +255,16 @@ def check_area(docs):
                 check_definition(path, doc, docs)
             except ValueError as error:
                 raise ValueError(f"{path}: {error}") from None
+    # A name no anchor lists is a helper of its file (a probe or a function a pattern is scoped to). Its first part
+    # is the file's area, so two areas can never define the same helper.
+    listed = {name for doc in area.values() if "anchors" in doc
+              for anchor in doc["anchors"].values() for name in anchor.get("names", [])}
+    for path, doc in area.items():
+        if path.parts[1] == "symbols" and len(path.parts) == 4:
+            names = [n for section in SECTIONS for n in doc.get(section, {})] + [n for n, _ in holes(doc)]
+            for name in names:
+                require(name in listed or name.lstrip("@").startswith(f"sf/{path.stem}."),
+                        f"{path}: {name} is no anchor's name, so it must start with sf/{path.stem}.")
     sides = {}
     for side in TARGETS:
         composed = compose(docs, side)

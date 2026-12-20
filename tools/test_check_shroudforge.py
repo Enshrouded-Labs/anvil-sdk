@@ -90,9 +90,26 @@ class ShroudForgeTests(unittest.TestCase):
         definition["constants"]["test.other"] = {"min_votes": 1}
         self.fails("expected an sf/ name")
 
+    def test_fixed_values_are_pinned(self):
+        definition = self.fixture.docs[Path(AREA, "symbols", "server.d", "test.json")]
+        definition["constants"]["sf/test.zero"] = {"value": 0, "comment": "From the source"}
+        self.fails("needs a comment 'pinned by")
+        definition["constants"]["sf/test.zero"]["comment"] = "pinned by @sf/test.Site: mov eax,[rcx]"
+        self.fixture.results()
+        for side in SIDES:
+            for path, result in self.fixture.docs.items():
+                if path.parts[:3] == (AREA, "results", side):
+                    result["constants"]["sf/test.zero"] = "0x0"
+        check_area(self.fixture.docs)
+
     def test_kiln_cannot_use_the_prefix(self):
         self.fixture.docs[Path("symbols", "server.json")]["constants"]["sf/clash"] = {"value": 1}
         self.fails("uses ShroudForge's sf/ prefix")
+
+    def test_helper_names_carry_their_area(self):
+        definition = self.fixture.docs[Path(AREA, "symbols", "server.d", "test.json")]
+        definition["symbols"]["@sf/other.Site"] = definition["symbols"].pop("@sf/test.Site")
+        self.fails("must start with sf/test.")
 
     def test_name_defined_twice(self):
         self.fixture.docs[Path(AREA, "symbols", "server.d", "twin.json")] = {

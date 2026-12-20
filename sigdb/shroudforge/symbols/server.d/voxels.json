@@ -10,7 +10,7 @@
         { "pattern": "44 89 4C 24 20 4C 89 44 24 18 48 89 4C 24 08 53 55 41 55 41 56 41 57 48 81 EC ?? ?? 00 00 41 8B 40 08 4C 8B F1 41 8B 48 04" }
       ]
     },
-    "@sf/voxel.DirtyCommitFlag": {
+    "@sf/voxels.DirtyCommitFlag": {
       "comment": "mov byte [storage+0x2c1],1 in the dirty-commit helper, followed by its cmp ...,6 / jne.",
       "find": [
         { "scope": { "symbol": "sf/voxel.writer_dirty_commit", "size": 1536 },

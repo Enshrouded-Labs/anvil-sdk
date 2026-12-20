@@ -4,7 +4,7 @@
   "sha256": "5d9ef2f140b8ed49e30dbee655841b89d08baec20f799a1817e171a18a850c77",
   "steam_build": 26430625,
   "resolver": "Kiln 502a33d88f8c7d693251302165dad6606bb2253d tools/sigport/sigdb_check.py",
-  "definitions": "6fee40a1851ff58df8326dab930f7546bc71c90e673508d82c850fc880562abb",
+  "definitions": "ebb0fbc7c80277f47b69627faca9da57e81fca29248a9d42cbe9faa045f3776c",
   "symbols": {
     "sf/patch.glider_pitch.max": "0x15208d0",
     "sf/patch.glider_pitch.min": "0x1527d30",
@@ -15,9 +15,9 @@
     "sf/voxel.storage.dirty": "0x2c1"
   },
   "probes": [
-    "@sf/patch.GliderPitchClamp",
-    "@sf/ui.MainMenuEntriesLabel",
-    "@sf/voxel.DirtyCommitFlag"
+    "@sf/main-menu.EntriesLabel",
+    "@sf/patches.GliderPitchClamp",
+    "@sf/voxels.DirtyCommitFlag"
   ],
   "features": {},
   "unresolved": {},
