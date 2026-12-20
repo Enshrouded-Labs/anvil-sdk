@@ -1,0 +1,109 @@
+{
+  "format": 1,
+  "comment": "ShroudForge's application game-flow anchors (client only).",
+  "source": "bonsaibauer/shroudforge 1ecdb80e7106a1cfe0c29bcc4f3e62a6a7b219a4 (MIT, licenses/ShroudForge-LICENSE.txt)",
+  "anchors": {
+    "sf:client:code.flow.application_init": {
+      "kind": "code",
+      "what": "Application init method: the unique function referencing \"--use-save-beta\", \"--no-save-beta\", \"enshrouded.kfc\" and \"--kfc-path\"",
+      "sf": "modules/game-runtime/native/main-menu/resolve_game_flow.cpp:68-123,310",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/flow.application_init"],
+      "expect": {
+        "sf/flow.application_init": {
+          "builds": {
+            "26430625": "0x8486c0",
+            "27054636": "0x84e8a0",
+            "27063612": "0x84e850",
+            "27093864": "0x84e960",
+            "27234833": "0x84f030",
+            "27410447": "0x84f0a0"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "The rule's value is the one function holding LEAs of all four strings; the pattern is that function's start."
+    },
+    "sf:client:code.flow.application_step": {
+      "kind": "code",
+      "what": "Application step method: the unique function referencing \"[game] Could not initialize GameFlowSystem.\"",
+      "sf": "modules/game-runtime/native/main-menu/resolve_game_flow.cpp:68-123,311",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/flow.application_step"],
+      "expect": {
+        "sf/flow.application_step": {
+          "builds": {
+            "26430625": "0x859320",
+            "27054636": "0x85f770",
+            "27063612": "0x85f730",
+            "27093864": "0x85f830",
+            "27234833": "0x85fe50",
+            "27410447": "0x85fee0"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "The rule's value is the one function holding a LEA of the string. The rule also reproduces root_binding (125-165: one vtable with init and step, stored by its constructor into one writable global) and the state descriptor (rows with PreGame, Root, Application and Play), which ShroudForge requires before it uses this binding."
+    },
+    "sf:client:code.flow.fsm_offset": {
+      "kind": "layout",
+      "what": "Offset of the game-flow FSM pointer in the application object",
+      "sf": "modules/game-runtime/native/main-menu/resolve_game_flow.cpp:225-249,261-267",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/flow.fsm_offset"],
+      "expect": {
+        "sf/flow.fsm_offset": {
+          "builds": {
+            "26430625": "0x10",
+            "27054636": "0x10",
+            "27063612": "0x10",
+            "27093864": "0x10",
+            "27234833": "0x10",
+            "27410447": "0x10"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "Two captures in the step method's pattern that must agree: the load before the getter call and the store after the FSM is created."
+    },
+    "sf:client:code.flow.current_offset": {
+      "kind": "layout",
+      "what": "Offset of the current state id in the FSM (getter: cmp dword [rcx+off],-1; setz al; ret)",
+      "sf": "modules/game-runtime/native/main-menu/resolve_game_flow.cpp:167-177,184-188",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/flow.current_offset"],
+      "expect": {
+        "sf/flow.current_offset": {
+          "builds": {
+            "26430625": "0x98",
+            "27054636": "0x98",
+            "27063612": "0x98",
+            "27093864": "0x98",
+            "27234833": "0x98",
+            "27410447": "0x98"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "Two captures that must agree: the getter's cmp and the state query's load of the current id."
+    },
+    "sf:client:code.flow.state_row": {
+      "kind": "layout",
+      "what": "Game-flow state metadata: row {id, parent, name, length, steps, count} 40 bytes; descriptor {rows, count, transitions, transition_count, initial} 40 bytes; names PreGame/Root/Application/Play",
+      "sf": "modules/game-runtime/native/main-menu/resolve_game_flow.cpp:179-205",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/flow.state_row.size", "sf/flow.state_row.parent", "@sf/game-flow.StateRowStride"],
+      "expect": {
+        "sf/flow.state_row.size": {
+          "value": "0x28"
+        },
+        "sf/flow.state_row.parent": {
+          "value": "0x4"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "ShroudForge's StateRow is 40 bytes with the parent id at +4; its state query check is exactly the lea/mov/mov the probe matches (stride 5 * 8). Not compared: the other row fields and the 40-byte descriptor, which no instruction addresses (the rule reads the rows from data: 4 states on every client, PreGame is id 2)."
+    }
+  },
+  "not_added": {}
+}

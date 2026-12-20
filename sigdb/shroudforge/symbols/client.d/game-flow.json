@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "side": "client",
+  "comment": "ShroudForge's application game flow (modules/game-runtime/native/main-menu/resolve_game_flow.cpp at 1ecdb80e). Client only. The application's init method is the function that takes the addresses of \"--use-save-beta\", \"--no-save-beta\", \"enshrouded.kfc\" and \"--kfc-path\"; its step method takes the address of \"[game] Could not initialize GameFlowSystem.\". The step method keeps the application in rdi, creates the game-flow FSM from a static state descriptor (lea r8,[descriptor]; call create) and stores it at application+fsm_offset; it asks the FSM whether no state is current (mov rcx,[rcx+fsm_offset]; call getter, where the getter is cmp dword [rcx+current_offset],-1; sete al; ret) and whether a state is active (a query that walks the 40-byte state rows by their parent ids).",
+  "symbols": {
+    "sf/flow.application_init": {
+      "comment": "The init method's start: saves rbx, rsi, rdi; push rbp; mov rbp,rsp; sub rsp,0x40; mov [rcx+8],r8; then fills the option table at rdx (lea rdi,[..]; mov qword [rdx+0x10],3; lea rax,[..]; mov [rdx+0x20],rdi; mov rbx,rdx; mov qword [rdx+0x28],0xa).",
+      "find": [
+        { "pattern": "48 89 5C 24 10 48 89 74 24 18 48 89 7C 24 20 55 48 8B EC 48 83 EC 40 4C 89 41 08 48 8D 3D ?? ?? ?? ?? 48 C7 42 10 03 00 00 00 48 8D 05 ?? ?? ?? ?? 48 89 7A 20 48 8B DA 48 C7 42 28 0A 00 00 00" }
+      ]
+    },
+    "sf/flow.application_step": {
+      "comment": "The step method's start: push rbp, rbx, rdi; frame; mov rdi,rcx (the application); switch on rdx; case 2: mov rcx,[rcx+fsm_offset]; call the current-state getter; test al,al; jnz; mov rcx,[rdi+fsm_offset]; mov edx,1; call the state query; ...; case 1: mov rbx,[rcx+..]; mov rcx,[rcx+8]; call; lea r8,[state descriptor]; mov rdx,rbx; mov rcx,rax; call create; mov [rdi+fsm_offset],rax; test rax,rax.",
+      "find": [
+        { "pattern": "40 55 53 57 48 8D AC 24 80 FC FF FF 48 81 EC 80 04 00 00 48 8B F9 48 85 D2 0F 84 ?? ?? ?? ?? 48 83 EA 01 74 ?? 48 83 FA 01 0F 85 ?? ?? ?? ?? 48 8B 49 {sf/flow.fsm_offset:d8} E8 {sf/game-flow.CurrentGetter:rel32} 84 C0 0F 85 ?? ?? ?? ?? 48 8B 4F ?? BA 01 00 00 00 E8 {sf/game-flow.StateQuery:rel32} 84 C0 0F 85 ?? ?? ?? ?? 48 8D 15 ?? ?? ?? ?? EB ?? 48 8B 99 ?? ?? ?? ?? 48 8B 49 08 E8 ?? ?? ?? ?? 4C 8D 05 ?? ?? ?? ?? 48 8B D3 48 8B C8 E8 ?? ?? ?? ?? 48 89 47 {sf/flow.fsm_offset:d8} 48 85 C0" }
+      ]
+    },
+    "@sf/game-flow.CurrentGetter": {
+      "comment": "The FSM's getter the step method calls first: cmp dword [rcx+current_offset],-1; sete al; ret.",
+      "find": [
+        { "scope": { "symbol": "sf/game-flow.CurrentGetter", "size": 16 },
+          "pattern": "83 B9 {sf/flow.current_offset:d32} FF 0F 94 C0 C3" }
+      ]
+    },
+    "@sf/game-flow.StateQueryCurrent": {
+      "comment": "The state query's start: push rbx; sub rsp,0x20; mov r9d,[rcx+current_offset]; mov ebx,edx; mov r10,rcx; cmp r9d,-1.",
+      "find": [
+        { "scope": { "symbol": "sf/game-flow.StateQuery", "size": 256 },
+          "pattern": "40 53 48 83 EC 20 44 8B 89 {sf/flow.current_offset:d32} 8B DA 4C 8B D1 41 83 F9 FF" }
+      ]
+    },
+    "@sf/game-flow.StateRowStride": {
+      "comment": "In the state query: lea rcx,[rax+rax*4] (SIB 80); mov rax,[r10] (the rows); mov r9d,[rax+rcx*8+parent] (SIB C8): row index * 5 * 8, so a row is 40 bytes; then cmp r9d,-1.",
+      "find": [
+        { "scope": { "symbol": "sf/game-flow.StateQuery", "size": 256 },
+          "pattern": "48 8D 0C 80 49 8B 02 44 8B 4C C8 {sf/flow.state_row.parent:d8} 41 83 F9 FF" }
+      ]
+    }
+  },
+  "constants": {
+    "sf/flow.fsm_offset": { "min_votes": 2, "comment": "Application: the game-flow FSM pointer (read before the getter call and written after the FSM is created)." },
+    "sf/flow.current_offset": { "min_votes": 2, "comment": "Game-flow FSM: the current state id (-1: none); read by the getter and the state query." },
+    "sf/flow.state_row.size": { "value": 40, "comment": "pinned by @sf/game-flow.StateRowStride: lea rcx,[rax+rax*4] and mov r9d,[rax+rcx*8+4] index the rows by 5 * 8 bytes." },
+    "sf/flow.state_row.parent": { "min_votes": 1, "comment": "Game-flow state row: the parent state id." }
+  },
+  "features": {}
+}
