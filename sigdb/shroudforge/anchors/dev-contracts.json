@@ -1,0 +1,204 @@
+{
+  "format": 1,
+  "comment": "ShroudForge's diagnostic and reflection contracts (attribute program encoding, resource metadata map bucket, inventory quantity-decrement helper) and how sigdb/shroudforge/symbols/server.d/dev-contracts.json captures them. Every value is compiled into ShroudForge (sf-source).",
+  "source": "bonsaibauer/shroudforge 1ecdb80e7106a1cfe0c29bcc4f3e62a6a7b219a4 (MIT, licenses/ShroudForge-LICENSE.txt)",
+  "anchors": {
+    "sf:client:code.attr.bytecode": {
+      "kind": "layout",
+      "what": "Attribute program word encoding: opcode = word>>16, operand = word&0xffff; Push is followed by a 32-bit literal word; Load/LoadRef/Store operands index the root definition's attribute ids",
+      "sf": "modules/mod-runtime/reflection/build_attribute_catalog.rs:625-640; modules/mod-runtime/reflection/evaluate_attribute_program.rs:68-72",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/attr.bytecode"],
+      "expect": {
+        "sf/attr.bytecode": {
+          "value": "0x10"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured at shr edx,0x10 in the dispatch of the signed attribute interpreter (the one with cdq/idiv), the interpreter ShroudForge's comment cites. The unsigned and float interpreters have the same dispatch bytes; a fourth dispatch with other registers exists too."
+    },
+    "sf:client:code.discovery.resource_bucket.first": {
+      "kind": "layout",
+      "what": "KFC resource metadata map bucket entry: first key index (u32) of a bucket at +0",
+      "sf": "modules/game-profile-discovery/live_profile_layout.cpp:355-370",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/discovery.resource_bucket.first"],
+      "expect": {
+        "sf/discovery.resource_bucket.first": {
+          "value": "0x0"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Fixed value pinned by the bucket read mov r9d,[r8+rdx*8] in the resource service's metadata map lookup (the map at [reader+0x60]+0x48, profile readerMetadataOffset 96 and metadataMapOffset 72; the lookup is called from the id callback at the profile's resourceServiceIdCallbackRva)."
+    },
+    "sf:client:code.discovery.resource_bucket.length": {
+      "kind": "layout",
+      "what": "KFC resource metadata map bucket entry: key count (u32) of a bucket at +4",
+      "sf": "modules/game-profile-discovery/live_profile_layout.cpp:355-370",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/discovery.resource_bucket.length"],
+      "expect": {
+        "sf/discovery.resource_bucket.length": {
+          "value": "0x4"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured at mov edi,[r8+rdx*8+4] in the same metadata map lookup."
+    },
+    "sf:client:code.dev.inventory_journal.quantity_offset": {
+      "kind": "layout",
+      "what": "Inventory quantity-decrement helper contract: journal record: u16 quantity taken at +0x24",
+      "sf": "modules/runtime-diagnostics/diagnostics-jobs/game_inspection/checks/verify_inventory_decrement.py:106-110 (expected contract); modules/runtime-diagnostics/diagnostics-jobs/game_inspection/inspect/inspect_inventory_transactions.py:560-572",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/dev.inventory_journal.quantity_offset"],
+      "expect": {
+        "sf/dev.inventory_journal.quantity_offset": {
+          "value": "0x24"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured in the quantity-decrement helper: mov [record+0x24],r15w. The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced."
+    },
+    "sf:client:code.dev.inventory_journal.kind_offset": {
+      "kind": "layout",
+      "what": "Inventory quantity-decrement helper contract: journal record: kind byte at +0x26",
+      "sf": "modules/runtime-diagnostics/diagnostics-jobs/game_inspection/checks/verify_inventory_decrement.py:106-110 (expected contract); modules/runtime-diagnostics/diagnostics-jobs/game_inspection/inspect/inspect_inventory_transactions.py:560-572",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/dev.inventory_journal.kind_offset"],
+      "expect": {
+        "sf/dev.inventory_journal.kind_offset": {
+          "value": "0x26"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured in the quantity-decrement helper: mov byte [record+0x26],1. The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced."
+    },
+    "sf:client:code.dev.inventory_journal.kind_decrement": {
+      "kind": "layout",
+      "what": "Inventory quantity-decrement helper contract: journal kind value 1 = quantity decrement",
+      "sf": "modules/runtime-diagnostics/diagnostics-jobs/game_inspection/checks/verify_inventory_decrement.py:106-110 (expected contract); modules/runtime-diagnostics/diagnostics-jobs/game_inspection/inspect/inspect_inventory_transactions.py:560-572",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/dev.inventory_journal.kind_decrement"],
+      "expect": {
+        "sf/dev.inventory_journal.kind_decrement": {
+          "value": "0x1"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured in the quantity-decrement helper: the immediate of mov byte [record+0x26],1. The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced."
+    },
+    "sf:client:code.dev.inventory_stack.count_offset": {
+      "kind": "layout",
+      "what": "Inventory quantity-decrement helper contract: item stack: u32 count at +4 (ItemStack.data + ItemData.count)",
+      "sf": "modules/runtime-diagnostics/diagnostics-jobs/game_inspection/checks/verify_inventory_decrement.py:106-110 (expected contract); modules/runtime-diagnostics/diagnostics-jobs/game_inspection/inspect/inspect_inventory_transactions.py:560-572",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/dev.inventory_stack.count_offset"],
+      "expect": {
+        "sf/dev.inventory_stack.count_offset": {
+          "value": "0x4"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured in the quantity-decrement helper: mov [rax+r13+4],ebx after the writable accessor (and the cmp before it). The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced."
+    },
+    "sf:server:code.attr.bytecode": {
+      "kind": "layout",
+      "what": "Attribute program word encoding: opcode = word>>16, operand = word&0xffff; Push is followed by a 32-bit literal word; Load/LoadRef/Store operands index the root definition's attribute ids",
+      "sf": "modules/mod-runtime/reflection/build_attribute_catalog.rs:625-640; modules/mod-runtime/reflection/evaluate_attribute_program.rs:68-72",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/attr.bytecode"],
+      "expect": {
+        "sf/attr.bytecode": {
+          "value": "0x10"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured at shr edx,0x10 in the dispatch of the signed attribute interpreter (the one with cdq/idiv), the interpreter ShroudForge's comment cites. The unsigned and float interpreters have the same dispatch bytes; a fourth dispatch with other registers exists too."
+    },
+    "sf:server:code.discovery.resource_bucket.first": {
+      "kind": "layout",
+      "what": "KFC resource metadata map bucket entry: first key index (u32) of a bucket at +0",
+      "sf": "modules/game-profile-discovery/live_profile_layout.cpp:355-370",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/discovery.resource_bucket.first"],
+      "expect": {
+        "sf/discovery.resource_bucket.first": {
+          "value": "0x0"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Fixed value pinned by the bucket read mov r9d,[r8+rdx*8] in the resource service's metadata map lookup (the map at [reader+0x60]+0x48, profile readerMetadataOffset 96 and metadataMapOffset 72; the lookup is called from the id callback at the profile's resourceServiceIdCallbackRva)."
+    },
+    "sf:server:code.discovery.resource_bucket.length": {
+      "kind": "layout",
+      "what": "KFC resource metadata map bucket entry: key count (u32) of a bucket at +4",
+      "sf": "modules/game-profile-discovery/live_profile_layout.cpp:355-370",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/discovery.resource_bucket.length"],
+      "expect": {
+        "sf/discovery.resource_bucket.length": {
+          "value": "0x4"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured at mov edi,[r8+rdx*8+4] in the same metadata map lookup."
+    },
+    "sf:server:code.dev.inventory_journal.quantity_offset": {
+      "kind": "layout",
+      "what": "Inventory quantity-decrement helper contract: journal record: u16 quantity taken at +0x24",
+      "sf": "modules/runtime-diagnostics/diagnostics-jobs/game_inspection/checks/verify_inventory_decrement.py:106-110 (expected contract); modules/runtime-diagnostics/diagnostics-jobs/game_inspection/inspect/inspect_inventory_transactions.py:560-572",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/dev.inventory_journal.quantity_offset"],
+      "expect": {
+        "sf/dev.inventory_journal.quantity_offset": {
+          "value": "0x24"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured in the quantity-decrement helper: mov [record+0x24],r15w. The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced."
+    },
+    "sf:server:code.dev.inventory_journal.kind_offset": {
+      "kind": "layout",
+      "what": "Inventory quantity-decrement helper contract: journal record: kind byte at +0x26",
+      "sf": "modules/runtime-diagnostics/diagnostics-jobs/game_inspection/checks/verify_inventory_decrement.py:106-110 (expected contract); modules/runtime-diagnostics/diagnostics-jobs/game_inspection/inspect/inspect_inventory_transactions.py:560-572",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/dev.inventory_journal.kind_offset"],
+      "expect": {
+        "sf/dev.inventory_journal.kind_offset": {
+          "value": "0x26"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured in the quantity-decrement helper: mov byte [record+0x26],1. The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced."
+    },
+    "sf:server:code.dev.inventory_journal.kind_decrement": {
+      "kind": "layout",
+      "what": "Inventory quantity-decrement helper contract: journal kind value 1 = quantity decrement",
+      "sf": "modules/runtime-diagnostics/diagnostics-jobs/game_inspection/checks/verify_inventory_decrement.py:106-110 (expected contract); modules/runtime-diagnostics/diagnostics-jobs/game_inspection/inspect/inspect_inventory_transactions.py:560-572",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/dev.inventory_journal.kind_decrement"],
+      "expect": {
+        "sf/dev.inventory_journal.kind_decrement": {
+          "value": "0x1"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured in the quantity-decrement helper: the immediate of mov byte [record+0x26],1. The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced."
+    },
+    "sf:server:code.dev.inventory_stack.count_offset": {
+      "kind": "layout",
+      "what": "Inventory quantity-decrement helper contract: item stack: u32 count at +4 (ItemStack.data + ItemData.count)",
+      "sf": "modules/runtime-diagnostics/diagnostics-jobs/game_inspection/checks/verify_inventory_decrement.py:106-110 (expected contract); modules/runtime-diagnostics/diagnostics-jobs/game_inspection/inspect/inspect_inventory_transactions.py:560-572",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/dev.inventory_stack.count_offset"],
+      "expect": {
+        "sf/dev.inventory_stack.count_offset": {
+          "value": "0x4"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured in the quantity-decrement helper: mov [rax+r13+4],ebx after the writable accessor (and the cmp before it). The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced."
+    }
+  },
+  "not_added": {}
+}
