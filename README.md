@@ -19,6 +19,8 @@ engine layouts have been documented for it.
 This is a source snapshot for loader developers. Players can keep using their
 loader's normal update process.
 
+![Current Anvil main state and loader compatibility workflow](assets/anvil-after-merge.svg)
+
 ## Current contributors and projects
 
 - [**frostdev-ops**](https://github.com/frostdev-ops) — [Kiln](https://github.com/frostdev-ops/kiln), Mod framework and launcher for Enshrouded

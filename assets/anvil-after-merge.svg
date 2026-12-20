@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1260" viewBox="0 0 1600 1260" role="img" aria-labelledby="title desc">
+  <title id="title">Current Anvil main state and loader compatibility workflow</title>
+  <desc id="desc">All three stacked pull requests are merged to main. The Loader compatibility workflow runs for pull requests and pushes to main: it validates the signature database, exports ShroudForge profiles and Kiln review packs, compiles both native reader adapters, and compares their results. The latest main run passed and uploaded both ZIPs as GitHub Actions artifacts. It does not publish to either loader or create a release.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#66758d"/></marker>
+    <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5966d9"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif}.title{font-size:36px;font-weight:700;fill:#172238}.subtitle{font-size:18px;fill:#526079}.head{font-size:19px;font-weight:700;fill:#172238}.body{font-size:14px;fill:#42516a}.label{font-size:12px;font-weight:700;letter-spacing:.7px}
+    </style>
+  </defs>
+  <rect width="1600" height="1260" fill="#f4f7fb"/><rect width="1600" height="12" fill="#5966d9"/>
+  <text x="52" y="58" class="label" fill="#5966d9">CURRENT MAIN · PR #1, #2 AND #3 MERGED · LATEST MAIN CHECK PASSED</text>
+  <text x="52" y="108" class="title">Anvil SDK: Shared Signature Database &amp; Loader Checks</text>
+  <text x="54" y="143" class="subtitle">Main now validates and exports the shared data for Kiln and ShroudForge; both review ZIPs are available from the latest run.</text>
+
+  <!-- Main commit -->
+  <rect x="505" y="176" width="590" height="112" rx="18" fill="#fff" stroke="#cfd8e6" stroke-width="2"/>
+  <g transform="translate(535 198)" fill="none" stroke="#5966d9" stroke-width="4" stroke-linecap="round">
+    <circle cx="14" cy="14" r="8" fill="#edf0ff"/><circle cx="14" cy="62" r="8" fill="#edf0ff"/><circle cx="62" cy="38" r="8" fill="#edf0ff"/>
+    <path d="M14 22V54M22 14C48 14 62 20 62 30M22 62C48 62 62 56 62 46"/>
+  </g>
+  <text x="635" y="217" class="label" fill="#5966d9">1 · MERGED SOURCE</text>
+  <text x="635" y="249" class="head">Shared data and both loader integrations</text>
+  <text x="635" y="273" class="body">PRs #1, #2 and #3 are merged into main.</text>
+  <path d="M800 289V333" stroke="#5966d9" stroke-width="3" marker-end="url(#blueArrow)"/>
+
+  <!-- CI workflow lane -->
+  <rect x="40" y="335" width="1520" height="380" rx="24" fill="#edf0ff" stroke="#c9ceff"/>
+  <g transform="translate(69 355)" fill="none" stroke="#5966d9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="20" cy="20" r="16"/><path d="M20 9V20L28 25M20 2V5M20 35V38M2 20H5M35 20H38M7 7L10 10M30 30L33 33M33 7L30 10M10 30L7 33"/>
+  </g>
+  <text x="125" y="373" class="label" fill="#4c56bd">2 · LOADER COMPATIBILITY · RUNS ON PULL REQUESTS AND MAIN PUSHES · ARTIFACTS ONLY FROM MAIN</text>
+
+  <!-- Check cards -->
+  <g>
+    <rect x="65" y="414" width="265" height="235" rx="16" fill="#fff" stroke="#c9ceff"/>
+    <g transform="translate(91 438)" fill="none" stroke="#5966d9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H34L47 16V54H8Z"/><path d="M34 3V16H47M15 27L19 31L26 23M30 29H40M15 42L19 46L26 38M30 44H40"/></g>
+    <text x="155" y="457" class="label" fill="#5966d9">CHECK</text><text x="91" y="522" class="head">Validate the data</text>
+    <text x="91" y="553" class="body"><tspan x="91">Check JSON, build records,</tspan><tspan x="91" dy="21">hashes and profile links.</tspan><tspan x="91" dy="21">Run both exporter test sets.</tspan></text>
+  </g>
+  <path d="M340 534H350" stroke="#66758d" stroke-width="3" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="360" y="414" width="265" height="235" rx="16" fill="#fff" stroke="#c9ceff"/>
+    <g transform="translate(385 440)" fill="none" stroke="#5966d9" stroke-width="3" stroke-linejoin="round"><path d="M5 17L26 5L47 17L26 29Z"/><path d="M5 17V42L26 55L47 42V17M26 29V55M5 29L26 42L47 29"/></g>
+    <text x="451" y="457" class="label" fill="#5966d9">EXPORT</text><text x="386" y="522" class="head">Build both review ZIPs</text>
+    <text x="386" y="553" class="body"><tspan x="386">ShroudForge catalog + manifest.</tspan><tspan x="386" dy="21">Kiln packs + receipt and entries.</tspan><tspan x="386" dy="21">Both include license notices.</tspan></text>
+  </g>
+  <path d="M635 534H645" stroke="#66758d" stroke-width="3" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="655" y="414" width="265" height="235" rx="16" fill="#fff" stroke="#c9ceff"/>
+    <g transform="translate(681 442)" fill="none" stroke="#5966d9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4L6 27L22 27L14 54L42 20L26 20L34 4Z"/></g>
+    <text x="739" y="457" class="label" fill="#5966d9">BUILD</text><text x="681" y="522" class="head">Compile both adapters</text>
+    <text x="681" y="553" class="body"><tspan x="681">Build Kiln's Rust reader.</tspan><tspan x="681" dy="21">Build ShroudForge's C++</tspan><tspan x="681" dy="21">profile selector.</tspan></text>
+  </g>
+  <path d="M930 534H940" stroke="#66758d" stroke-width="3" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="950" y="414" width="265" height="235" rx="16" fill="#fff" stroke="#c9ceff"/>
+    <g transform="translate(976 442)" fill="none" stroke="#5966d9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7H45V50H5Z"/><path d="M13 18L19 24L13 30M25 31H37M13 40H37"/></g>
+    <text x="1034" y="457" class="label" fill="#5966d9">RUN</text><text x="976" y="522" class="head">Run both readers</text>
+    <text x="976" y="553" class="body"><tspan x="976">Check exact image identity.</tspan><tspan x="976" dy="21">Reject wrong role, version,</tspan><tspan x="976" dy="21">format and truncated packs.</tspan></text>
+  </g>
+  <path d="M1225 534H1235" stroke="#66758d" stroke-width="3" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="1245" y="414" width="285" height="235" rx="16" fill="#fff" stroke="#c9ceff"/>
+    <g transform="translate(1271 443)" fill="none" stroke="#5966d9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="23" cy="23" r="19"/><path d="M9 23H37M23 9V37M5 5L41 41"/></g>
+    <text x="1330" y="457" class="label" fill="#5966d9">COMPARE</text><text x="1271" y="522" class="head">Compare results</text>
+    <text x="1271" y="553" class="body"><tspan x="1271">Check shared profile bytes</tspan><tspan x="1271" dy="21">and build identities; write</tspan><tspan x="1271" dy="21">the loader report.</tspan></text>
+  </g>
+  <text x="65" y="687" class="body">All checks must pass before GitHub uploads the ZIP files.</text>
+
+  <!-- Pass/fail gate -->
+  <path d="M1387 650V675H800V690" fill="none" stroke="#66758d" stroke-width="3" marker-end="url(#arrow)"/>
+  <polygon points="800,690 930,770 800,850 670,770" fill="#fff" stroke="#aab4c4" stroke-width="2"/>
+  <text x="800" y="763" text-anchor="middle" class="head"><tspan x="800">Did every</tspan><tspan x="800" dy="23">check pass?</tspan></text>
+  <text x="938" y="752" class="label" fill="#087f68">YES</text>
+  <path d="M670 770H625" stroke="#66758d" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M930 770H955" stroke="#66758d" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="635" y="752" class="label" fill="#b13c43">NO</text>
+  <rect x="75" y="704" width="540" height="132" rx="17" fill="#fff0f0" stroke="#edc3c6"/>
+  <g transform="translate(103 735)" fill="none" stroke="#b13c43" stroke-width="4" stroke-linecap="round"><circle cx="24" cy="24" r="20"/><path d="M16 16L32 32M32 16L16 32"/></g>
+  <text x="164" y="750" class="head" fill="#8c3037">Workflow fails</text>
+  <text x="164" y="780" class="body"><tspan x="164">No successful artifacts for this run.</tspan><tspan x="164" dy="22">Fix the data or code, push again, rerun.</tspan></text>
+
+  <!-- Successful workflow artifact upload -->
+  <rect x="965" y="704" width="555" height="132" rx="17" fill="#e5f7f2" stroke="#bce8dc"/>
+  <g transform="translate(993 735)" fill="none" stroke="#087f68" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="20"/><path d="M13 24L21 32L36 16"/></g>
+  <text x="1054" y="750" class="head" fill="#086d5b">Latest main run passed</text>
+  <text x="1054" y="780" class="body"><tspan x="1054">Both ZIPs are available as GitHub Actions</tspan><tspan x="1054" dy="22">artifacts from the successful main run.</tspan></text>
+  <path d="M1240 837V875H800" fill="none" stroke="#087f68" stroke-width="3"/>
+  <path d="M800 875H457V901" fill="none" stroke="#087f68" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M800 875H1143V901" fill="none" stroke="#087f68" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <!-- Artifacts -->
+  <rect x="132" y="914" width="650" height="157" rx="19" fill="#fff" stroke="#bce8dc" stroke-width="2"/>
+  <g transform="translate(164 941)" fill="none" stroke="#087f68" stroke-width="3" stroke-linejoin="round"><path d="M5 3H34L49 18V61H5Z"/><path d="M34 3V18H49"/><path d="M13 29H41M13 38H41M13 47H32"/></g>
+  <rect x="178" y="1018" width="53" height="22" rx="5" fill="#e5f7f2"/>
+  <text x="204" y="1034" text-anchor="middle" font-size="11" font-weight="700" fill="#087f68">ZIP</text>
+  <text x="248" y="953" class="label" fill="#087f68">GITHUB ACTIONS ARTIFACT 1</text>
+  <text x="248" y="988" font-size="21" font-weight="700" fill="#172238">shroudforge-profiles.zip</text>
+  <text x="248" y="1017" class="body"><tspan x="248">Profile catalog + manifest + notices.</tspan><tspan x="248" dy="22">Manifest records source and output hashes.</tspan></text>
+
+  <rect x="818" y="914" width="650" height="157" rx="19" fill="#fff" stroke="#bce8dc" stroke-width="2"/>
+  <g transform="translate(850 941)" fill="none" stroke="#087f68" stroke-width="3" stroke-linejoin="round"><path d="M5 3H34L49 18V61H5Z"/><path d="M34 3V18H49"/><path d="M13 29H41M13 38H41M13 47H32"/></g>
+  <rect x="864" y="1018" width="53" height="22" rx="5" fill="#e5f7f2"/>
+  <text x="890" y="1034" text-anchor="middle" font-size="11" font-weight="700" fill="#087f68">ZIP</text>
+  <text x="934" y="953" class="label" fill="#087f68">GITHUB ACTIONS ARTIFACT 2</text>
+  <text x="934" y="988" font-size="21" font-weight="700" fill="#172238">kiln-import.zip</text>
+  <text x="934" y="1017" class="body"><tspan x="934">Receipt + notices + a Kiln review pack</tspan><tspan x="934" dy="22">and entry record for each executable.</tspan></text>
+
+  <!-- Human review -->
+  <path d="M457 1071V1090M1143 1071V1090M457 1090H1143" fill="none" stroke="#66758d" stroke-width="3"/>
+  <path d="M800 1090V1100" fill="none" stroke="#66758d" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="430" y="1112" width="740" height="94" rx="18" fill="#172238"/>
+  <g transform="translate(458 1131)" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><circle cx="20" cy="13" r="9"/><path d="M4 43C6 29 34 29 36 43M43 14H61M43 26H61M43 38H55"/></g>
+  <text x="535" y="1147" font-size="17" font-weight="700" fill="#fff">Maintainer downloads and reviews the artifacts</text>
+  <text x="535" y="1177" font-size="14" fill="#d5dced">Then each loader project decides whether to adopt and release its data through its own process.</text>
+
+  <rect x="40" y="1220" width="1520" height="1" fill="#d5deea"/>
+  <text x="52" y="1245" font-size="13" fill="#68758a">Important: Anvil is a source snapshot for loader developers. These are workflow artifacts, not a release; players keep using their loader's normal update process.</text>
+</svg>
