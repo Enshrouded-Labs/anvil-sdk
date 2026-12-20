@@ -175,6 +175,7 @@ def check_results(path, doc, docs, sides):
     unresolved = doc["unresolved"]
     require(isinstance(unresolved, dict) and all(isinstance(v, str) and v for v in unresolved.values()),
             "invalid unresolved map")
+    require(set(unresolved) <= symbols | constants, "unresolved lists a name the definitions do not declare")
     probes = doc["probes"]
     require(isinstance(probes, list) and probes == sorted(set(probes)), "invalid probes")
     for section in ("symbols", "constants"):

@@ -237,6 +237,10 @@ class ShroudForgeTests(unittest.TestCase):
         self.fixture.results()
         self.fails("unexpected field")
 
+    def test_results_list_only_declared_names(self):
+        self.fixture.result()["unresolved"]["sf/test.other"] = "no match"
+        self.fails("unresolved lists a name the definitions do not declare")
+
     def test_every_anchor_is_compared(self):
         del self.fixture.anchors["anchors"]["sf:client:code.test.value"]["expect"]
         self.fails("nothing compares the entry")
