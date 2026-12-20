@@ -34,7 +34,7 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Fixed value pinned by the bucket read mov r9d,[r8+rdx*8] in the resource service's metadata map lookup (the map at [reader+0x60]+0x48, profile readerMetadataOffset 96 and metadataMapOffset 72; the lookup is called from the id callback at the profile's resourceServiceIdCallbackRva). That this lookup reads the map ShroudForge reads rests on those two displacements and the callback the profile names; the bucket entry itself is compared only by its two offsets."
+      "comment": "Fixed value pinned by the bucket read mov r9d,[r8+rdx*8] in the resource service's metadata map lookup (the map at [reader+0x60]+0x48, profile readerMetadataOffset 96 and metadataMapOffset 72; the lookup is called from the id callback at the profile's resourceServiceIdCallbackRva). On all 11 executables the function holding @sf/dev-contracts.ResourceIdCallback is the engine profile's resourceServiceIdCallbackRva, the callback ShroudForge starts from; the getter's +0x60 and +0x48 are not captured here."
     },
     "sf:client:code.discovery.resource_bucket.length": {
       "kind": "layout",
@@ -48,7 +48,7 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Captured at mov edi,[r8+rdx*8+4] in the same metadata map lookup. That this lookup reads the map ShroudForge reads rests on the displacements and the callback the profile names (see resource_bucket.first)."
+      "comment": "Captured at mov edi,[r8+rdx*8+4] in the same metadata map lookup. The lookup is reached from the engine profile's resourceServiceIdCallbackRva on all 11 executables (see resource_bucket.first)."
     },
     "sf:client:code.dev.inventory_journal.quantity_offset": {
       "kind": "layout",
@@ -137,7 +137,7 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Fixed value pinned by the bucket read mov r9d,[r8+rdx*8] in the resource service's metadata map lookup (the map at [reader+0x60]+0x48, profile readerMetadataOffset 96 and metadataMapOffset 72; the lookup is called from the id callback at the profile's resourceServiceIdCallbackRva). That this lookup reads the map ShroudForge reads rests on those two displacements and the callback the profile names; the bucket entry itself is compared only by its two offsets."
+      "comment": "Fixed value pinned by the bucket read mov r9d,[r8+rdx*8] in the resource service's metadata map lookup (the map at [reader+0x60]+0x48, profile readerMetadataOffset 96 and metadataMapOffset 72; the lookup is called from the id callback at the profile's resourceServiceIdCallbackRva). On all 11 executables the function holding @sf/dev-contracts.ResourceIdCallback is the engine profile's resourceServiceIdCallbackRva, the callback ShroudForge starts from; the getter's +0x60 and +0x48 are not captured here."
     },
     "sf:server:code.discovery.resource_bucket.length": {
       "kind": "layout",
@@ -151,7 +151,7 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Captured at mov edi,[r8+rdx*8+4] in the same metadata map lookup. That this lookup reads the map ShroudForge reads rests on the displacements and the callback the profile names (see resource_bucket.first)."
+      "comment": "Captured at mov edi,[r8+rdx*8+4] in the same metadata map lookup. The lookup is reached from the engine profile's resourceServiceIdCallbackRva on all 11 executables (see resource_bucket.first)."
     },
     "sf:server:code.dev.inventory_journal.quantity_offset": {
       "kind": "layout",
