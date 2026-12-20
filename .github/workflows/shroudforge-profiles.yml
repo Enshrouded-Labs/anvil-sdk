@@ -1,0 +1,54 @@
+name: ShroudForge profiles
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  profiles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check for a Draft 2020-12 schema validator
+        run: |
+          if ! /usr/bin/python3 -I -c 'from jsonschema import Draft202012Validator'; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends python3-jsonschema
+          fi
+
+      - name: Read Anvil
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read the pinned ShroudForge catalog and schema
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: bonsaibauer/shroudforge
+          ref: 1ecdb80e7106a1cfe0c29bcc4f3e62a6a7b219a4
+          path: upstream
+          sparse-checkout: |
+            dev/profiles/schemas
+            modules/game-runtime/profiles/enshrouded
+          persist-credentials: false
+
+      - name: Validate sigdb and test the exporter
+        run: |
+          /usr/bin/python3 tools/check_sigdb.py
+          /usr/bin/python3 tools/test_export_shroudforge.py upstream
+
+      - name: Generate a reproducible catalog
+        run: |
+          /usr/bin/python3 tools/export_shroudforge.py upstream "$RUNNER_TEMP/shroudforge-profiles.zip"
+
+      - name: Publish the main branch catalog
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ runner.temp }}/shroudforge-profiles.zip
+          archive: false
+          if-no-files-found: error
