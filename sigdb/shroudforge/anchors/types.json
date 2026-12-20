@@ -131,6 +131,10 @@
       "type": {
         "qualifiedName": "keen::ecs::ClientPlayerInput"
       },
+      "not_compared": {
+        "fixed offsets: cursor input at +624, digital input bits at +792; within the cursor input the secondary transform +0x38, flags +0x70/+0x71, material +0x72, selection version +0x78, selected object +0x80/+0x88, attached flag +0x98, 0xa0 bytes in all": "ShroudForge's constants (apply_building_input.cpp:16,66-67; read_building_cursor.rs:37,75-100); no name or type entry here compares them",
+        "fields read by name (data.cursorInput transforms, flags, material, selected object and attached flag; data.camera; data.mask)": "ShroudForge looks them up in the reflected type at runtime (read_building_cursor.rs:140-335); only the type's name is compared here"
+      },
       "comment": "No size is compared: ShroudForge takes this component's size from the reflected type at runtime and requires the registry entry to match it (read_local_cursor_input.cpp:61-90). The catalog's size differs per build: 1536 on client 26430625, 1544 on client 27054636, 27063612, 27093864, 27234833 and 27410447. ShroudForge's read-only proof game_inspection/checks/verify_building_input_layout.py:22 expects 1392 for the one older build of its profile; that is none of the builds checked here."
     },
     "sf:client:code.ecs.component.ClientCycleInventoryStock": {
