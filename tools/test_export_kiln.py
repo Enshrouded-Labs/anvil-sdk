@@ -24,6 +24,24 @@ def encoded(doc):
     return json.dumps(doc).encode()
 
 
+def add_build_fixture(db, kiln):
+    """One temporary Anvil edit for the pack tests and both native readers."""
+    shutil.copytree(ROOT, db)
+    image = "a" * 64
+    profile = json.loads((kiln / PROFILE).read_bytes())
+    source = profile["image"]["sha256"]
+    record = json.loads((kiln / f"sigdb/builds/client/{source}.json").read_bytes())
+    record.update(sha256=image, steam_build=99999999, note="Synthetic offline fixture")
+    record.pop("qualified")
+    (db / f"builds/client/{image}.json").write_bytes(encoded(record))
+    profile["id"] = "enshrouded-client-99999999"
+    profile["image"]["sha256"] = image
+    (db / "engine/client/99999999.json").write_bytes(encoded(profile))
+    addition = db / "symbols/client.d/review-test.json"
+    addition.write_bytes(encoded({"format": 1, "side": "client", "constants": {"review/test": {"value": 1}}}))
+    return record, profile
+
+
 class KilnTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -86,18 +104,8 @@ class KilnTests(unittest.TestCase):
 
     def test_new_build_and_overlay(self):
         db = self.work / "sigdb"
-        shutil.copytree(ROOT, db)
-        image = "a" * 64
-        record = deepcopy(self.original)
-        record.update(sha256=image, steam_build=99999999, note="Synthetic offline fixture")
-        record.pop("qualified")
-        (db / f"builds/client/{image}.json").write_bytes(encoded(record))
-        profile = json.loads(self.base[PROFILE])
-        profile["id"] = "enshrouded-client-99999999"
-        profile["image"]["sha256"] = image
-        (db / "engine/client/99999999.json").write_bytes(encoded(profile))
-        addition = db / "symbols/client.d/review-test.json"
-        addition.write_bytes(encoded({"format": 1, "side": "client", "constants": {"review/test": {"value": 1}}}))
+        record, profile = add_build_fixture(db, KILN)
+        image = record["sha256"]
         export(db, KILN, self.output, COMMIT, EPOCH)
         with ZipFile(self.output) as archive:
             rows = json.loads(archive.read("receipt.json"))["packs"]

@@ -11,6 +11,7 @@ It records how to identify a particular Enshrouded build and which game symbols 
 engine layouts have been documented for it.
 
 - [Follow a client and a dedicated server through the data](docs/README.md)
+- [Review Kiln packs and compare both native readers](docs/kiln/import.md)
 - [Build and inspect the ShroudForge profile catalog](docs/shroudforge.md)
 - [Check a change and prepare a pull request](docs/README.md#review-a-change)
 - [See the source revision, credits and license notices](CREDITS.md)

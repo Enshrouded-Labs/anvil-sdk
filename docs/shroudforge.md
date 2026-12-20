@@ -1,14 +1,15 @@
 # Export ShroudForge profiles
 
-The [ShroudForge profiles workflow](../.github/workflows/shroudforge-profiles.yml)
-builds and tests a catalog on every pull request. After a push to `main`, the
+The [Loader compatibility workflow](../.github/workflows/shroudforge-profiles.yml)
+builds and tests a catalog on every pull request and
+[compares both native readers](kiln/import.md). After a push to `main`, the
 successful run publishes **shroudforge-profiles.zip** as a GitHub Actions
 artifact. It has read-only repository access. It never pushes to ShroudForge
 or updates a game installation.
 
 ## Use the artifact
 
-1. Open the successful **ShroudForge profiles** run for the desired `main`
+1. Open the successful **Loader compatibility** run for the desired `main`
    commit. Download the ZIP and compare its SHA-256 with the build log.
 2. Extract it into an empty directory. Open `manifest.json` to see the pinned
    ShroudForge revision, profile paths, source and output hashes, and how each
