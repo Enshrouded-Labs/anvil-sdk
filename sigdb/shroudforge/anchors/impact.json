@@ -381,6 +381,30 @@
       },
       "comment": "iterator: ImpactContext/BuildingContext.iterator; context: QueryIterator.context; queue: QueryContext.queue; current_index: QueryIterator.current_index. Read in destroyEntity and the two leaves it shares with the spawn helper (its calls[0] and calls[1])."
     },
+    "sf:client:code.impact.vm_callback_abi": {
+      "kind": "layout",
+      "what": "Registered Impact operation callback ABI void*(result, arguments, context); result block: status byte +0, detail u32 +4, value byte +8",
+      "sf": "modules/game-runtime/native/impact/owned_operation_arguments.h:35-42; modules/game-runtime/native/impact/compare_entity_ids.cpp:51-59; modules/game-runtime/native/impact/submit_entity_destruction.cpp:151,160",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/impact.vm_callback_abi.status", "sf/impact.vm_callback_abi.detail", "sf/impact.vm_callback_abi.value", "@sf/impact.CallbackResult"],
+      "expect": {
+        "sf/impact.vm_callback_abi.status": {
+          "value": "0x0"
+        },
+        "sf/impact.vm_callback_abi.detail": {
+          "value": "0x4"
+        },
+        "sf/impact.vm_callback_abi.value": {
+          "value": "0x8"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "call ABI void*(result, arguments, context), returning the result block": "the register roles are literal bytes of @sf/impact.CallbackResult and of the argument probes (result in rcx, returned in rax; arguments rdx; context r8): checked to match, not captured",
+        "values written (status 0 or 1, detail 0, value 0 or 1) and no other byte of the block written": "the immediates are literal bytes of @sf/impact.CallbackResult; ShroudForge checks the written bytes of each call at runtime"
+      },
+      "comment": "The result block's offsets as both registered callbacks write them: status at +0 (a fixed 0, pinned by the probe), detail at +4 and value at +8 captured in isSameEntity and in destroyEntity. ShroudForge's isSameEntity check requires status 0, detail 0 and value 0 or 1 there, and its destroyEntity check reads status and value."
+    },
     "sf:client:code.ecs.destroy_command": {
       "kind": "layout",
       "what": "ECS destroy command record (16 bytes): length u16 +0 (=16), type u8 +2 (=1), flags +3, system id +4, subtask id +6, source id +8, target id +12",
@@ -423,6 +447,30 @@
         "system and subtask ids equal to the queue's": "copied from the queue at +0x28/+0x2a, literal bytes of @sf/impact.CommandHeader's pattern"
       },
       "comment": "Field offsets of ShroudForge's DestroyCommand plus two of the values its expected command fixes (length 16, type 1; submit_entity_destruction.cpp:156). The header fields come from the game's command allocate, which destroyEntity's push calls."
+    },
+    "sf:server:code.impact.vm_callback_abi": {
+      "kind": "layout",
+      "what": "Registered Impact operation callback ABI void*(result, arguments, context); result block: status byte +0, detail u32 +4, value byte +8",
+      "sf": "modules/game-runtime/native/impact/owned_operation_arguments.h:35-42; modules/game-runtime/native/impact/compare_entity_ids.cpp:51-59; modules/game-runtime/native/impact/submit_entity_destruction.cpp:151,160",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/impact.vm_callback_abi.status", "sf/impact.vm_callback_abi.detail", "sf/impact.vm_callback_abi.value", "@sf/impact.CallbackResult"],
+      "expect": {
+        "sf/impact.vm_callback_abi.status": {
+          "value": "0x0"
+        },
+        "sf/impact.vm_callback_abi.detail": {
+          "value": "0x4"
+        },
+        "sf/impact.vm_callback_abi.value": {
+          "value": "0x8"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "call ABI void*(result, arguments, context), returning the result block": "the register roles are literal bytes of @sf/impact.CallbackResult and of the argument probes (result in rcx, returned in rax; arguments rdx; context r8): checked to match, not captured",
+        "values written (status 0 or 1, detail 0, value 0 or 1) and no other byte of the block written": "the immediates are literal bytes of @sf/impact.CallbackResult; ShroudForge checks the written bytes of each call at runtime"
+      },
+      "comment": "The result block's offsets as both registered callbacks write them: status at +0 (a fixed 0, pinned by the probe), detail at +4 and value at +8 captured in isSameEntity and in destroyEntity. ShroudForge's isSameEntity check requires status 0, detail 0 and value 0 or 1 there, and its destroyEntity check reads status and value."
     },
     "sf:server:code.ecs.destroy_command": {
       "kind": "layout",

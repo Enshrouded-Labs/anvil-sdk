@@ -52,6 +52,15 @@
           "pattern": "48 8B 02 48 8B D9 49 8B 10 49 8B F0 8B 08 85 C9 75 04 33 FF EB 10 0F B7 C1 48 8D 0C 40 0F B7 7C CA {sf/impact.vm_variable.offset:d8} 49 03 78 {sf/impact.vm_context.data:d8} 49 8B 48 {sf/impact.vm_context.execution_context:d8} 48 8D 54 24 38 48 8B 09 E8 {sf/impact.SourceLeaf:rel32} 48 8B 4E {sf/impact.vm_context.execution_context:d8} 48 8B 09 E8 {sf/impact.QueueLeaf:rel32} 44 8B 07 48 8B C8 8B 54 24 38 E8 {sf/impact.DestroyPush:rel32}" }
       ]
     },
+    "@sf/impact.CallbackResult": {
+      "comment": "Both callbacks fill the result block passed in rcx and return it. isSameEntity: mov rax,r9 (r9 = result); mov byte [r9],0 (status at +0); mov dword [r9+4],0 (detail); jne; mov byte [r9+8],1 (value); ret; mov byte [r9+8],0; ret. destroyEntity: test al,al; mov dword [rbx+4],0; mov rax,rbx (rbx = result); jne; mov byte [rbx+8],0; mov byte [rbx],1 (status at +0); ...; mov byte [rbx+8],1; mov byte [rbx],0.",
+      "find": [
+        { "scope": { "symbol": "sf/impact.op.isSameEntity", "size": 128 },
+          "pattern": "49 8B C1 41 C6 01 00 41 C7 41 {sf/impact.vm_callback_abi.detail:d8} 00 00 00 00 75 06 41 C6 41 {sf/impact.vm_callback_abi.value:d8} 01 C3 41 C6 41 {sf/impact.vm_callback_abi.value:d8} 00 C3" },
+        { "scope": { "symbol": "sf/impact.op.destroyEntity", "size": 160 },
+          "pattern": "84 C0 C7 43 {sf/impact.vm_callback_abi.detail:d8} 00 00 00 00 48 8B C3 75 17 C6 43 {sf/impact.vm_callback_abi.value:d8} 00 C6 03 01 48 8B 5C 24 30 48 8B 74 24 40 48 83 C4 20 5F C3 48 8B 74 24 40 C6 43 {sf/impact.vm_callback_abi.value:d8} 01 C6 03 00" }
+      ]
+    },
     "@sf/impact.QueueRead": {
       "comment": "Queue leaf (ShroudForge: queue_recipe): mov rax,[rcx] (iterator -> query context); mov rax,[rax+8] (its command queue); ret.",
       "find": [
@@ -114,7 +123,10 @@
     "sf/ecs.destroy_command.system_id": { "min_votes": 1, "comment": "Command header: system id (u16)." },
     "sf/ecs.destroy_command.subtask_id": { "min_votes": 1, "comment": "Command header: subtask id (u16)." },
     "sf/ecs.destroy_command.source_id": { "min_votes": 1, "comment": "Command header: source entity id (u32)." },
-    "sf/ecs.destroy_command.target_id": { "min_votes": 1, "comment": "Destroy command: target entity id (u32)." }
+    "sf/ecs.destroy_command.target_id": { "min_votes": 1, "comment": "Destroy command: target entity id (u32)." },
+    "sf/impact.vm_callback_abi.status": { "value": 0, "comment": "pinned by @sf/impact.CallbackResult: mov byte [r9],0 and mov byte [rbx],1/0 store the status at +0 of the result block." },
+    "sf/impact.vm_callback_abi.detail": { "min_votes": 2, "comment": "Impact callback result: u32 detail, stored as 0." },
+    "sf/impact.vm_callback_abi.value": { "min_votes": 4, "comment": "Impact callback result: value byte." }
   },
   "features": {}
 }
