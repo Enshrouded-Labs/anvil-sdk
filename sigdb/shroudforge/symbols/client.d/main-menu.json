@@ -1,15 +1,149 @@
 {
   "format": 1,
   "side": "client",
-  "comment": "ShroudForge's main menu (modules/game-runtime/native/main-menu/ at 1ecdb80e). Client only. The menu builder takes the address of the label \"mainMenuEntries\" (length 15) next to its 64-bit FNV-1a identity 0xa89d9c6039aff7d5.",
+  "comment": "ShroudForge's main menu (modules/game-runtime/native/main-menu/ at 1ecdb80e). Client only. The menu builder takes the address of the label \"mainMenuEntries\" (length 15) next to its 64-bit FNV-1a identity 0xa89d9c6039aff7d5. After that label it draws every entry with one helper, MainMenuEntry(state, descriptor) -> bool: descriptor {text, length, 64-bit FNV-1a identity, 8 option bytes}; on activation two entries call the same navigation (mov edx,page; mov rcx,owner; call), the Settings entry of both layout branches, which are the calls ShroudForge rewrites to insert its Mods entry. The builder also calls the selected-character getter right before it takes the address of \"characterTextGroup\", keeps the result in a nonvolatile register and later passes it in rdx to the character-name formatter. The getter walks a global context slot through three pointers to the character owner, whose source array holds the character lists; the formatter copies the 16-byte name view at the entry's start.",
   "symbols": {
     "@sf/main-menu.EntriesLabel": {
       "comment": "lea rax,[mainMenuEntries]; mov qword [rbp+..],0xf; mov [rbp+..],rax; lea rdx,[rbp+..]; mov rax,0xa89d9c6039aff7d5",
       "find": [
         { "pattern": "48 8D 05 {sf/ui.str.mainMenuEntries:rel32} 48 C7 45 ?? 0F 00 00 00 48 89 45 ?? 48 8D 55 ?? 48 B8 D5 F7 AF 39 60 9C 9D A8" }
       ]
+    },
+    "sf/main-menu.EntriesSite": {
+      "comment": "The builder's LEA of \"mainMenuEntries\" (the bytes of @sf/main-menu.EntriesLabel). ShroudForge only considers the entry calls after it; the builder's other patterns are scoped from here.",
+      "find": [
+        { "pattern": "48 8D 05 ?? ?? ?? ?? 48 C7 45 ?? 0F 00 00 00 48 89 45 ?? 48 8D 55 ?? 48 B8 D5 F7 AF 39 60 9C 9D A8" }
+      ]
+    },
+    "sf/ui.menu_insertion_calls.0": {
+      "comment": "The first insertion call (the Settings entry of the first layout branch): call MainMenuEntry; test al,al; jz +0xd; mov edx,page; mov rcx,rdi; call navigation; lea rcx,[rbp+..]; call.",
+      "find": [
+        { "scope": { "symbol": "sf/main-menu.EntriesSite", "size": 6144 },
+          "pattern": "E8 {sf/main-menu.EntryHelper:rel32} 84 C0 74 0D BA {sf/main-menu.InsertionPage:d32} 48 8B CF E8 {sf/ui.menu_navigation:rel32} 48 8D 8D ?? ?? 00 00 E8" }
+      ]
+    },
+    "sf/ui.menu_insertion_calls.1": {
+      "comment": "The second insertion call (the Settings entry of the second layout branch): the same call, test, jz, page and navigation, followed by test sil,sil; jz.",
+      "find": [
+        { "scope": { "symbol": "sf/main-menu.EntriesSite", "size": 6144 },
+          "pattern": "E8 {sf/main-menu.EntryHelper:rel32} 84 C0 74 0D BA {sf/main-menu.InsertionPage:d32} 48 8B CF E8 {sf/ui.menu_navigation:rel32} 40 84 F6 74" }
+      ]
+    },
+    "@sf/main-menu.InteractionFrame": {
+      "comment": "In the entry helper: lea rax,[\"interactionFrame\"]; mov qword [rsp+..],0x10 (its length); mov [rsp+..],rax.",
+      "find": [
+        { "scope": { "symbol": "sf/main-menu.EntryHelper", "size": 4096 },
+          "pattern": "48 8D 05 {sf/ui.str.interactionFrame:rel32} 48 C7 44 24 ?? 10 00 00 00 48 89 44 24" }
+      ]
+    },
+    "@sf/main-menu.InteractionFrameLayoutLimiter": {
+      "comment": "In the entry helper: lea rax,[\"interactionFrameLayoutLimiter\"]; mov byte [rbp+..],r12b; mov [rsp+..],rax.",
+      "find": [
+        { "scope": { "symbol": "sf/main-menu.EntryHelper", "size": 4096 },
+          "pattern": "48 8D 05 {sf/ui.str.interactionFrameLayoutLimiter:rel32} 44 88 A5 ?? ?? 00 00 48 89 44 24" }
+      ]
+    },
+    "@sf/main-menu.DescriptorRead": {
+      "comment": "In the entry helper (descriptor in rdi): movups xmm0,[rdi] reads the 16-byte text view at +0 (ModRM 07: no displacement); lea rdx,[rsp+..]; add r8,..; movsd xmm1,[rdi+identity] reads the 64-bit label identity.",
+      "find": [
+        { "scope": { "symbol": "sf/main-menu.EntryHelper", "size": 4096 },
+          "pattern": "0F 10 07 48 8D 54 24 ?? 49 81 C0 ?? ?? ?? ?? F2 0F 10 4F {sf/ui.menu_descriptor.identity:d8}" }
+      ]
+    },
+    "@sf/main-menu.DescriptorOptions": {
+      "comment": "In the entry helper: mov sil,1; movzx ecx,byte [rdi+options] reads the first of the eight option bytes; mov r8,[rax+..].",
+      "find": [
+        { "scope": { "symbol": "sf/main-menu.EntryHelper", "size": 4096 },
+          "pattern": "40 B6 01 0F B6 4F {sf/ui.menu_descriptor.options:d8} 4C 8B 80" }
+      ]
+    },
+    "sf/main-menu.HoverBoundsStore": {
+      "comment": "In the entry helper: movups xmm0,[rsp+..]; movups [state+hover_bounds],xmm0; cmp byte [state+1],r12b. The helper keeps the state in r14 on 26430625 (first strategy) and in r15 later (second).",
+      "find": [
+        { "scope": { "symbol": "sf/main-menu.EntryHelper", "size": 4096 },
+          "pattern": "0F 10 44 24 ?? 41 0F 11 46 {sf/ui.menu_descriptor.hover_bounds:d8} 45 38 66 01" },
+        { "scope": { "symbol": "sf/main-menu.EntryHelper", "size": 4096 },
+          "pattern": "0F 10 44 24 ?? 41 0F 11 47 {sf/ui.menu_descriptor.hover_bounds:d8} 45 38 67 01" }
+      ]
+    },
+    "@sf/main-menu.LabelIdentity": {
+      "comment": "In the builder: mov rax,FNV-1a offset basis; mov [rbp+..],r8; mov edx,zero; test r8,r8; jz; mov r10,FNV-1a prime. The loop that follows (@sf/main-menu.LabelIdentityLoop) hashes the text span.",
+      "find": [
+        { "scope": { "symbol": "sf/main-menu.EntriesSite", "size": 6144 },
+          "pattern": "48 B8 {sf/ui.label_identity_fnv64.lo:d32} {sf/ui.label_identity_fnv64.hi:d32} 4C 89 45 ?? 41 8B ?? 4D 85 C0 74 ?? 49 BA {sf/ui.label_identity_fnv64.prime.lo:d32} {sf/ui.label_identity_fnv64.prime.hi:d32}" }
+      ]
+    },
+    "@sf/main-menu.LabelIdentityLoop": {
+      "comment": "In the builder: movsx rcx,byte [rdx+r9]; inc rdx; xor rax,rcx; imul rax,r10; cmp rdx,r8; jb; then the span and its identity are stored side by side (movups xmm0,[rbp-0x80]; mov [rbp-0x70],rax).",
+      "find": [
+        { "scope": { "symbol": "sf/main-menu.EntriesSite", "size": 6144 },
+          "pattern": "4A 0F BE 0C 0A 48 FF C2 48 33 C1 49 0F AF C2 49 3B D0 72 EC 0F 10 45 80 48 89 45 90" }
+      ]
+    },
+    "@sf/main-menu.CharacterTextGroup": {
+      "comment": "In the builder: call getter; mov rsi,rax (the retained result); mov qword [rbp+..],0x12; lea rax,[\"characterTextGroup\"]; mov [rbp+..],rax; lea rdx,[rbp+..]; mov rax,<its identity>.",
+      "find": [
+        { "scope": { "symbol": "sf/main-menu.EntriesSite", "size": 6144 },
+          "pattern": "E8 {sf/ui.character_getter:rel32} 48 8B F0 48 C7 45 ?? 12 00 00 00 48 8D 05 {sf/ui.str.characterTextGroup:rel32} 48 89 45 ?? 48 8D 55 ?? 48 B8 CE CF E0 26 F8 4F B9 E5" }
+      ]
+    },
+    "@sf/main-menu.NameFormatterCall": {
+      "comment": "In the builder: lea rcx,[rsp+..]; mov rdx,rsi (the retained getter result); mov rbx,[rax+0xc8]; call formatter.",
+      "find": [
+        { "scope": { "symbol": "sf/main-menu.EntriesSite", "size": 6144 },
+          "pattern": "48 8D 4C 24 ?? 48 8B D6 48 8B 98 C8 00 00 00 E8 {sf/ui.character_name_formatter:rel32}" }
+      ]
+    },
+    "@sf/main-menu.CharacterOwnerPath": {
+      "comment": "In the getter: mov rax,[context slot]; mov rcx,[rax+path0]; mov r10,[rcx] (ModRM 11: path1 is +0); test r10,r10; jnz; (null owner: mov edi,..; mov r8d,..; jmp); mov r10,[r10+path2]; lea r8,[r10+sources]; lea rdi,[r8+span]; cmp r8,rdi; jz.",
+      "find": [
+        { "scope": { "symbol": "sf/ui.character_getter", "size": 256 },
+          "pattern": "48 8B 05 {sf/ui.character_context_slot:rel32} 48 8B 88 {sf/ui.character_layout.owner_path.0:d32} 4C 8B 11 4D 85 D2 75 ?? BF ?? ?? ?? ?? 41 B8 ?? ?? ?? ?? EB ?? 4D 8B 52 {sf/ui.character_layout.owner_path.2:d8} 4D 8D 42 {sf/ui.character_layout.sources.offset:d8} 49 8D B8 {sf/ui.character_layout.sources.span:d32} 4C 3B C7 74" }
+      ]
+    },
+    "@sf/main-menu.CharacterLoop": {
+      "comment": "In the getter, the head of the selection loop over one source: mov r9,[r8+count]; xor edx,edx; mov rax,[r8+pointer]; test r9,r9; jz; movzx ebx,byte [r10+selected]; add rax,bias.",
+      "find": [
+        { "scope": { "symbol": "sf/ui.character_getter", "size": 256 },
+          "pattern": "4D 8B 48 {sf/ui.character_layout.entries.count:d8} 33 D2 49 8B 40 {sf/ui.character_layout.entries.pointer:d8} 4D 85 C9 74 ?? 41 0F B6 9A {sf/ui.character_layout.selected_id_offset:d32} 48 83 C0 ??" }
+      ]
+    },
+    "@sf/main-menu.CharacterLoopStep": {
+      "comment": "In the getter: movzx ecx,byte [rax-1]; cmp cl,bl; jnz; test cl,cl; jz; movzx ecx,byte [r10+selected+1]; cmp [rax],cl; jz; inc rdx; add rax,entry stride; cmp rdx,r9; jb; add r8,source stride; cmp r8,rdi; jnz.",
+      "find": [
+        { "scope": { "symbol": "sf/ui.character_getter", "size": 256 },
+          "pattern": "0F B6 48 FF 3A CB 75 ?? 84 C9 74 ?? 41 0F B6 8A ?? ?? ?? ?? 38 08 74 ?? 48 FF C2 48 05 {sf/ui.character_layout.entries.stride:d32} 49 3B D1 72 ?? 49 81 C0 {sf/ui.character_layout.sources.stride:d32} 4C 3B C7 75" }
+      ]
+    },
+    "@sf/main-menu.NameSpanCopy": {
+      "comment": "The formatter's start: push rbx; sub rsp,..; movups xmm0,[rdx] (ModRM 02: the name view is at +0 of the entry); ... ; movups [rsp+..],xmm0 copies it to the stack.",
+      "find": [
+        { "scope": { "symbol": "sf/ui.character_name_formatter", "size": 64 },
+          "pattern": "40 53 48 81 EC ?? ?? ?? ?? 0F 10 02 48 8D 05 ?? ?? ?? ?? C7 44 24 ?? ?? ?? ?? ?? 48 89 44 24 ?? 48 8B D9 48 8B 0D ?? ?? ?? ?? 48 8D 05 ?? ?? ?? ?? 48 89 44 24 ?? 48 8D 44 24 ?? 0F 11 44 24" }
+      ]
     }
   },
-  "constants": {},
+  "constants": {
+    "sf/main-menu.InsertionPage": { "min_votes": 2, "comment": "The page both insertion calls pass to the navigation (mov edx,imm); ShroudForge requires one shared immediate." },
+    "sf/ui.menu_descriptor.text": { "value": 0, "comment": "pinned by @sf/main-menu.DescriptorRead: movups xmm0,[rdi] (0F 10 07) reads the text view at +0 of the descriptor." },
+    "sf/ui.menu_descriptor.identity": { "min_votes": 1, "comment": "Menu entry descriptor: the 64-bit FNV-1a identity of the label." },
+    "sf/ui.menu_descriptor.options": { "min_votes": 1, "comment": "Menu entry descriptor: the first of the eight option bytes." },
+    "sf/ui.menu_descriptor.hover_bounds": { "min_votes": 1, "comment": "Menu entry state: the 16-byte hover bounds the helper writes." },
+    "sf/ui.label_identity_fnv64.lo": { "min_votes": 1, "comment": "Low half of the FNV-1a 64 offset basis the builder hashes a label with." },
+    "sf/ui.label_identity_fnv64.hi": { "min_votes": 1, "comment": "High half of the FNV-1a 64 offset basis." },
+    "sf/ui.label_identity_fnv64.prime.lo": { "min_votes": 1, "comment": "Low half of the FNV-1a 64 prime." },
+    "sf/ui.label_identity_fnv64.prime.hi": { "min_votes": 1, "comment": "High half of the FNV-1a 64 prime." },
+    "sf/ui.character_layout.owner_path.0": { "min_votes": 1, "comment": "Character selection: first pointer offset from the context slot's object." },
+    "sf/ui.character_layout.owner_path.1": { "value": 0, "comment": "pinned by @sf/main-menu.CharacterOwnerPath: mov r10,[rcx] (4C 8B 11) is the second pointer, at +0." },
+    "sf/ui.character_layout.owner_path.2": { "min_votes": 1, "comment": "Character selection: third pointer offset, to the character owner." },
+    "sf/ui.character_layout.sources.offset": { "min_votes": 1, "comment": "Character owner: offset of the character source array." },
+    "sf/ui.character_layout.sources.span": { "min_votes": 1, "comment": "Character owner: size of the source array (ShroudForge's source count is span / stride)." },
+    "sf/ui.character_layout.sources.stride": { "min_votes": 1, "comment": "Character source array: stride of one source." },
+    "sf/ui.character_layout.entries.pointer": { "min_votes": 1, "comment": "Character source: offset of the entry array pointer." },
+    "sf/ui.character_layout.entries.count": { "min_votes": 1, "comment": "Character source: offset of the entry count." },
+    "sf/ui.character_layout.entries.stride": { "min_votes": 1, "comment": "Character entry array: stride of one entry." },
+    "sf/ui.character_layout.selected_id_offset": { "min_votes": 1, "comment": "Character owner: the selected character id (2 bytes)." },
+    "sf/ui.character_layout.name_span_offset": { "value": 0, "comment": "pinned by @sf/main-menu.NameSpanCopy: movups xmm0,[rdx] (0F 10 02) reads the name view at +0 of the entry." }
+  },
   "features": {}
 }
