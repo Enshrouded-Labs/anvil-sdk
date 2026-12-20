@@ -1,0 +1,1019 @@
+{
+  "format": 1,
+  "area": "quests",
+  "capabilities": {
+    "kiln.knowledge": {
+      "kind": "service",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.knowledge",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "quests.knowledge"
+        ]
+      },
+      "writes": [
+        {
+          "what": "knowledge granted through the game's knowledge queue",
+          "via": [
+            "players/KnowledgeQueuePush",
+            "players/KnowledgeIndex"
+          ],
+          "at": "native/services/quests/knowledge.cpp:2459-2484"
+        }
+      ],
+      "evidence": [
+        "native/services/quests/kiln_knowledge.h:48",
+        "native/services/quests/knowledge.cpp:2454-2532"
+      ],
+      "confidence": "guess",
+      "note": "knowledge reads, grants, revokes and holds (see the quests.* rows)"
+    },
+    "kiln.survivors": {
+      "kind": "service",
+      "sides": [
+        "server"
+      ],
+      "producer": "kiln.survivors",
+      "class": 4,
+      "inputs": {
+        "capabilities": [
+          "survivors.assign"
+        ]
+      },
+      "writes": [
+        {
+          "what": "a survivor's bed assignment written on both sides (tracked)",
+          "at": "native/services/quests/survivors.cpp:101",
+          "literals": [
+            "native/services/quests/survivors.cpp:96 hashed type names of the bed records (h_common, h_bed, h_saved, h_base)"
+          ]
+        }
+      ],
+      "evidence": [
+        "native/core/abi/services/kiln_survivors.h:55",
+        "native/services/quests/survivors.cpp:333-347"
+      ],
+      "confidence": "guess",
+      "note": "survivors: read, recruit, summon, assign; highest class the bed writes"
+    },
+    "npcs.client_roster_read": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.quests",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "quests.npc"
+        ]
+      },
+      "evidence": [
+        "native/services/quests/roster.cpp:550"
+      ],
+      "confidence": "guess",
+      "note": "a client's view of the roster"
+    },
+    "npcs.expanded_roster": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.quests",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "quests.npc_pages"
+        ]
+      },
+      "writes": [
+        {
+          "what": "Kiln's extra roster pages (quests.npc_pages)",
+          "via": [
+            "quests/NpcRegistrySetUnlocks"
+          ],
+          "at": "native/services/quests/roster.cpp:278"
+        }
+      ],
+      "evidence": [
+        "native/services/quests/roster.cpp:278"
+      ],
+      "confidence": "guess",
+      "note": "Kiln's extra roster pages (quests.npc_pages)"
+    },
+    "npcs.roster_budget": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.quests",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "quests.npc"
+        ]
+      },
+      "evidence": [
+        "native/services/quests/roster.cpp:544"
+      ],
+      "confidence": "guess",
+      "note": "the roster's room left (a read)"
+    },
+    "npcs.roster_read": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.quests",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "quests.npc"
+        ]
+      },
+      "evidence": [
+        "native/services/quests/roster.cpp:543"
+      ],
+      "confidence": "guess",
+      "note": "the NPC roster read"
+    },
+    "quests.boot_pack": {
+      "kind": "service-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "kiln.quests",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "kiln.boot"
+        ]
+      },
+      "writes": [
+        {
+          "what": "boot packs' quests and NPCs applied",
+          "constants": [
+            "quests/blob.count"
+          ],
+          "layouts": [
+            "keen::GameKnowledgeResource@size",
+            "keen::KnowledgeObjectResource.type",
+            "keen::JournalQuestResource@size",
+            "keen::JournalEntryResource@size",
+            "keen::NpcResource@size",
+            "keen::ecs::TemplateResource.components",
+            "keen::NpcDialogOptionResourceBase.knowledgeUnlockOperations",
+            "keen::KnowledgeQueryData@size"
+          ],
+          "enums": [
+            "keen::KnowledgeType.Flags",
+            "keen::KnowledgeQueryDataType.SimpleCount",
+            "keen::CompareOperator.Equals"
+          ],
+          "at": "native/services/quests/native_pack.cpp:992"
+        }
+      ],
+      "evidence": [
+        "native/services/quests/native_pack.cpp:992"
+      ],
+      "confidence": "guess",
+      "note": "quest and NPC data packs applied at boot into the game's data"
+    },
+    "quests.changes": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "quests.knowledge"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "quests/KnowledgeApplyQueue",
+          "mode": "steer",
+          "at": "native/services/quests/knowledge.cpp:2518"
+        }
+      ],
+      "writes": [
+        {
+          "what": "knowledge revoked or set in the apply queue",
+          "via": [
+            "quests/KnowledgeApplyQueue"
+          ],
+          "at": "native/services/quests/knowledge.cpp:2518"
+        }
+      ],
+      "evidence": [
+        "native/services/quests/knowledge.cpp:2487-2500",
+        "native/services/quests/knowledge.cpp:2516-2522"
+      ],
+      "confidence": "guess",
+      "note": "revoke/set of knowledge and change events: the apply queue is hooked"
+    },
+    "quests.client_input": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "quests.knowledge"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "quests/KnowledgeInputPush",
+          "mode": "steer",
+          "at": "native/services/quests/knowledge.cpp:2525"
+        }
+      ],
+      "writes": [
+        {
+          "what": "a client's knowledge input refused",
+          "via": [
+            "quests/KnowledgeInputPush"
+          ],
+          "at": "native/services/quests/knowledge.cpp:2525"
+        }
+      ],
+      "evidence": [
+        "native/services/quests/knowledge.cpp:2504",
+        "native/services/quests/knowledge.cpp:2525"
+      ],
+      "confidence": "checked",
+      "note": "client knowledge input vetoed (a mid hook at KnowledgeInputPush)"
+    },
+    "quests.dialogue": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "quests.knowledge"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "quests/DialogLineFound",
+          "mode": "steer",
+          "at": "native/services/quests/knowledge.cpp:2533"
+        }
+      ],
+      "writes": [
+        {
+          "what": "a dialogue line's knowledge held back",
+          "via": [
+            "quests/DialogLineFound"
+          ],
+          "at": "native/services/quests/knowledge.cpp:2533"
+        }
+      ],
+      "evidence": [
+        "native/services/quests/knowledge.cpp:2502",
+        "native/services/quests/knowledge.cpp:2533"
+      ],
+      "confidence": "checked",
+      "note": "dialogue-line knowledge held (a mid hook at DialogLineFound)"
+    },
+    "quests.journal": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "quests.knowledge"
+        ]
+      },
+      "evidence": [
+        "native/services/quests/knowledge.cpp:2500"
+      ],
+      "confidence": "checked",
+      "note": "journal queries evaluated with the game's QueryEval (a read)"
+    },
+    "quests.local_journal": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "client"
+      ],
+      "producer": "kiln.knowledge",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "quests.knowledge"
+        ]
+      },
+      "api": [
+        "LocalJournal.Watch",
+        "LocalJournalWatch.Read"
+      ],
+      "evidence": [
+        "native/services/quests/local_journal.cpp:61-111",
+        "native/services/quests/tests/local_journal_sigdb_test.py:60-81"
+      ],
+      "confidence": "checked",
+      "note": "the joined client's journal (kiln#329): watched queries evaluated with the client's own journal query (quests/LocalQueryEval) against the client world's G38Knowledge copy, again when its version (quests/LocalKnowledgeVersion) changes; a read, nothing written or sent"
+    },
+    "quests.knowledge": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "players.skill_knowledge"
+        ]
+      },
+      "writes": [
+        {
+          "what": "knowledge granted through the game's knowledge queue",
+          "via": [
+            "players/KnowledgeQueuePush",
+            "players/KnowledgeIndex"
+          ],
+          "at": "native/services/quests/knowledge.cpp:2459-2484"
+        }
+      ],
+      "evidence": [
+        "native/services/quests/knowledge.cpp:2459-2484"
+      ],
+      "confidence": "guess",
+      "note": "the world's knowledge read and granted through the game's knowledge queue"
+    },
+    "quests.npc": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 1,
+      "inputs": {
+        "literals": [
+          "native/services/quests/roster.cpp:486 NpcResource stride 136"
+        ],
+        "capabilities": [
+          "quests.knowledge"
+        ]
+      },
+      "evidence": [
+        "native/services/quests/roster.cpp:481-485"
+      ],
+      "confidence": "guess",
+      "note": "the NPC registry's layout read (npcs, version, state); the NpcResource stride 136 is compiled in"
+    },
+    "quests.npc_body": {
+      "kind": "service-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "kiln.quests",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "quests.boot_pack"
+        ]
+      },
+      "writes": [
+        {
+          "what": "NPC body templates",
+          "at": "native/services/quests/native_pack.cpp:1094"
+        }
+      ],
+      "evidence": [
+        "native/services/quests/native_pack.cpp:999",
+        "native/services/quests/native_pack.cpp:1094"
+      ],
+      "confidence": "guess",
+      "note": "NPC bodies of packs (templates registered at boot)"
+    },
+    "quests.npc_pages": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 3,
+      "inputs": {
+        "features": [
+          "quests.npc"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "quests/NpcIsUnlocked",
+          "mode": "steer",
+          "at": "native/services/quests/roster.cpp:582"
+        },
+        {
+          "symbol": "quests/NpcRegistrySetUnlocks",
+          "mode": "steer",
+          "at": "native/services/quests/roster.cpp:586"
+        },
+        {
+          "symbol": "quests/NpcEvalUnlocks",
+          "mode": "steer",
+          "at": "native/services/quests/roster.cpp:589"
+        }
+      ],
+      "writes": [
+        {
+          "what": "NPC unlock answers and the registry's unlock mask changed for Kiln's roster pages",
+          "via": [
+            "quests/NpcEvalUnlocks",
+            "quests/NpcRegistrySetUnlocks",
+            "quests/NpcIsUnlocked",
+            "quests/NpcFind"
+          ],
+          "at": "native/services/quests/roster.cpp:582-584"
+        }
+      ],
+      "evidence": [
+        "native/services/quests/roster.cpp:488-498",
+        "native/services/quests/roster.cpp:582-584"
+      ],
+      "confidence": "checked",
+      "note": "the roster's second page: NPC unlock functions hooked so Kiln's NPCs unlock"
+    },
+    "quests.npc_summon_room": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "client"
+      ],
+      "producer": "kiln.knowledge",
+      "class": 3,
+      "inputs": {},
+      "hooks": [
+        {
+          "symbol": "quests/NpcSummonListGrow",
+          "mode": "steer",
+          "at": "native/services/quests/summon_room.cpp:135"
+        }
+      ],
+      "writes": [
+        {
+          "what": "the allocator word of a summoning-menu list that must leave its inline room of 16 entries and has none: set to Kiln's allocator (object address | 1) so the game's own grow, copy and release run",
+          "via": [
+            "quests/NpcSummonListGrow"
+          ],
+          "constants": [
+            "quests/npcsumlist.cap",
+            "quests/npcsumlist.alloc",
+            "quests/npcsumlist.room",
+            "quests/npcsumlist.room8",
+            "quests/npcsumlist.buf"
+          ],
+          "at": "native/services/quests/summon_room_core.h:173"
+        }
+      ],
+      "evidence": [
+        "native/services/quests/summon_room.cpp:135",
+        "native/services/quests/summon_room_core.h:162-174",
+        "sigdb/symbols/client.d/quests-summon-room.json:1-120",
+        "native/services/quests/tests/summon_room_sigdb_test.py:1"
+      ],
+      "confidence": "guess",
+      "note": "the summoning menu's lists of villagers (b335): the game gives 16 entries and no allocator; the grow function is hooked before it runs. Resolves offline on all six client builds (static; native/services/quests/tests/summon_room_sigdb_test.py); the list header, the allocator word's tag and the allocator's allocate/free slots are sigdb captures of the game's code. Not run in a real game yet"
+    },
+    "survivors.assign": {
+      "kind": "service-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "kiln.quests",
+      "class": 4,
+      "inputs": {
+        "capabilities": [
+          "survivors.assignment.layout"
+        ]
+      },
+      "writes": [
+        {
+          "what": "a survivor's bed assignment written on both sides (tracked)",
+          "at": "native/services/quests/survivors.cpp:101",
+          "literals": [
+            "native/services/quests/survivors.cpp:96 hashed type names of the bed records (h_common, h_bed, h_saved, h_base)"
+          ]
+        }
+      ],
+      "evidence": [
+        "native/services/quests/survivors.cpp:344-346"
+      ],
+      "confidence": "checked",
+      "note": "two-sided tracked bed writes through the bed program"
+    },
+    "survivors.assignment.layout": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "core",
+      "class": 4,
+      "writes": [
+        {
+          "what": "a survivor's bed assignment written on both sides (tracked)",
+          "at": "native/services/quests/survivors.cpp:101",
+          "literals": [
+            "native/services/quests/survivors.cpp:96 hashed type names of the bed records (h_common, h_bed, h_saved, h_base)"
+          ]
+        }
+      ],
+      "evidence": [
+        "native/services/quests/survivors.cpp:94-104"
+      ],
+      "confidence": "guess",
+      "note": "the bed assignment's layout: two-sided tracked bed writes use it"
+    },
+    "survivors.read": {
+      "kind": "service-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "kiln.quests",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "quests.npc"
+        ]
+      },
+      "evidence": [
+        "native/services/quests/survivors.cpp:337"
+      ],
+      "confidence": "checked",
+      "note": "survivors read (kiln.knowledge's roster)"
+    },
+    "survivors.recruit": {
+      "kind": "service-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "kiln.quests",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "quests.changes",
+          "kiln.items"
+        ]
+      },
+      "writes": [
+        {
+          "what": "a survivor recruited (knowledge grant + item)",
+          "at": "native/services/quests/survivors.cpp:338"
+        }
+      ],
+      "evidence": [
+        "native/services/quests/survivors.cpp:338"
+      ],
+      "confidence": "checked",
+      "note": "recruit: a knowledge grant, the registry's confirmation and a kiln.items tool"
+    },
+    "survivors.staff": {
+      "kind": "sigdb-feature",
+      "sides": ["client", "server"],
+      "producer": "kiln.quests",
+      "class": 3,
+      "hooks": [
+        {
+          "symbol": "spawn/ActorSpawnEntity",
+          "mode": "steer",
+          "at": "native/services/quests/summon_staff.cpp:100"
+        },
+        {
+          "symbol": "survivors/StaffBed",
+          "mode": "steer",
+          "at": "native/services/quests/summon_staff.cpp:104"
+        }
+      ],
+      "writes": [
+        {
+          "what": "refuse the server spawn builder or clear the assignment lookup's result",
+          "at": "native/services/quests/summon_staff.cpp:69-82",
+          "via": ["spawn/ActorSpawnEntity", "survivors/StaffBed"],
+          "constants": ["world.storage", "storage.kind", "spawn/actor_params.used_item", "survivors/staff.guid", "survivors/staff.position"]
+        }
+      ],
+      "evidence": [
+        "native/services/quests/summon_staff.cpp:86-110"
+      ],
+      "confidence": "checked",
+      "note": "Summoning Staff placement, reset and bed decisions in the authoritative world"
+    },
+    "survivors.summoning": {
+      "kind": "service-row",
+      "sides": ["server"],
+      "producer": "kiln.quests",
+      "class": 3,
+      "inputs": {
+        "capabilities": ["survivors.staff", "quests.npc", "kiln.players"]
+      },
+      "writes": [
+        {
+          "what": "cancel an individual Summoning Staff action before the game changes the survivor",
+          "at": "native/services/quests/summon_staff.cpp:69-82",
+          "via": ["spawn/ActorSpawnEntity", "survivors/StaffBed"]
+        }
+      ],
+      "evidence": ["native/services/quests/survivors.cpp:1345-1348"],
+      "confidence": "checked",
+      "note": "server player snapshot and matching summon tool required for placement"
+    },
+    "survivors.summon": {
+      "kind": "service-row",
+      "sides": [
+        "server"
+      ],
+      "producer": "kiln.quests",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "kiln.creatures",
+          "kiln.spawn"
+        ]
+      },
+      "writes": [
+        {
+          "what": "a survivor summoned home: kiln.creatures Reset or a kiln.spawn body, inside kiln.build base zones",
+          "at": "native/services/quests/survivors.cpp:339-340"
+        }
+      ],
+      "evidence": [
+        "native/services/quests/survivors.cpp:339-340"
+      ],
+      "confidence": "checked"
+    },
+    "quests.grant_no_xp": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 4,
+      "inputs": {
+        "capabilities": [
+          "quests.changes"
+        ]
+      },
+      "writes": [
+        {
+          "what": "the step's pending XP list cut back to its count before one Kiln grant (that grant's XP entries taken out before the game pays them)",
+          "via": [
+            "quests/KnowledgeApplyQueue",
+            "quests/KnowledgeApplyOp",
+            "quests/KnowledgeApplyPlayer"
+          ],
+          "constants": [
+            "quests/xp.list",
+            "quests/xplist.count",
+            "quests/xplist.capacity"
+          ],
+          "at": "native/services/quests/knowledge.cpp:532"
+        }
+      ],
+      "api": [
+        "KnowledgeScope.GrantWith",
+        "Knowledge.CatchUp",
+        "Knowledge.ShareStatus"
+      ],
+      "evidence": [
+        "sigdb/symbols/server.d/quests.json:302-312",
+        "sigdb/symbols/server.d/quests.json:543-554",
+        "native/services/quests/knowledge.cpp:486-551",
+        "native/services/quests/knowledge.cpp:578-589"
+      ],
+      "confidence": "checked",
+      "note": "KnowledgeGrantOptions.SuppressExperience and KnowledgeCatchUpOptions.SuppressExperience; kiln.knowledge refuses them while the feature is off (t_submit, t_catchup_start)"
+    },
+    "quests.objects": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "quests.knowledge"
+        ]
+      },
+      "api": [
+        "Knowledge.Objects"
+      ],
+      "evidence": [
+        "sigdb/symbols/server.d/quests.json:313-334",
+        "sigdb/symbols/server.d/quests.json:555-564",
+        "native/services/quests/knowledge.cpp:2279-2305"
+      ],
+      "confidence": "checked",
+      "note": "the static world and player knowledge maps' id lists (GameKnowledgeResource), read"
+    },
+    "quests.object_categories": {
+      "kind": "managed-row",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "Kiln.Quests",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "quests.objects",
+          "kiln.registry"
+        ],
+        "regmap": [
+          "knowledge"
+        ]
+      },
+      "api": [
+        "Knowledge.ObjectsIn",
+        "Knowledge.Categories",
+        "Knowledge.WhenCategorized",
+        "KnowledgeObjectInfo.Category",
+        "KnowledgeCategory.Discovery"
+      ],
+      "evidence": [
+        "managed/services/Kiln.Quests/KnowledgeCategories.cs:1-16",
+        "managed/services/Kiln.Quests/KnowledgeCategorySources.cs:1-11",
+        "managed/services/Kiln.Quests/WorldCatalog.cs:152-191",
+        "managed/services/Kiln.Quests/KnowledgeCategorySources.cs:172-181"
+      ],
+      "confidence": "checked",
+      "note": "the knowledge objects' categories, read from the game's data through the registry views, the knowledge registry and the world progress index (reads only)"
+    },
+    "quests.catch_up": {
+      "kind": "service-row",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.knowledge",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "quests.changes",
+          "quests.knowledge",
+          "hooks.owner_cleanup"
+        ]
+      },
+      "writes": [
+        {
+          "what": "catch-up grants applied inside the game's knowledge update through its per-operation apply, a bounded number a step within the queue limit",
+          "via": [
+            "quests/KnowledgeApplyQueue",
+            "quests/KnowledgeApplyOp"
+          ],
+          "at": "native/services/quests/knowledge.cpp:734"
+        }
+      ],
+      "api": [
+        "Knowledge.CatchUp",
+        "KnowledgeCatchUp"
+      ],
+      "evidence": [
+        "native/services/quests/knowledge.cpp:642-731",
+        "native/services/quests/knowledge.cpp:2349-2368",
+        "native/services/quests/knowledge.cpp:2412-2425",
+        "native/services/quests/share_core.h:1"
+      ],
+      "confidence": "checked",
+      "note": "without XP only with quests.grant_no_xp (checked in t_catchup_start); off with quests.changes (a fault of the in-step apply ends every catch-up)"
+    },
+    "quests.experience_guard": {
+      "kind": "service-row",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.knowledge",
+      "class": 4,
+      "inputs": {
+        "capabilities": [
+          "quests.changes",
+          "quests.grant_no_xp",
+          "hooks.owner_cleanup"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "quests/KnowledgeApplyPlayer",
+          "mode": "steer",
+          "at": "native/services/quests/knowledge.cpp:2624"
+        }
+      ],
+      "writes": [
+        {
+          "what": "the pending XP list cut back after the per-player apply of a guarded id (its knowledge XP withheld)",
+          "via": [
+            "quests/KnowledgeApplyPlayer"
+          ],
+          "constants": [
+            "quests/xp.list",
+            "quests/xplist.count",
+            "quests/xplist.capacity"
+          ],
+          "at": "native/services/quests/knowledge.cpp:906"
+        }
+      ],
+      "api": [
+        "KnowledgeScope.WithholdExperience",
+        "ExperienceWithheldEvent",
+        "KnowledgeShareStatus.WithheldEvents"
+      ],
+      "evidence": [
+        "native/services/quests/knowledge.cpp:760-791",
+        "native/services/quests/knowledge.cpp:2381-2409",
+        "native/services/quests/knowledge.cpp:2412-2425",
+        "native/services/quests/knowledge.cpp:836-868",
+        "native/services/quests/knowledge.cpp:1853-1892",
+        "managed/services/Kiln.Quests/KnowledgeEvents.cs:222-352"
+      ],
+      "confidence": "checked",
+      "note": "the detour is installed at the first non-empty WithholdExperience, not at load; a failed install turns the row off (faulted)"
+    },
+    "quests.quest_rewards": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 4,
+      "inputs": {
+        "capabilities": [
+          "quests.knowledge"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "quests/QuestReward",
+          "mode": "observe",
+          "at": "native/services/quests/knowledge.cpp:2849"
+        },
+        {
+          "symbol": "quests/QuestRewardPaid",
+          "mode": "steer",
+          "at": "native/services/quests/knowledge.cpp:2846"
+        }
+      ],
+      "writes": [
+        {
+          "what": "the length of trigger_quest_rewards' resolved XP list set to 0 at the paid site for a guarded quest entry id (the rewarded mark is already pushed; nothing is paid or announced)",
+          "via": [
+            "quests/QuestRewardPaid"
+          ],
+          "constants": [
+            "quests/qreward.amount",
+            "quests/qreward.stride"
+          ],
+          "at": "native/services/quests/knowledge.cpp:1007"
+        }
+      ],
+      "api": [
+        "KnowledgeScope.WithholdExperience",
+        "PlayerExperienceGainedEvent.QuestEntryId",
+        "PlayerExperienceGainedEvent.Withheld",
+        "KnowledgeShareStatus.QuestRewardGuard"
+      ],
+      "evidence": [
+        "sigdb/symbols/server.d/quests.json:533-542",
+        "native/services/quests/knowledge.cpp:959-1048",
+        "native/services/quests/knowledge.cpp:2774-2789",
+        "native/services/quests/knowledge.cpp:2844-2854"
+      ],
+      "confidence": "checked",
+      "note": "kiln.knowledge's hooks on trigger_quest_rewards' payment helper, installed at load; the entry ids of paid rewards go to kiln.progression for PlayerExperienceGainedEvent.QuestEntryId"
+    },
+    "quests.quest_reward_guard": {
+      "kind": "service-row",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.knowledge",
+      "class": 4,
+      "inputs": {
+        "capabilities": [
+          "quests.experience_guard",
+          "quests.quest_rewards"
+        ]
+      },
+      "hooks": [
+        {
+          "symbol": "quests/QuestRewardPaid",
+          "mode": "steer",
+          "at": "native/services/quests/knowledge.cpp:987"
+        }
+      ],
+      "writes": [
+        {
+          "what": "a guarded quest's reward list emptied after its rewarded mark was pushed (its XP withheld, the amounts posted as withheld XP events)",
+          "via": [
+            "quests/QuestReward",
+            "quests/QuestRewardPaid"
+          ],
+          "constants": [
+            "quests/qreward.amount",
+            "quests/qreward.stride"
+          ],
+          "at": "native/services/quests/knowledge.cpp:1007"
+        }
+      ],
+      "api": [
+        "KnowledgeScope.WithholdExperience",
+        "KnowledgeShareStatus.QuestRewardGuard",
+        "PlayerExperienceGainedEvent.Withheld",
+        "ExperienceWithheldEvent"
+      ],
+      "evidence": [
+        "native/services/quests/knowledge.cpp:959-1048",
+        "native/services/quests/knowledge.cpp:2600-2623",
+        "native/services/quests/knowledge.cpp:2686-2690",
+        "native/services/players/progression.cpp:1334-1363"
+      ],
+      "confidence": "checked",
+      "note": "off (symbol-missing) without quests.quest_rewards, faulted when its hooks failed or a reward list did not read; while off, experience_guard refuses quest entry ids (and every id before the journal is read)"
+    },
+    "quests.flame": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "kiln.knowledge",
+      "class": 4,
+      "inputs": {
+        "capabilities": [
+          "players.progression"
+        ]
+      },
+      "writes": [
+        {
+          "what": "the Mother Flame's Level attribute (level, then the game's recompute) of the world's progress entity, written by Kiln's program kiln_flame through kiln.world's write slot (WorldProgress.SetFlameLevel, the Gate's worldState.flameLevel)",
+          "via": [
+            "players/AttrFind",
+            "players/AttrRecompute"
+          ],
+          "constants": [
+            "players/attr.level",
+            "players/attr_find.info",
+            "players/attr_info.slot"
+          ],
+          "layouts": [
+            "keen::ecs::AttributeComponent.rootId",
+            "keen::ecs::AttributeComponent.storageOffset",
+            "keen::ecs::AttributeComponent.flags",
+            "keen::ecs::AttributeComponent.storageCount",
+            "keen::ecs::Level.dataStorage",
+            "keen::ecs::ServerProgressSystem.progressEntity",
+            "keen::ecs::ServerProgressSystem.progressLevel"
+          ],
+          "enums": [
+            "keen::ecs::AttributeFlags.Initialized"
+          ],
+          "at": "native/services/quests/flame.cpp:298"
+        }
+      ],
+      "api": [
+        "WorldProgress.SetFlameLevel",
+        "WorldProgress.Flame"
+      ],
+      "evidence": [
+        "native/services/quests/flame.cpp:181-203",
+        "native/services/quests/flame.cpp:261-320",
+        "native/services/quests/flame.cpp:631-693",
+        "native/services/quests/flame.cpp:695-712"
+      ],
+      "confidence": "checked",
+      "note": "since 0.2.0-dev.32.15 the attribute and progress layouts are read by name (kiln.types) and AttrFind's result and AttributeInfo's slot are captured; any of them missing turns the flame off with a reason in flame_status, nothing is written"
+    }
+  }
+}

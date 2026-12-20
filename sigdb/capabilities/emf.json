@@ -1,0 +1,328 @@
+{
+  "format": 1,
+  "area": "emf",
+  "capabilities": {
+    "abilities.attributes": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 3,
+      "writes": [
+        {
+          "what": "an entity's attribute added through AttrAdd",
+          "via": [
+            "combat/AttrAdd",
+            "combat/AttrFind"
+          ],
+          "at": "native/services/abilities/abilities.cpp:4145-4149"
+        }
+      ],
+      "evidence": [
+        "native/services/abilities/abilities.cpp:4145-4149"
+      ],
+      "confidence": "checked",
+      "note": "attributes read and added through the game's AttrFind/AttrAdd"
+    },
+    "creatures.commands": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 3,
+      "writes": [
+        {
+          "what": "an NPC commanded (go home, reset, follow)",
+          "at": "native/services/creatures/creatures.cpp:127-133"
+        }
+      ],
+      "evidence": [
+        "native/services/creatures/creatures.cpp:127-133"
+      ],
+      "confidence": "guess",
+      "note": "NPC commands issued through the game's command functions"
+    },
+    "emf.net_client": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "client"
+      ],
+      "producer": "emf",
+      "class": 3,
+      "hooks": [
+        {
+          "symbol": "emf/ClientOutboxFlush",
+          "mode": "steer",
+          "at": "native/plugins/emf/src/api_net_client.cpp:209"
+        }
+      ],
+      "writes": [
+        {
+          "what": "EMF's client network messages sent through the game client's chat path (outbox flush link, ChatClientSend)",
+          "via": [
+            "emf/ClientOutboxFlush",
+            "emf/ChatClientSend",
+            "chat/ChatLogAdd"
+          ],
+          "constants": [
+            "emf/gc.chat"
+          ],
+          "at": "native/plugins/emf/src/api_net_client.cpp:182-203"
+        }
+      ],
+      "evidence": [
+        "native/plugins/emf/src/api_net_client.cpp:175-208",
+        "sigdb/symbols/client.d/emf-net.json:56"
+      ],
+      "confidence": "guess",
+      "note": "needs the feature's measured-build qualification (qualified/emf.net_client, sigdb data): an unlisted build keeps it off whatever its proof level; the links' bodies were not read"
+    },
+    "events.component_net": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "core",
+      "class": 3,
+      "writes": [
+        {
+          "what": "a component change canceled before it replicates",
+          "at": "native/services/decisions/component_changes.cpp:391-424"
+        }
+      ],
+      "evidence": [
+        "native/services/decisions/component_changes.cpp:170",
+        "native/services/decisions/component_changes.cpp:391-424"
+      ],
+      "confidence": "guess",
+      "note": "replicated component changes seen and cancelable (dev28-07 cancelable events)"
+    },
+    "gameplay.emit": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 4,
+      "writes": [
+        {
+          "what": "an event record emitted into the per-job buffer",
+          "at": "native/services/gameplay/gameplay.cpp:560"
+        }
+      ],
+      "evidence": [
+        "native/services/gameplay/gameplay.cpp:557-563"
+      ],
+      "confidence": "guess",
+      "note": "ECS events emitted into the job's event buffer"
+    },
+    "kiln.emf.settings": {
+      "kind": "service-row",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "emf",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "tick"
+        ]
+      },
+      "evidence": [
+        "native/plugins/emf/src/plugin.cpp:427",
+        "native/plugins/emf/src/settings.cpp:843",
+        "managed/services/Kiln.Ui/EmfSettingsService.cs:60"
+      ],
+      "confidence": "checked",
+      "note": "Private menu service for kiln-emf's own settings. On a client the core session reports a live local host for server-side edits. Client-only settings remain available without a world."
+    },
+    "kiln.emf.canvas": {
+      "kind": "service-row",
+      "sides": [
+        "client"
+      ],
+      "producer": "emf",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "tick"
+        ]
+      },
+      "evidence": [
+        "native/plugins/emf/src/plugin.cpp:439",
+        "native/plugins/emf/src/canvas_host.cpp:354"
+      ],
+      "confidence": "checked",
+      "note": "Private service for kiln-emf's canvases (canvas_set / canvas_draw): Kiln.Ui draws their rectangles, circles, lines, triangles, text, pictures, fog and markers; a MAP command is drawn by the game through kiln.map's canvases, which kiln-emf creates and keeps itself."
+    },
+    "kiln.emf.hud": {
+      "kind": "service-row",
+      "sides": [
+        "client"
+      ],
+      "producer": "emf",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "tick"
+        ]
+      },
+      "evidence": [
+        "native/plugins/emf/src/plugin.cpp:430",
+        "native/plugins/emf/src/api_game.cpp:1581"
+      ],
+      "confidence": "checked",
+      "note": "Private service for kiln-emf's hud_set lines: Kiln.Ui draws them in its line boxes and kiln-emf draws none itself while Kiln.Ui holds the claim."
+    },
+    "log.mirror": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "core",
+      "class": 3,
+      "writes": [
+        {
+          "what": "Kiln's listener added to the game's log listener list (AddLogListener(fn, user), once at boot, never removed): every game log line then calls Kiln's game_listener, which only copies it into kiln.log",
+          "via": [
+            "AddLogListener"
+          ],
+          "at": "native/core/src/log.cpp:220-225"
+        }
+      ],
+      "evidence": [
+        "native/core/src/boot.cpp:1050-1054",
+        "native/core/src/log.cpp:220-225",
+        "native/core/src/api.cpp:185-188"
+      ],
+      "confidence": "checked",
+      "note": "AddLogListener is no read: it writes Kiln's callback into the game's listener list through the game's own function (no layout of Kiln's; the call shape rests on that function's bytes). The listener itself only records, but the registration is a write into the game: class 3."
+    },
+    "log.write": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "core",
+      "class": 1,
+      "evidence": [
+        "sigdb/symbols/server.json:231",
+        "sigdb/symbols/client.json:243"
+      ],
+      "confidence": "checked",
+      "note": "the game's log write function, named for EMF; no Kiln code calls it"
+    },
+    "spawn.create": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 3,
+      "writes": [
+        {
+          "what": "an entity created",
+          "at": "native/services/spawn/spawn.cpp:1838"
+        }
+      ],
+      "evidence": [
+        "native/services/spawn/spawn.cpp:1838"
+      ],
+      "confidence": "checked",
+      "note": "entities spawned through the game's create path"
+    },
+    "tick.wait_jobs": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "core",
+      "class": 3,
+      "inputs": {
+        "constants": [
+          "world.storage"
+        ],
+        "capabilities": [
+          "tick"
+        ]
+      },
+      "writes": [
+        {
+          "what": "the game's WaitWorldJobs (mov rcx,[world+world.jobs]; jmp WaitTaskGroup) called inside the SimStep detour after the step, before the window services and Post subscribers: the world's thread waits, with no time limit, until the world's task queue drained",
+          "via": [
+            "WaitWorldJobs",
+            "SimStep"
+          ],
+          "constants": [
+            "world.storage",
+            "world.jobs"
+          ],
+          "at": "native/core/src/tick.cpp:635-637"
+        },
+        {
+          "what": "the same wait in the WorldDestroy detour before a server or client world's STOPPING (world.lifecycle installs that detour)",
+          "via": [
+            "WaitWorldJobs",
+            "WorldDestroy"
+          ],
+          "at": "native/core/src/tick.cpp:853-859"
+        }
+      ],
+      "evidence": [
+        "native/core/src/tick.cpp:905-909",
+        "native/core/src/tick.cpp:630-647",
+        "native/core/src/tick.cpp:847-862",
+        "sigdb/symbols/server.json:38-47",
+        "native/services/saves/saves.cpp:1123",
+        "native/services/decisions/decisions.cpp:598"
+      ],
+      "confidence": "checked",
+      "note": "Not a read: Kiln calls the game's task-group wait at points where the game itself does not (each step's Post, a world's stop), so the step's control flow changes and a task that never finishes would hang the world's thread there (the watchdog only logs). kiln.saves calls the same function, kiln.window_clock's windows and kiln.decisions need it."
+    },
+    "tools.brush_families": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "client"
+      ],
+      "producer": "kiln.tools",
+      "class": 3,
+      "writes": [
+        {
+          "what": "the tools UI's brush families extended",
+          "at": "native/services/tools/hooks/presentation.cpp:441-450"
+        }
+      ],
+      "evidence": [
+        "native/services/tools/hooks/presentation.cpp:441-450"
+      ],
+      "confidence": "guess",
+      "note": "brush families shown in the tools' presentation"
+    },
+    "world.entities": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "server",
+        "client"
+      ],
+      "producer": "core",
+      "class": 1,
+      "evidence": [
+        "native/services/world/world.cpp:80",
+        "native/services/queries/queries.cpp:305"
+      ],
+      "confidence": "checked",
+      "note": "entities iterated (IterNext, CurrentEntityId): reads"
+    }
+  }
+}

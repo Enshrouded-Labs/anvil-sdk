@@ -1,0 +1,826 @@
+{
+  "format": 1,
+  "side": "server",
+  "comment": "kiln.stations (in kiln-items.dll): the production stations of a base (FactoryStation entities) and the game's own station actions. player_crafting's PlayerCraftingAction dispatch (types 2 select recipe / resume, 4 stop: plain FactoryStation writes after ServerFactoryInfo invalidation; type 1 AutomaticTransfer = the 'fill from chests' button), the fill core AutoTransferRecipe (tx, base stock, resolved inputs, station, u16 crafts, waterCharges, player), recipe-input resolution with category selections (ResolveRecipeInputs / ResolveInput / FindInputCategory over RecipeRegistry+0xA0), PlayerBasesSystem's base lookup by position and per-base stock lists (InventoryCraftingStock containers +0x30, water sources +0x58, stride 0x130), factory_station's start and completion, the factory speed getter. Identical code on server 26430253 and client 26430625 (one file for both). Evidence: docs/re/stations.md. Since 0.2.0-dev.29.17 (GitHub #68): @stations/AutoTransferRecipe.take pins the per-item take Kiln's station outputs rely on: the fill reads each 24-byte resolved input stack's item at stations/stack.item (its count the next dword), steps by stations/stack.size, and takes every missing unit from each list-A entity in order through gems/PayMaterial (removeItems of that item with no preferred slot), so an entity in the list gives only stacks of the asked item (feature stations.output_sources; docs/re/stations.md section 8).",
+  "symbols": {
+    "@stations/InventoryTxInit.stock": {
+      "comment": "Since 0.2.0-dev.32.15: payment's transaction header and fill's setup sources. Service-local reader checks only: never add to items.transaction or the shared stations.fill primitive.",
+      "find": [
+        { "scope": { "symbol": "items/InventoryTxInit", "size": 384 }, "pattern": "48 8B 82 D0 00 00 00 48 89 41 {stations/tx.bases:d8} 48 8B 82 {stations/setup.bases:d32} 48 89 41 {stations/tx.arg4:d8}" }
+      ]
+    },
+    "stations/InventoryTxInitPosition": {
+      "comment": "The same position copy: old builds copy 8+4 bytes, newer builds copy 16. Alternative strategies, never two required probe arms.",
+      "find": [
+        { "scope": { "symbol": "items/InventoryTxInit", "size": 384 }, "pattern": "48 89 41 70 0F 10 82 {stations/setup.position:d32} 0F 11 81 {stations/tx.position:d32}", "offset": 4 },
+        { "scope": { "symbol": "items/InventoryTxInit", "size": 384 }, "pattern": "F2 0F 10 82 {stations/setup.position:d32} F2 0F 11 81 {stations/tx.position:d32} 8B 82 E8 00 00 00 89 81 88 00 00 00" }
+      ]
+    },
+    "@stations/InventoryTxInit.mode": {
+      "find": [
+        { "scope": { "symbol": "items/InventoryTxInit", "size": 384 }, "pattern": "0F B6 02 88 81 {items/tx.flags:d32} 0F B6 42 01 88 81 {stations/tx.mode:d32} 48 8B 42 40" }
+      ]
+    },
+    "@stations/InventoryTxInit.network_fuel": {
+      "find": [
+        { "scope": { "symbol": "items/InventoryTxInit", "size": 384 }, "pattern": "48 8B 42 {stations/setup.network_fuel:d8} 48 89 41 30 48 8B 42 70" }
+      ]
+    },
+    "@stations/InventoryPay.count": {
+      "comment": "Resolved RecipeItemStack's count field, read by InventoryPay's material-cost loop; the item and stride are independently captured from AutoTransferRecipe.",
+      "find": [
+        { "scope": { "symbol": "rules/InventoryPay", "size": 128 }, "pattern": "48 83 C6 {stations/stack.count:d8} 4D 8B CF 4D 85 FF 75 04 4C 8D 4E FC" }
+      ]
+    },
+    "stations/PlayerCraftingUpdate": {
+      "find": [
+        {
+          "pattern": "40 55 41 57 48 8D 6C 24 D8 48 81 EC 28 01 00 00 41 B8 E0 00 00 00"
+        }
+      ]
+    },
+    "@stations/PlayerCrafting.dispatch": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/PlayerCraftingUpdate",
+            "size": 512
+          },
+          "pattern": "49 8D BE {stations/input.crafting_action:d32} 48 85 C9 74 ?? 0F B6 44 24 ?? 4C 8B 4C 24 ?? 4C 8B 44 24 ?? 48 8B 54 24 ?? 88 44 24 28 0F B7 44 24 ?? 66 89 44 24 20 E8 ?? ?? ?? ?? 48 8B 44 24 ?? 8B 48 {stations/consumed.crafting_action:d8} 39 4F {stations/action.version:d8} 0F 84 ?? ?? ?? ?? 8B 17 48 8B 4D ?? E8 {stations/FactoryInfoInvalidate:rel32} 0F B6 47 {stations/action.type:d8} 83 F8 05"
+        },
+        {
+          "scope": {
+            "symbol": "stations/PlayerCraftingUpdate",
+            "size": 512
+          },
+          "pattern": "48 8D 54 24 30 48 8B CF E8 {stations/AutoTransferAction:rel32} EB ?? 44 8B 07 48 8B 55 ?? 48 8B 4C 24 30 E8 {stations/StationWrite:rel32} 48 85 C0 74 ?? 8B 4F 04 89 48 {stations/factory.next_recipe:d8} 0F 10 47 18 0F 11 40 {stations/factory.next_selections:d8} 0F 10 4F 28 C6 40 {stations/factory.stopped_by_player:d8} 00"
+        },
+        {
+          "scope": {
+            "symbol": "stations/PlayerCraftingUpdate",
+            "size": 512
+          },
+          "pattern": "0F B6 4F 38 88 48 {stations/factory.use_all:d8} EB ?? 44 8B 07 48 8B 55 ?? 48 8B 4C 24 30 E8 ?? ?? ?? ?? 48 85 C0 74 ?? C6 40 61 01"
+        }
+      ]
+    },
+    "@stations/AutoTransferAction.calls": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/AutoTransferAction",
+            "size": 1088
+          },
+          "pattern": "4C 89 64 24 70 4C 89 64 24 78 4C 89 65 80 4C 89 65 88 F2 0F 11 44 24 40 E8 {stations/BaseStockForPlayer:rel32}"
+        },
+        {
+          "scope": {
+            "symbol": "stations/AutoTransferAction",
+            "size": 1088
+          },
+          "pattern": "48 8B CF 4C 89 A5 ?? ?? ?? ?? 48 C7 85 ?? ?? ?? ?? 20 00 00 00 0F 29 44 24 40 0F 29 4C 24 50 E8 {stations/ResolveRecipeInputs:rel32}"
+        },
+        {
+          "scope": {
+            "symbol": "stations/AutoTransferAction",
+            "size": 1088
+          },
+          "pattern": "8B 87 {stations/recipe.water_charges:d32} 48 89 4C 24 40 48 8B 8D ?? ?? ?? ?? 89 44 24 28 0F B7 46 {stations/action.amount:d8} 48 89 4C 24 48 48 8D 8D ?? ?? ?? ?? 66 89 44 24 20 E8 {stations/AutoTransferRecipe:rel32}"
+        }
+      ]
+    },
+    "@stations/ResolveInput.calls": {
+      "find": [
+        {
+          "pattern": "40 55 53 57 41 54 41 56 48 8B EC 48 83 EC 50 83 7A 10 00 4D 8B E1 4D 8B F0 48 8B DA 48 8B F9 74 ?? 0F 10 02"
+        },
+        {
+          "pattern": "8B 4A 28 48 89 B4 24 ?? ?? ?? ?? 4C 89 AC 24 ?? ?? ?? ?? 4C 89 BC 24 ?? ?? ?? ?? 4C 8D 7A 28 49 8B D4 E8 {stations/FindInputCategory:rel32}"
+        }
+      ]
+    },
+    "@stations/FindInputCategory.fields": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/FindInputCategory",
+            "size": 160
+          },
+          "pattern": "83 BA {stations/categories.count:d32} 00 4C 8B D2 48 8B 9A {stations/categories.cap:d32} 8B C1 74 ?? 48 8B BA {stations/categories.bits:d32}"
+        },
+        {
+          "scope": {
+            "symbol": "stations/FindInputCategory",
+            "size": 160
+          },
+          "pattern": "4D 8B 9A {stations/categories.keys:d32} 0F 1F 44 00 00 43 39 04 83"
+        },
+        {
+          "scope": {
+            "symbol": "stations/FindInputCategory",
+            "size": 160
+          },
+          "pattern": "49 8B 82 {stations/categories.values:d32} 4A 8D 04 C0"
+        }
+      ]
+    },
+    "stations/BaseAtPosition": {
+      "find": [
+        {
+          "pattern": "48 89 5C 24 08 57 48 83 EC 10 8B 7A {stations/bases.count:d8} 45 33 DB 48 8B DA 4C 8B D1 48 85 FF 0F 84"
+        }
+      ]
+    },
+    "@stations/BaseAtPosition.fields": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/BaseAtPosition",
+            "size": 288
+          },
+          "pattern": "4C 8D 82 {stations/bases.aabb_y:d32} F2 0F 11 04 24"
+        },
+        {
+          "scope": {
+            "symbol": "stations/BaseAtPosition",
+            "size": 288
+          },
+          "pattern": "45 8B 48 {stations/bases.zone_mask_rel:d8} F3 41 0F B8 C1"
+        },
+        {
+          "scope": {
+            "symbol": "stations/BaseAtPosition",
+            "size": 288
+          },
+          "pattern": "48 8B 83 {stations/bases.zones:d32} 0F 2F 1C 02"
+        },
+        {
+          "scope": {
+            "symbol": "stations/BaseAtPosition",
+            "size": 288
+          },
+          "pattern": "49 FF C3 49 81 C0 {stations/bases.stride:d32} 4C 3B DF"
+        }
+      ]
+    },
+    "@stations/BaseStockForPlayer.fields": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/BaseStockForPlayer",
+            "size": 384
+          },
+          "pattern": "48 69 C8 {stations/bases.stride:d32} 48 8B 44 29 {stations/stock.items:d8} 48 89 06 48 8B 44 29 {stations/stock.items_count:d8} 48 89 46 08 48 8B 44 29 {stations/stock.water:d8} 48 89 46 10 48 8B 44 29 {stations/stock.water_count:d8}"
+        },
+        {
+          "scope": {
+            "symbol": "stations/BaseStockForPlayer",
+            "size": 384
+          },
+          "pattern": "4D 8B 40 10 48 8D 4C 24 60 8B 54 24 78 E8 {stations/PlayerPermissions:rel32} F6 44 24 60 {stations/permission.stock:d8}"
+        }
+      ]
+    },
+    "stations/BaseStockForPlayerReach": {
+      "comment": "Since 0.2.0-dev.32.16: where BaseStockForPlayer's list copy ends, the end of the range of stations/BaseStockForPlayer kiln-items checks for another module's code (the function's .pdata extent must cover it): @stations/BaseStockForPlayer.fields's strategy 0, operands as wildcards, offset its length.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/BaseStockForPlayer",
+            "size": 384
+          },
+          "pattern": "48 69 C8 ?? ?? ?? ?? 48 8B 44 29 ?? 48 89 06 48 8B 44 29 ?? 48 89 46 08 48 8B 44 29 ?? 48 89 46 10 48 8B 44 29 ??",
+          "offset": 38
+        }
+      ]
+    },
+    "stations/RebuildBaseStock": {
+      "find": [
+        {
+          "pattern": "48 89 5C 24 10 48 89 6C 24 18 56 57 41 56 B8 60 20 00 00"
+        }
+      ]
+    },
+    "@stations/RebuildBaseStock.calls": {
+      "comment": "0.2.0-dev.32.3 (feature stations.stock_overlay): RebuildBaseStock(sys = rcx -> rdi, storage = rdx -> rbp) zeroes every base's two list counts (list A's at +0x38, list B's at +0x60, records 0x130 apart, the base count at +0x24: the values of stations/stock.items_count, stations/stock.water_count, stations/bases.stride and stations/bases.count, written as fixed bytes so a changed build disables this feature alone), then appends every InventoryCraftingStock entity's {id, CurrentTransform} record (0x40 bytes) through stations/AddToBaseStock(out at rsp+0x2080, sys, record, water 0), stopping at error 0x27 (a list full). Server 0x208590, client 0x46fde0; docs/re/stations.md 1.2 and 16.1.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/RebuildBaseStock",
+            "size": 395
+          },
+          "pattern": "48 8B F9 45 33 F6 41 8B CE 48 8B EA 39 4F 24 76 ?? 4C 8D 47 60 4D 89 70 D8 48 FF C1 4D 89 30 4D 8D 80 30 01 00 00 8B 47 24 48 3B C8 72"
+        },
+        {
+          "scope": {
+            "symbol": "stations/RebuildBaseStock",
+            "size": 395
+          },
+          "pattern": "45 33 C9 48 8D 8C 24 80 20 00 00 4C 8B C3 48 8B D7 E8 {stations/AddToBaseStock:rel32} 48 8B 84 24 80 20 00 00 84 C0 74 04 3C 27 74 09 48 83 C3 40 48 3B DE 75"
+        }
+      ]
+    },
+    "stations/RebuildBaseStockReach": {
+      "comment": "Since 0.2.0-dev.32.16: where RebuildBaseStock's add loop ends, the end of the range of stations/RebuildBaseStock kiln-items checks for another module's code (the function's .pdata extent must cover it): @stations/RebuildBaseStock.calls's strategy 1, operands as wildcards, offset its length.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/RebuildBaseStock",
+            "size": 395
+          },
+          "pattern": "45 33 C9 48 8D 8C 24 80 20 00 00 4C 8B C3 48 8B D7 E8 ?? ?? ?? ?? 48 8B 84 24 80 20 00 00 84 C0 74 04 3C 27 74 09 48 83 C3 40 48 3B DE 75",
+          "offset": 46
+        }
+      ]
+    },
+    "stations/AddToBaseStock": {
+      "comment": "0.2.0-dev.32.3 (feature stations.stock_overlay): AddToBaseStock(out {u8 error; u32}, sys, const record* {u32 id; pad; i64 position[3] (32.32 fixed point) ...}, u8 water): the first base whose zone holds the position (records 0x130 apart, the base count at +0x24) gets the id appended to list A (stations/stock.items) or, with water set, list B; no duplicate check. Error 0 added, 0x1f in no base, 0x27 the list could not grow. Kiln calls it with water 0 for a container its live crafting-stock overlay adds. Server 0x209b20, client 0x471220 (.pdata 0x174 bytes each).",
+      "find": [
+        {
+          "pattern": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 81 EC 80 00 00 00 41 8B 18 45 33 DB 45 0F B6 F1 0F 29 74 24 70 48 8B EA 48 8B F9 41 0F 10 50 08 41 0F 10 58 18 44 39 5A 24"
+        }
+      ]
+    },
+    "@stations/AddToBaseStock.entry": {
+      "comment": "Since 0.2.0-dev.32.16: stations/AddToBaseStock's own pattern again, scoped to the symbol's start: the record Kiln builds for the call (id at +0, the position at +8..+0x28, the water byte) and the base count (+0x24). @stations/RebuildBaseStock.calls captures stations/AddToBaseStock, so the symbol resolves on that capture alone when its own pattern does not match; this probe keeps the call's record layout pinned then too. An input of stations.stock_overlay alone.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/AddToBaseStock",
+            "size": 64
+          },
+          "pattern": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 81 EC 80 00 00 00 41 8B 18 45 33 DB 45 0F B6 F1 0F 29 74 24 70 48 8B EA 48 8B F9 41 0F 10 50 08 41 0F 10 58 18 44 39 5A 24"
+        }
+      ]
+    },
+    "@stations/AddToBaseStock.fields": {
+      "comment": "0.2.0-dev.32.3: AddToBaseStock's base loop (records 0x130 apart, error 0x1f after the last base) and its append: water 0 selects list A at +0x30 (list B +0x58), a full list asks its grow callback (+0x18) and answers 0x27 when it cannot, the id goes to ptr[count] and the count (+8) rises. Fixed bytes, not captures of the shared stations/* constants: a changed build disables this feature alone.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/AddToBaseStock",
+            "size": 372
+          },
+          "pattern": "8B 45 24 49 FF C3 48 81 C6 30 01 00 00 4C 3B D8 72 ?? C7 47 04 00 00 00 00 C6 07 1F"
+        },
+        {
+          "scope": {
+            "symbol": "stations/AddToBaseStock",
+            "size": 372
+          },
+          "pattern": "45 84 F6 B8 58 00 00 00 B9 30 00 00 00 0F 44 C1 48 03 F0 48 8B 56 08 48 FF C2 48 3B 56 10 76 ?? 48 8B 46 18 48 85 C0 74 ?? 48 F7 DA 41 B0 01 48 8B CE FF D0 84 C0 75 ?? C7 47 04 00 00 00 00 C6 07 27 EB ?? 48 8B 4E 08 48 8B 06 89 1C 88 48 FF 46 08"
+        }
+      ]
+    },
+    "stations/AddToBaseStockReach": {
+      "comment": "Since 0.2.0-dev.32.16: where AddToBaseStock's append ends, the end of the range of stations/AddToBaseStock kiln-items checks for another module's code (the function's .pdata extent must cover it): @stations/AddToBaseStock.fields's strategy 1, operands as wildcards, offset its length.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/AddToBaseStock",
+            "size": 372
+          },
+          "pattern": "45 84 F6 B8 58 00 00 00 B9 30 00 00 00 0F 44 C1 48 03 F0 48 8B 56 08 48 FF C2 48 3B 56 10 76 ?? 48 8B 46 18 48 85 C0 74 ?? 48 F7 DA 41 B0 01 48 8B CE FF D0 84 C0 75 ?? C7 47 04 00 00 00 00 C6 07 27 EB ?? 48 8B 4E 08 48 8B 06 89 1C 88 48 FF 46 08",
+          "offset": 82
+        }
+      ]
+    },
+    "stations/FactoryStationUpdate": {
+      "find": [
+        {
+          "pattern": "40 55 41 56 48 8D 6C 24 D8 48 81 EC 28 01 00 00 41 B8 E0 00 00 00"
+        }
+      ]
+    },
+    "stations/FactoryStart": {
+      "find": [
+        {
+          "pattern": "40 53 41 57 48 83 EC 58 48 8B 41 20 4C 8B F9 48 85 C0"
+        }
+      ]
+    },
+    "stations/FactoryComplete": {
+      "find": [
+        {
+          "pattern": "48 89 5C 24 08 48 89 74 24 10 57 48 81 EC 00 02 00 00 48 8D 59 28"
+        }
+      ]
+    },
+    "@stations/FactoryComplete.craft": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/FactoryComplete",
+            "size": 128
+          },
+          "pattern": "80 8C 24 ?? ?? ?? ?? {stations/craft.outputs_only:d8} 48 8D 8C 24 ?? ?? ?? ?? 48 8B D6 E8 ?? ?? ?? ?? 85 C0 74 ?? 48 8B 03 80 38 05"
+        }
+      ]
+    },
+    "stations/AutoTransferRecipe": {
+      "find": [
+        {
+          "pattern": "44 89 4C 24 20 4C 89 44 24 18 48 89 54 24 10 48 89 4C 24 08 55 56 57 41 56 41 57 48 8D AC 24 60 FF FF FF"
+        }
+      ]
+    },
+    "stations/BaseStockForPlayer": {
+      "find": [
+        {
+          "pattern": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 20 57 48 83 EC 40 49 8B F9"
+        }
+      ]
+    },
+    "stations/ResolveRecipeInputs": {
+      "find": [
+        {
+          "pattern": "48 89 5C 24 18 48 89 6C 24 20 56 57 41 57 48 83 EC 70 33 F6 49 8B E9 4D 8B F8 48 8B DA 48 8B F9 39 71 2C"
+        }
+      ]
+    },
+    "stations/AutoTransferAction": {
+      "find": [
+        {
+          "pattern": "48 89 5C 24 18 48 89 74 24 20 55 57 41 54 41 56 41 57 48 8D AC 24 A0 8A FF FF"
+        }
+      ]
+    },
+    "stations/AutoTransferItem": {
+      "comment": "GitHub #132 (0.2.0-dev.31.16): the station screen's per-ingredient transfer (S 0x198bf0, C 0x3f7950): int (tx, {u32* ids, count}* list A, item, station, u16 amount, player): PayMaterial from the player when set, then each list entity in order; 4 when still short, then the station's add, 2 on a leftover. docs/re/stations.md section 10.9.",
+      "find": [
+        {
+          "pattern": "48 89 5C 24 08 48 89 6C 24 18 48 89 74 24 20 57 41 54 41 55 41 56 41 57 48 81 EC 80 00 00 00 44 0F B7 AC 24 D0 00 00 00 41 8B D8 44 8B 84 24 D8 00 00 00"
+        }
+      ]
+    },
+    "stations/AreaDepositStockRet": {
+      "comment": "0.2.0-dev.32.3 (feature stations.stock_overlay): the area deposit core's base-stock call, the return address. lea rdx,[rbp+view]; the view {list A ptr, count, list B ptr, count} zeroed; call stations/BaseStockForPlayer (its target checked by kiln-items at resolve, not captured: a changed call disables this feature alone); then the loop reads list A's ptr at [rbp+view] and count at [rbp+view+8] and walks the u32 ids, reading each one's InventoryCraftingStock with no null check (server 0x1b2f04, client 0x413364). Kiln's mid hook here cuts the view's count back to the game's own entries of that base, so a container the live overlay adds never reaches that read. Server 0x1b2e7e (call 0x1b2e79, core 0x1b2a70), client 0x4132de (call 0x4132d9, core 0x412ed0).",
+      "find": [
+        {
+          "pattern": "48 8D 55 {stations/deposit.view:d8} F3 0F 11 5D ?? 48 03 C8 41 0F 28 DE 48 8D 45 ?? F3 0F 5D D9 48 89 44 24 20 F3 44 0F 5F F1 0F 57 C9 F3 48 0F 2A C1 F3 0F 11 5D ?? 41 0F 28 DF F3 0F 7F 4D ?? F3 41 0F 59 C1 F3 0F 5D D8 F3 44 0F 5F F8 0F 57 C0 F3 0F 7F 45 {stations/deposit.view:d8} F3 0F 11 5C 24 40 48 8D 8D ?? ?? ?? ?? E8 ?? ?? ?? ?? 45 32 E4 48 8D 4D ?? 44 88 A5 ?? ?? ?? ?? E8 ?? ?? ?? ?? 41 B8 80 00 00 00 48 8D 55 ?? 48 8D 4D ?? E8 ?? ?? ?? ?? 48 8B 4D {stations/deposit.view:d8} 48 8B 45 {stations/deposit.view_count:d8} 44 88 A5 ?? ?? ?? ?? 48 89 4D ?? 48 8D 04 81",
+          "offset": 96
+        }
+      ]
+    },
+    "stations/AreaDepositStockCall": {
+      "comment": "Since 0.2.0-dev.32.16: the start of the area deposit's base-stock call range kiln-items checks for another module's code (lea rdx,[rbp+view] .. the view loop's reads): stations/AreaDepositStockRet's pattern, operands as wildcards, at its start. stations/AreaDepositStockEnd closes the range; both must lie in one function (.pdata).",
+      "find": [
+        {
+          "pattern": "48 8D 55 ?? F3 0F 11 5D ?? 48 03 C8 41 0F 28 DE 48 8D 45 ?? F3 0F 5D D9 48 89 44 24 20 F3 44 0F 5F F1 0F 57 C9 F3 48 0F 2A C1 F3 0F 11 5D ?? 41 0F 28 DF F3 0F 7F 4D ?? F3 41 0F 59 C1 F3 0F 5D D8 F3 44 0F 5F F8 0F 57 C0 F3 0F 7F 45 ?? F3 0F 11 5C 24 40 48 8D 8D ?? ?? ?? ?? E8 ?? ?? ?? ?? 45 32 E4 48 8D 4D ?? 44 88 A5 ?? ?? ?? ?? E8 ?? ?? ?? ?? 41 B8 80 00 00 00 48 8D 55 ?? 48 8D 4D ?? E8 ?? ?? ?? ?? 48 8B 4D ?? 48 8B 45 ?? 44 88 A5 ?? ?? ?? ?? 48 89 4D ?? 48 8D 04 81"
+        }
+      ]
+    },
+    "stations/AreaDepositStockEnd": {
+      "comment": "Since 0.2.0-dev.32.16: the end of the area deposit's checked range: the rest of stations/AreaDepositStockRet's pattern after the return, scoped to exactly that, offset its length.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/AreaDepositStockRet",
+            "size": 61
+          },
+          "pattern": "45 32 E4 48 8D 4D ?? 44 88 A5 ?? ?? ?? ?? E8 ?? ?? ?? ?? 41 B8 80 00 00 00 48 8D 55 ?? 48 8D 4D ?? E8 ?? ?? ?? ?? 48 8B 4D ?? 48 8B 45 ?? 44 88 A5 ?? ?? ?? ?? 48 89 4D ?? 48 8D 04 81",
+          "offset": 61
+        }
+      ]
+    },
+    "@stations/TemplateComponentMap": {
+      "comment": "0.2.0-dev.32.3 (feature stations.stock_overlay): GetTemplateComponent looks a template component's hash up in the ECS registry's template-component map at registry + stations/registry.tpl_components (its call, items/ComponentMapFind, not captured here; it gives its u16 type index, the bit of the template info's component set, spawn/template.components). InventoryCraftingStock is a template component: its index comes from this map (else from the dynamic map, items/registry.components, as the game's collector does).",
+      "find": [
+        {
+          "scope": {
+            "symbol": "GetTemplateComponent",
+            "size": 64
+          },
+          "pattern": "48 8B 0F 48 8D 54 24 38 48 83 C1 {stations/registry.tpl_components:d8} 41 8B D8 E8"
+        }
+      ]
+    },
+    "@stations/AutoTransferAction.item": {
+      "comment": "GitHub #132 (0.2.0-dev.31.16): AutoTransferAction's item branch (itemId != 0): AutoTransferItem(tx = rbp+0x3b0, &{list A, count} at rsp+0x40, item [rsi+8], station [rsi], u16 amount [rsi+amount], player [rbp+0x7590]); pins the argument order Kiln's item fill calls it with.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/AutoTransferAction",
+            "size": 1088
+          },
+          "pattern": "44 39 66 08 74 ?? 8B 85 90 75 00 00 48 8D 54 24 40 44 8B 0E 48 8D 8D B0 03 00 00 44 8B 46 08 89 44 24 28 0F B7 46 {stations/action.amount:d8} 66 89 44 24 20 48 89 7C 24 40 4C 89 7C 24 48 E8 {stations/AutoTransferItem:rel32}"
+        }
+      ]
+    },
+    "@stations/FactoryStationUpdate.timing": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/FactoryStationUpdate",
+            "size": 896
+          },
+          "pattern": "48 8B F0 48 85 C0 74 ?? 48 8B 4D ?? E8 {stations/FactorySpeed:rel32} 48 8B 4B {stations/factory.recipe_start:d8} 0F 57 C9 F2 48 0F 2A 4E {stations/recipe.duration:d8} F2 0F 59 0D ?? ?? ?? ??"
+        }
+      ]
+    },
+    "@stations/FactorySpeed.fields": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/FactorySpeed",
+            "size": 48
+          },
+          "pattern": "48 8B 81 {stations/balancing.settings:d32} F3 0F 10 48 {stations/settings.factory_speed:d8} 0F 28 C1"
+        }
+      ]
+    },
+    "@stations/FactoryStationUpdate.pause_resume": {
+      "comment": "0.2.0-dev.32.37 (feature stations.time_left): factory_station's Paused branch calls the resume (stations/FactoryResume) and the Running branch's water/energy test calls the pause (stations/FactoryPause), both with the program's iterator; docs/re/stations.md section 17.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/FactoryStationUpdate",
+            "size": 896
+          },
+          "pattern": "48 8D 4C 24 30 E8 {stations/FactoryResume:rel32} E9 ?? ?? ?? ?? 44 39 63 {stations/factory.running_recipe:d8} 74"
+        },
+        {
+          "scope": {
+            "symbol": "stations/FactoryStationUpdate",
+            "size": 896
+          },
+          "pattern": "44 38 20 74 ?? 48 8D 4C 24 30 E8 {stations/FactoryPause:rel32} E9 ?? ?? ?? ?? 48 8B 55 ?? 8B 4B {stations/factory.running_recipe:d8} E8"
+        }
+      ]
+    },
+    "@stations/FactoryStationUpdate.end": {
+      "comment": "0.2.0-dev.32.37 (feature stations.time_left): the Running branch's end is TimeAdd(recipeStart, duration x speed) with no pause term, compared with the program clock (cmp [now], end; jge Complete): recipeStart alone places a running cycle's end. docs/re/stations.md section 17.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/FactoryStationUpdate",
+            "size": 896
+          },
+          "pattern": "F2 48 0F 2C D0 E8 ?? ?? ?? ?? 48 8B 4C 24 30 48 8D 55 ?? 48 8B D8 E8 ?? ?? ?? ?? 48 39 18 7D"
+        }
+      ]
+    },
+    "@stations/FactoryPause.elapsed": {
+      "comment": "0.2.0-dev.32.37 (feature stations.time_left): the pause writes state 2 (Paused), clears isStoppedByPlayer and stores recipePauseDuration = now - recipeStart (the program clock, saturating sub): the time the cycle has run. docs/re/stations.md section 17.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/FactoryPause",
+            "size": 352
+          },
+          "pattern": "48 8B 47 28 48 8D 54 24 40 48 8B 0F 48 8B 70 {stations/factory.recipe_start:d8} E8 ?? ?? ?? ?? 48 B9 FF FF FF FF FF FF FF 7F 48 8B 18 48 3B D9 75 0B 33 DB 48 3B F1 48 0F 45 D9 EB 2E 48 B8 00 00 00 00 00 00 00 80 48 3B D8 75 0B 33 DB 48 3B F0 48 0F 45 D8 EB 14 48 3B F1 75 05 48 8B D8 EB 0A 48 2B DE 48 3B F0 48 0F 44 D9 48 8B 4F 50 48 85 C9 74 22 0F B6 47 4A 4C 8B 4F 40 4C 8B 47 38 48 8B 57 30 88 44 24 28 0F B7 47 48 66 89 44 24 20 E8 ?? ?? ?? ?? 48 8B 47 28 48 8B 74 24 50 48 89 58 {stations/factory.pause_duration:d8}"
+        }
+      ]
+    },
+    "@stations/FactoryResume.restart": {
+      "comment": "0.2.0-dev.32.37 (feature stations.time_left): the resume of a running recipe writes state 4 (Running) and recipeStart = now - recipePauseDuration: the cycle goes on with the time it had run. docs/re/stations.md section 17.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/FactoryResume",
+            "size": 512
+          },
+          "pattern": "48 8B 03 C6 00 04 48 8B 4B 28 48 85 C9 74 ?? 0F B6 43 22 4C 8B 4B 18 4C 8B 43 10 48 8B 53 08 88 44 24 28 0F B7 43 20 66 89 44 24 20 E8 ?? ?? ?? ?? 48 8B 03 48 8D 54 24 40 48 8B 0F 48 8B 70 {stations/factory.pause_duration:d8} E8 ?? ?? ?? ?? 48 B9 FF FF FF FF FF FF FF 7F 48 8B 18 48 3B D9 75 0B 33 DB 48 3B F1 48 0F 45 D9 EB 2E 48 B8 00 00 00 00 00 00 00 80 48 3B D8 75 0B 33 DB 48 3B F0 48 0F 45 D8 EB 14 48 3B F1 75 05 48 8B D8 EB 0A 48 2B DE 48 3B F0 48 0F 44 D9 48 8B 4F 50 48 85 C9 74 22 0F B6 47 4A 4C 8B 4F 40 4C 8B 47 38 48 8B 57 30 88 44 24 28 0F B7 47 48 66 89 44 24 20 E8 ?? ?? ?? ?? 48 8B 47 28 48 89 58 {stations/factory.recipe_start:d8}"
+        }
+      ]
+    },
+    "@stations/AutoTransferRecipe.take": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "stations/AutoTransferRecipe",
+            "size": 1792
+          },
+          "pattern": "F2 0F 10 4A {stations/stack.item:d8} 0F 10 02 F2 0F 11 4D ?? 8B 5D ?? 0F 11 45 ?? 85 DB 0F 84 ?? ?? ?? ?? 48 8B 45 ?? 48 C1 E8 20"
+        },
+        {
+          "scope": {
+            "symbol": "stations/AutoTransferRecipe",
+            "size": 1792
+          },
+          "pattern": "48 8B 7D ?? 45 33 E4 48 8B B5 ?? ?? ?? ?? B1 0E 84 C9 44 0F 44 F8 45 85 FF 74 ?? 4D 3B E5 73 ?? 46 8B 04 A7 48 8D 4D ?? 44 8B CB 44 89 7C 24 20 48 8B D6 E8 {gems/PayMaterial:rel32}"
+        },
+        {
+          "scope": {
+            "symbol": "stations/AutoTransferRecipe",
+            "size": 1792
+          },
+          "pattern": "49 FF C4 48 83 C2 {stations/stack.size:d8} 4C 89 65 ?? 48 89 54 24 ?? 4D 3B E6 0F 82"
+        }
+      ]
+    }
+  },
+  "constants": {
+    "stations/tx.bases": { "min_votes": 1 },
+    "stations/tx.arg4": { "min_votes": 1 },
+    "stations/tx.position": { "min_votes": 1 },
+    "stations/tx.mode": { "min_votes": 1 },
+    "stations/setup.bases": { "min_votes": 1 },
+    "stations/setup.position": { "min_votes": 1 },
+    "stations/setup.network_fuel": { "min_votes": 1 },
+    "stations/stack.count": { "min_votes": 1 },
+    "stations/factory.size": {
+      "value": 104
+    },
+    "stations/factory.state": {
+      "value": 0
+    },
+    "stations/factory.running_recipe": {
+      "value": 4
+    },
+    "stations/factory.running_selections": {
+      "value": 8
+    },
+    "stations/factory.recipe_start": {
+      "value": 80
+    },
+    "stations/factory.pause_duration": {
+      "value": 88
+    },
+    "stations/factory.missing": {
+      "value": 98
+    },
+    "stations/basesys.record0": {
+      "value": 48
+    },
+    "stations/input.crafting_action": {
+      "min_votes": 1
+    },
+    "stations/consumed.crafting_action": {
+      "min_votes": 1
+    },
+    "stations/action.version": {
+      "min_votes": 1
+    },
+    "stations/action.type": {
+      "min_votes": 1
+    },
+    "stations/factory.next_recipe": {
+      "min_votes": 1
+    },
+    "stations/factory.next_selections": {
+      "min_votes": 1
+    },
+    "stations/factory.stopped_by_player": {
+      "min_votes": 1
+    },
+    "stations/factory.use_all": {
+      "min_votes": 1
+    },
+    "stations/recipe.water_charges": {
+      "min_votes": 1
+    },
+    "stations/action.amount": {
+      "min_votes": 1
+    },
+    "stations/categories.count": {
+      "min_votes": 1
+    },
+    "stations/categories.cap": {
+      "min_votes": 1
+    },
+    "stations/categories.bits": {
+      "min_votes": 1
+    },
+    "stations/categories.keys": {
+      "min_votes": 1
+    },
+    "stations/categories.values": {
+      "min_votes": 1
+    },
+    "stations/bases.count": {
+      "min_votes": 1
+    },
+    "stations/bases.aabb_y": {
+      "min_votes": 1
+    },
+    "stations/bases.zone_mask_rel": {
+      "min_votes": 1
+    },
+    "stations/bases.zones": {
+      "min_votes": 1
+    },
+    "stations/bases.stride": {
+      "min_votes": 2
+    },
+    "stations/stock.items": {
+      "min_votes": 1
+    },
+    "stations/stock.items_count": {
+      "min_votes": 1
+    },
+    "stations/stock.water": {
+      "min_votes": 1
+    },
+    "stations/stock.water_count": {
+      "min_votes": 1
+    },
+    "stations/permission.stock": {
+      "min_votes": 1
+    },
+    "stations/craft.outputs_only": {
+      "min_votes": 1
+    },
+    "stations/balancing.settings": {
+      "min_votes": 1
+    },
+    "stations/settings.factory_speed": {
+      "min_votes": 1
+    },
+    "stations/recipe.duration": {
+      "min_votes": 1
+    },
+    "stations/stack.item": {
+      "min_votes": 1
+    },
+    "stations/stack.size": {
+      "min_votes": 1
+    },
+    "stations/deposit.view": {
+      "min_votes": 3
+    },
+    "stations/deposit.view_count": {
+      "min_votes": 1
+    },
+    "stations/registry.tpl_components": {
+      "min_votes": 1
+    }
+  },
+  "features": {
+    "stations.read": {
+      "symbols": [
+        "stations/BaseAtPosition",
+        "@stations/BaseAtPosition.fields",
+        "@stations/BaseStockForPlayer.fields",
+        "stations/ResolveRecipeInputs",
+        "stations/FindInputCategory",
+        "@stations/FindInputCategory.fields",
+        "stations/FactoryStationUpdate",
+        "@stations/FactoryStationUpdate.timing",
+        "stations/FactorySpeed",
+        "@stations/FactorySpeed.fields"
+      ],
+      "constants": [
+        "stations/bases.count",
+        "stations/bases.stride",
+        "stations/bases.aabb_y",
+        "stations/bases.zone_mask_rel",
+        "stations/bases.zones",
+        "stations/stock.items",
+        "stations/stock.items_count",
+        "stations/stock.water",
+        "stations/stock.water_count",
+        "stations/categories.count",
+        "stations/categories.cap",
+        "stations/categories.bits",
+        "stations/categories.keys",
+        "stations/categories.values",
+        "stations/recipe.duration",
+        "stations/factory.recipe_start",
+        "stations/balancing.settings",
+        "stations/settings.factory_speed"
+      ]
+    },
+    "stations.fill": {
+      "symbols": [
+        "stations/AutoTransferRecipe",
+        "@stations/AutoTransferAction.calls",
+        "stations/ResolveRecipeInputs",
+        "stations/FactoryInfoInvalidate",
+        "@stations/PlayerCrafting.dispatch"
+      ],
+      "constants": [
+        "stations/recipe.water_charges"
+      ]
+    },
+    "stations.control": {
+      "symbols": [
+        "@stations/PlayerCrafting.dispatch",
+        "stations/FactoryInfoInvalidate"
+      ],
+      "constants": [
+        "stations/factory.next_recipe",
+        "stations/factory.next_selections",
+        "stations/factory.stopped_by_player",
+        "stations/factory.use_all"
+      ]
+    },
+    "stations.events": {
+      "symbols": [
+        "stations/FactoryStationUpdate",
+        "stations/FactoryComplete",
+        "@stations/FactoryComplete.craft"
+      ],
+      "constants": [
+        "stations/craft.outputs_only"
+      ]
+    },
+    "stations.output_sources": {
+      "symbols": [
+        "stations/AutoTransferRecipe",
+        "@stations/AutoTransferRecipe.take",
+        "stations/ResolveRecipeInputs",
+        "stations/BaseAtPosition",
+        "@stations/FindInputCategory.fields"
+      ],
+      "constants": [
+        "stations/stack.item",
+        "stations/stack.size",
+        "stations/recipe.water_charges"
+      ]
+    },
+    "stations.fill_items": {
+      "comment": "GitHub #132 (0.2.0-dev.31.16): Kiln's item fill (KILN_STATION_FILL_ITEM): the station screen's per-ingredient transfer through the game's own AutoTransferItem, from the bag and the base's Magic chests, then the player's fill-opted links. docs/re/stations.md section 10.9.",
+      "symbols": [
+        "stations/AutoTransferItem",
+        "@stations/AutoTransferAction.item",
+        "stations/AutoTransferAction"
+      ],
+      "constants": [
+        "stations/action.amount"
+      ]
+    },
+    "stations.craft_sources": {
+      "comment": "GitHub #68 step 2: opted-in station outputs are the last source of the recipe function's payment (InventoryPay called from RecipeApply). The take is gems/PayMaterial, per item, after the owner and the base's Magic chests. docs/re/stations.md section 10.",
+      "symbols": [
+        "rules/InventoryPay",
+        "rules/RecipePaid",
+        "gems/PayMaterial",
+        "stations/BaseStockForPlayer"
+      ]
+    },
+    "stations.stock_overlay": {
+      "comment": "0.2.0-dev.32.3 (cstock-live step 1): the live overlay of crafting stock per template (kiln.internal.basestock v1, kiln-items basestock.cpp): a post-hook on RebuildBaseStock takes the entities of templates taken out of crafting stock off each base's list A and appends those of templates made crafting stock through the game's own AddToBaseStock. Templates by GUID in the registry's template map, their component set at spawn/template.components, entities by the storage's entity map. Adds also need stations.stock_overlay_guard; without it only removals apply (follow-up B). docs/re/stations.md 16.1.",
+      "symbols": [
+        "stations/RebuildBaseStock",
+        "@stations/RebuildBaseStock.calls",
+        "stations/AddToBaseStock",
+        "@stations/AddToBaseStock.entry",
+        "@stations/AddToBaseStock.fields",
+        "@stations/TemplateComponentMap",
+        "GetTemplateComponent",
+        "items/ComponentMapFind",
+        "GetComponent",
+        "stations/RebuildBaseStockReach",
+        "stations/AddToBaseStockReach"
+      ],
+      "constants": [
+        "stations/bases.count",
+        "stations/bases.stride",
+        "stations/stock.items",
+        "stations/stock.items_count",
+        "stations/registry.tpl_components",
+        "spawn/storage.entity_map",
+        "spawn/storage.entity_map_cap",
+        "spawn/storage.entity_records",
+        "spawn/record.id",
+        "spawn/record.template",
+        "spawn/registry.template_map",
+        "spawn/registry.template_map_cap",
+        "spawn/registry.template_map_values",
+        "spawn/template.components",
+        "items/registry.components",
+        "items/hmap.bits",
+        "items/hmap.keys",
+        "items/hmap.count",
+        "world.storage"
+      ]
+    },
+    "stations.stock_overlay_guard": {
+      "comment": "0.2.0-dev.32.3 follow-up B: the area deposit's guard of the live crafting-stock overlay: a mid hook at the deposit core's base-stock call (stations/AreaDepositStockRet) cuts its view {list A, count} at rbp + stations/deposit.view back to the game's own entries, so a container the overlay adds never reaches the deposit's unchecked InventoryCraftingStock read. Without it (this feature off, or another module's code at BaseStockForPlayer or the call) the overlay applies removals only and refuses templates made crafting stock. docs/re/stations.md 16.1.",
+      "symbols": [
+        "stations/AreaDepositStockRet",
+        "stations/BaseStockForPlayer",
+        "@stations/BaseStockForPlayer.fields",
+        "stations/BaseStockForPlayerReach",
+        "stations/AreaDepositStockCall",
+        "stations/AreaDepositStockEnd"
+      ],
+      "constants": [
+        "stations/deposit.view",
+        "stations/deposit.view_count"
+      ]
+    },
+      "stations.time_left": {
+        "comment": "0.2.0-dev.32.37 (netjunk's per-base production speed): Kiln moves a production station's recipeStart (and a paused cycle's recipePauseDuration) from kiln_items_stations, which runs after factory_station in the same step, so the game's own end, its ServerFactoryInfo rows (recipeStart is a row field: vanilla clients show the time left) and the save follow. Needs the game's end to be recipeStart + duration x speed with no pause term (@stations/FactoryStationUpdate.end), the pause to store now - recipeStart and the resume to set recipeStart = now - pause (@stations/FactoryPause.elapsed, @stations/FactoryResume.restart). docs/re/stations.md section 17.",
+        "symbols": [
+          "stations/FactoryStationUpdate",
+          "@stations/FactoryStationUpdate.timing",
+          "@stations/FactoryStationUpdate.end",
+          "@stations/FactoryStationUpdate.pause_resume",
+          "stations/FactoryPause",
+          "@stations/FactoryPause.elapsed",
+          "stations/FactoryResume",
+          "@stations/FactoryResume.restart",
+          "stations/FactorySpeed",
+          "stations/FactoryInfoInvalidate"
+        ],
+        "constants": [
+          "stations/factory.recipe_start",
+          "stations/factory.pause_duration",
+          "stations/factory.running_recipe",
+          "stations/recipe.duration"
+        ]
+      }
+  }
+}

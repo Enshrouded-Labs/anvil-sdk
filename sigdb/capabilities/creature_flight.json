@@ -1,0 +1,133 @@
+{
+  "format": 1,
+  "area": "creature_flight",
+  "capabilities": {
+    "creature_flight.velocity_stores": {
+      "kind": "sigdb-feature",
+      "sides": ["server", "client"],
+      "producer": "core",
+      "class": 1,
+      "evidence": [
+        "sigdb/symbols/server.d/creature-flight.json:1",
+        "tools/sigport/tests/test_creature_flight.py:34",
+        "docs/re/current-build-riding.md:1"
+      ],
+      "confidence": "checked",
+      "note": "Reports resolution of two static mapping sites. Gameplay writes and runtime flight control require their own capability."
+    },
+    "creature_control.flight": {
+      "kind": "service-row",
+      "sides": ["server", "client"],
+      "producer": "kiln.creature_control",
+      "class": 4,
+      "inputs": {
+        "capabilities": [
+          "creature_control",
+          "kiln.world",
+          "queries.voxel_ray",
+          "creature_flight.velocity_stores",
+          "world.entity_incarnation"
+        ],
+        "symbols": ["world/CurrentEntityId"],
+        "constants": ["world.storage", "items/storage.next_id"]
+      },
+      "hooks": [
+        {"symbol": "creature-flight/ActiveVelocityStore", "mode": "steer", "at": "native/services/creature_control/flight.cpp:564"},
+        {"symbol": "creature-flight/NeutralVelocityStore", "mode": "steer", "at": "native/services/creature_control/flight.cpp:569"}
+      ],
+      "writes": [
+        {
+          "what": "native takeoff event, leased creature input, and both world velocity stores",
+          "via": ["creature-flight/FlyingStep", "creature-flight/ActiveVelocityStore", "creature-flight/NeutralVelocityStore"],
+          "layouts": [
+            "keen::ecs::MovementCollider.isEnabled",
+            "keen::ecs::MovementCollider.results",
+            "keen::ecs::StartFlyingEvent.targetId",
+            "keen::ecs::Velocity.velocity",
+            "keen::ecs::ActorInput.desiredLocalMoveInput",
+            "keen::ecs::ActorInput.desiredWorldMoveInput",
+            "keen::ecs::ActorInput.desiredWorldLookDirection",
+            "keen::ecs::ActorInput.locomotionSpeed"
+          ],
+          "at": "native/services/creature_control/flight.cpp:322-332"
+        }
+      ],
+      "api": [
+        "CreatureControl.StartFlight",
+        "CreatureControl.StartMomentumFlight",
+        "CreatureControl.DriveFlight",
+        "CreatureControl.InspectFlight"
+      ],
+      "evidence": [
+        "native/services/creature_control/control.cpp:567-572",
+        "native/services/creature_control/flight.cpp:117-128",
+        "native/services/creature_control/flight.cpp:363-367",
+        "native/services/creature_control/flight.cpp:375-392",
+        "native/services/creature_control/tests/flight_runtime_test.cpp:706-718",
+        "native/services/creature_control/tests/flight_test.cpp:1",
+        "mods/tests/current-build-riding-test/ProductionFlight.cs:1"
+      ],
+      "confidence": "checked",
+      "note": "Flight requires a verified server world, an ordered input program and both checked velocity subscriptions. A fault disables both paths. The lab accepts a scripted PetFollow transition and requires its separate ridden switch for Ridden transitions. Flight remains limited to a marked lab with entity lifetime tracking."
+    },
+    "creature_control.flight.landing": {
+      "kind": "service-row",
+      "sides": ["server", "client"],
+      "producer": "kiln.creature_control",
+      "class": 4,
+      "inputs": {
+        "capabilities": [
+          "creature_control.flight",
+          "queries.voxel_ray",
+          "kiln.queries",
+          "world.entity_incarnation",
+          "queries.placement_exclusions",
+          "queries.collider_volume",
+          "queries.collider_residency"
+        ]
+      },
+      "writes": [
+        {
+          "what": "native stop-flight event at low speed over a supported, revalidated destination",
+          "layouts": ["keen::ecs::StopFlyingEvent.targetId", "keen::ecs::CurrentTransform.transform",
+                      "keen::ecs::MovementColliderConfig.width", "keen::ecs::MovementColliderConfig.height"],
+          "at": "native/services/creature_control/flight.cpp:399-405"
+        }
+      ],
+      "api": ["CreatureControl.LandFlight"],
+      "evidence": [
+        "native/services/creature_control/flight.cpp:218-253",
+        "native/services/creature_control/flight.cpp:430-448",
+        "native/services/creature_control/flight.cpp:539-553",
+        "native/services/creature_control/tests/flight_test.cpp:1",
+        "mods/tests/current-build-riding-test/ProductionFlight.cs:1"
+      ],
+      "confidence": "checked",
+      "note": "The build must qualify collider registration as well as overlap and residency. Each site also needs full voxel and collider coverage with the leased body excluded. No build has qualified collider registration yet, so controlled landing is unavailable everywhere, including hosted build 27234833 and dedicated server build 27235125. Flight remains limited to a marked lab with entity lifetime tracking."
+    },
+    "creature_control.flight.profiles": {
+      "kind": "service-row",
+      "sides": ["server", "client"],
+      "producer": "kiln.creature_control",
+      "class": 4,
+      "inputs": {
+        "capabilities": ["creature_control.flight", "kiln.registry.declared", "world.entity_incarnation"]
+      },
+      "writes": [
+        {
+          "what": "profile limits used by the leased creature's checked velocity stores",
+          "layouts": ["keen::ecs::Flying.maxAcceleration", "keen::ecs::Movement.dataStorage", "keen::ecs::Velocity.velocity"],
+          "at": "native/services/creature_control/flight.cpp:164-176"
+        }
+      ],
+      "api": ["CreatureControl.StartFlight", "CreatureControl.StartMomentumFlight"],
+      "evidence": [
+        "schema/registry/kiln/movementProfiles.json:1",
+        "native/services/creature_control/flight.cpp:156-176",
+        "mods/tests/current-build-riding-test/ProductionFlight.cs:1"
+      ],
+      "confidence": "checked",
+      "note": "Default hover and momentum sample the spawned movement attribute, the flight template and resolved pack multiplier at the lease transition. Flight remains limited to a marked lab with entity lifetime tracking."
+    }
+  }
+}

@@ -1,0 +1,610 @@
+{
+  "format": 1,
+  "side": "client",
+  "extends": "server.d/tools-presentation.json",
+  "comment": "Client26430625: the generic inventory constructor swaps its temporary SmallDynamicArray<24B,64> into out+0x40 while its view at out+0x28 can still name the old stack buffer. Only explicitly owned tool items receive the bounded filter/owned-view repair. RootIdentity returns16B {item,nameTag,descriptionTag,present}. MaterialSelector uses a generation/session-tagged native client-Post held observation and filters only terrain group2; it never infers held identity from previews. A checked MID at the qualified frame query rewrites only its owned include/ratio GUID values when selected root and owned held observation agree; other query callers and Decay tuples remain vanilla. Issue 176: 27054636/27063612 expand the selector inline rows, moving the tail and stride. Ammo uses captured group fields; unrelated tool presentation adapters retain their old qualification.",
+  "symbols": {
+    "tools/BrushQueryFrame": {
+      "find": [
+        {
+          "pattern": "0F 29 85 ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 8B 88 C8 00",
+          "offset": 7
+        }
+      ]
+    },
+    "tools/BrushQuery": {
+      "find": [
+        {
+          "pattern": "4C 89 44 24 18 48 89 54 24 10 55 53 56 41 54 41 55 41 57 48 8D 6C 24 D1 48 81 EC C8 00 00 00 48 8B 05 ?? ?? ?? ?? 49 8B F0 48 8B DA 45 33 C0 4D 8B E9"
+        }
+      ]
+    },
+    "tools/MaterialSelector": {
+      "find": [
+        {
+          "pattern": "48 89 5C 24 08 44 88 44 24 18 48 89 54 24 10 55 56 57 41 54 41 55 41 56 41 57 48 81"
+        }
+      ]
+    },
+    "tools/MaterialSelectorBody": {
+      "comment": "kiln-tools' first half of the material selector (selector_enter in hooks/presentation.cpp): tools/MaterialSelector's first instruction after its prologue, lea r15,[rcx+0x638] (entry + 0x23): rcx the groups, rdx the access, r8b currentOnly, rsp the function's (the same at tools/MaterialSelectorDone). Not the entry: Building Tools (0.34.0) finds the function by its first 35 bytes (docs/kiln/engines/README.md). Client 0x40e5f3",
+      "find": [
+        {
+          "scope": {
+            "symbol": "tools/MaterialSelector",
+            "size": 64
+          },
+          "pattern": "48 81 EC 90 01 00 00 33 ED 4C 8D B9 {ui/ammo.group_mode:d32} 48 8B DA 44 8B F5",
+          "offset": 9
+        }
+      ]
+    },
+    "tools/MaterialSelectorDone": {
+      "comment": "kiln-tools' second half (selector_leave): the epilogue's first instruction, mov rbx,[rsp+0x1d0] (entry + 0xa8a), after the finalizer's call (+ 0xa76, which Building Tools redirects) and its temporary's release; every path to the one ret passes it and nothing jumps past it; rsi still holds the groups (written once, at + 0x3b). Client 0x40f05a",
+      "find": [
+        {
+          "scope": {
+            "symbol": "tools/MaterialSelector",
+            "size": 2876
+          },
+          "pattern": "45 33 C0 48 8D 4C 24 60 33 D2 E8 ?? ?? ?? ?? 48 8B 9C 24 D0 01 00 00 48 81 C4 90 01 00 00 41 5F 41 5E 41 5D 41 5C 5F 5E 5D C3",
+          "offset": 15
+        }
+      ]
+    },
+    "tools/MaterialPreview": {
+      "find": [
+        {
+          "pattern": "48 89 5C 24 20 4C 89 44 24 18 48 89 4C 24 08 55 56 57 41 54 41 55 41 56 41 57 48 8D AC 24 ?? ?? ?? ?? 48"
+        }
+      ]
+    },
+    "tools/RootIdentity": {
+      "find": [
+        {
+          "pattern": "48 89 5C 24 20 56 48 83 EC 20 48 8B"
+        }
+      ]
+    },
+    "ui/AmmoFinalizer": {
+      "find": [
+        {
+          "pattern": "48 89 5C 24 08 48 89 74 24 10 48 89 7C 24 18 55 41 54 41 55 41 56 41 57 48 8B EC 48 83 EC 50 4C 8B 6D 50 49 8B F1 4C 8B 65 58"
+        }
+      ]
+    },
+    "ui/AmmoPick": {
+      "find": [
+        {
+          "pattern": "4C 8B D9 41 80 F8 07 0F 83 91 00 00 00 48 8D 0D ?? ?? ?? ?? 41 0F B6 C0 8B 84 81 ?? ?? ?? ?? 48 03 C1 FF E0"
+        }
+      ]
+    },
+    "ui/AmmoSelectAction": {
+      "comment": "GitHub issue 151: the selection action client_cycle_inventory_stock (system 0x2b4390, its only caller, at 0x2b47e7) runs on the HUD's active group of the play data's first selector state (+ ui/ammo.groups) whenever it runs. It selects the item the reconciliation (0x40ca70) names, the group's pending pick (+0x63c) while its version (+0x640) is not CspHackInventoryStockSelection.versions[category], else the equipped stack, when the group lists it, and returns 4 in its result's first byte. kiln-tools holds a mod row's pick over it (ammo_runtime.inl, holds). Client 0x40cf00",
+      "find": [
+        {
+          "pattern": "48 89 5C 24 08 57 48 83 EC 50 48 8B 84 24 98 00 00 00 4D 8B D1 4C 8B 8C 24 90 00 00 00 48 8B FA 44 88 44 24 30 48 8B D9 4C 8B 84 24 88 00 00 00 49 8B CA 48 89 54 24 28 48 8B 94 24 80 00 00 00 48 89 44 24 20 E8 ?? ?? ?? ?? 85 C0 74 4A 44 8B C0 48 8D 4C 24 40 48 8B D7 E8 ?? ?? ?? ?? 80 7C 24 40 00 75 33 80 BF {ui/ammo.group_valid:d32} 00 75 07 C6 87 {ui/ammo.group_valid:d32} 01 48 8B 44 24 48 48 89 87 {ui/ammo.group_selected:d32} 33 C0 48 89 43 04 48 8B C3 C6 03 04"
+        }
+      ]
+    },
+    "ui/AmmoListDraw": {
+      "comment": "GitHub issue 151: the HUD's list draw of the active group (called at 0xbed05b with the play data's group of +0x17bc8, null for none). It draws index = the group's selection (+0x628) when the selection-valid flag (+0x630) is set, else its remembered index (widget state +0x10, which it then sets: 0xbe6234..0xbe6269), and scrolls toward that row with exponential damping (rate 20/s, 0xbe69e6). Hooked only while kiln.ui.ammo's pick trace is on. Client 0xbe5150",
+      "find": [
+        {
+          "pattern": "48 89 4C 24 08 55 56 57 41 54 48 8D AC 24 68 F6 FF FF 48 81 EC 98 0A 00 00 48 8B 05 ?? ?? ?? ?? 33 FF 4C 8B E1 48 8B 90 D0 00 00 00 48 8B 32 48 85 F6 75 04 8B F7 EB 04 48 8B 76 38 C7 45 80 06 00 0A 00"
+        }
+      ]
+    },
+    "ui/AmmoItemLookup": {
+      "find": [
+        {
+          "pattern": "89 4C 24 08 48 83 EC 28 85 C9 74 1B 48 8D 4A 38 48 8D 54 24 30 E8 {ui/AmmoItemMap:rel32} 48 85 C0 74 08 48 8B 00"
+        }
+      ]
+    },
+    "ui/AmmoCycle": {
+      "find": [
+        {
+          "pattern": "4C 8B 5A 08 4C 8B D2 49 0F BE C0 4C 8B C9 4D 85 DB 0F 84 ?? ?? ?? ?? 80 BA {ui/ammo.group_valid:d32} 00 74 ?? 45 84 C0"
+        }
+      ]
+    },
+    "ui/AmmoSelectReturn": {
+      "find": [
+        {
+          "pattern": "41 80 BE A6 05 00 00 00 0F B6 AC 24 58 01 00 00 74 ?? 40 80 FD 07 0F 83 ?? ?? ?? ?? 48 8B 84 24 50 01 00 00 41 0F B6 9E A7 05 00 00 48 8B B8 A8 3D 00 00 49 3B 9C 3C ?? ?? ?? ?? 0F 83 ?? ?? ?? ?? 48 8B 48 08 E8 ?? ?? ?? ?? 4D 8B 8C 3C ?? ?? ?? ?? 48 8D 14 5B 4C 8B A4 24 50 01 00 00 44 0F B6 C5 89 44 24 20 45 8B 0C D1 49 8B D6 49 8B 8C 24 A8 3D 00 00 48 81 C1 {ui/ammo.groups:d32} E8 {ui/AmmoPick:rel32}",
+          "offset": 129
+        },
+        {
+          "pattern": "49 8B 0C 24 45 0F B6 C5 48 81 C1 {ui/ammo.groups:d32} 89 44 24 20 49 8B D6 E8 {ui/AmmoPick:rel32}",
+          "offset": 27
+        }
+      ],
+      "comment": "On clients 27054636/27063612 absolute selection and cycling converge on the SAME AmmoPick call (return 0x3b441b). Both are user wishes and both reveal the list; the automatic event wish has a different caller."
+    },
+    "ui/AmmoCycleReturn": {
+      "find": [
+        {
+          "pattern": "48 8B 44 24 38 80 78 01 00 74 ?? 80 78 02 00 75 ?? 40 80 FD 07 73 ?? 48 8B 84 24 50 01 00 00 48 8D 8C 24 88 00 00 00 45 0F B6 86 A7 05 00 00 48 8B 90 A8 3D 00 00 48 81 C2 ?? ?? ?? ?? 49 03 D4 E8 {ui/AmmoCycle:rel32} 80 BC 24 88 00 00 00 00 4C 8B A4 24 50 01 00 00 75 ?? 49 8B 4C 24 08 E8 ?? ?? ?? ?? 49 8B 8C 24 A8 3D 00 00 44 0F B6 C5 44 8B 8C 24 90 00 00 00 48 81 C1 {ui/ammo.groups:d32} 49 8B D6 89 44 24 20 E8 {ui/AmmoPick:rel32}",
+          "offset": 136
+        },
+        {
+          "pattern": "49 8B 14 24 48 8B 4C 24 38 45 0F B6 86 AF 05 00 00 48 81 C1 {ui/ammo.groups:d32} 48 03 D1 48 8D 8C 24 88 00 00 00 E8 {ui/AmmoCycle:rel32} 80 BC 24 88 00 00 00 00 75 ?? 48 8B 8C 24 50 01 00 00 48 8B 49 08 E8 ?? ?? ?? ?? 44 8B 8C 24 90 00 00 00 49 8B 0C 24 45 0F B6 C5 48 81 C1 ?? ?? ?? ?? 89 44 24 20 49 8B D6 E8 {ui/AmmoPick:rel32}",
+          "offset": 102
+        }
+      ]
+    },
+    "ui/AmmoEventWishReturn": {
+      "find": [
+        {
+          "pattern": "44 0F B6 85 ?? ?? ?? ?? 48 8D 8E {ui/ammo.groups:d32} 48 8B 95 ?? ?? ?? ?? 44 8B CB 89 44 24 20 E8 {ui/AmmoPick:rel32}",
+          "offset": 34
+        }
+      ]
+    },
+    "ui/AmmoCycleEventCount": {
+      "find": [
+        {
+          "pattern": "48 8D 95 ?? ?? ?? ?? 49 8B CE E8 ?? ?? ?? ?? 8B 08 48 8B 44 24 40 39 08 75 ?? 48 8B 44 24 50 0F B6 00 88 86 ?? ?? ?? ?? FF 86 {ui/ammo.cycle_count:d32}",
+          "offset": 40
+        }
+      ]
+    },
+    "ui/AmmoCycleWatch": {
+      "find": [
+        {
+          "pattern": "44 8B B7 {ui/ammo.cycle_count:d32} 40 38 B3 ?? ?? ?? ?? 74 05 45 85 F6 74 ?? 44 3B B3 ?? ?? ?? ?? 8B D6 0F 95 C0 40 38 B3 ?? ?? ?? ?? 0F B6 C8 0F 44 D1 84 D2 74 ?? 48 8B 0D ?? ?? ?? ?? 48 8D 55 ?? E8 ?? ?? ?? ?? 48 8D 54 24 20 48 8B 08 48 89 8B {ui/ammo.reveal_time:d32}"
+        }
+      ]
+    },
+    "ui/AmmoListRevealRead": {
+      "find": [
+        {
+          "pattern": "48 8B 89 ?? ?? ?? ?? 49 39 4D 00 4C 8B 80 {ui/ammo.reveal_time:d32} 49 0F 4F 4D 00 4C 3B C1 49 0F 4F C8 80 FB 0B"
+        }
+      ]
+    },
+    "@ui/AmmoGroupLayout": {
+      "comment": "The selector loop advances the group mode pointer by group_stride seven times, then uses group_active. Independent of the pick stride capture. Header and row contracts are checked against all qualified client images by ammo_builds_test.py.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "tools/MaterialSelector",
+            "size": 2876
+          },
+          "pattern": "49 FF C6 49 81 C7 {ui/ammo.group_stride:d32} 49 83 FE 07 0F 82 ?? ?? ?? ?? 48 8D 86 {ui/ammo.group_active:d32}"
+        }
+      ]
+    },
+    "@ui/AmmoPickLayout": {
+      "find": [
+        {
+          "scope": {
+            "symbol": "ui/AmmoPick",
+            "size": 160
+          },
+          "pattern": "48 69 C8 {ui/ammo.group_stride:d32} 46 89 8C 19 {ui/ammo.pending_item:d32} 8B 82 98 00 00 00 42 89 84 19 {ui/ammo.pending_version:d32} C3"
+        }
+      ]
+    },
+    "@ui/AmmoCatalogAccess": {
+      "comment": "Since 0.2.0-dev.32.16: data-reader operands, not a hook-site register/stack contract. Missing operands refuse only the catalog or held-context reader; never gate the shared selector installer.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "tools/MaterialSelector",
+            "size": 2758
+          },
+          "pattern": "48 8B 53 {ui/ammo.catalog_registry:d8} 41 8B 0E E8 ?? ?? ?? ?? 4C 8B F8"
+        },
+        {
+          "scope": {
+            "symbol": "tools/MaterialSelector",
+            "size": 2758
+          },
+          "pattern": "41 0F B6 97 {ui/ammo.catalog_category:d32} 83 EA {ui/ammo.catalog_category_base:d8} 0F 84 ?? ?? ?? ?? 83 EA {ui/ammo.catalog_category_delta:d8} 74 ??"
+        },
+        {
+          "scope": {
+            "symbol": "tools/MaterialSelector",
+            "size": 2758
+          },
+          "pattern": "41 0F B6 8F {ui/ammo.catalog_subtype:d32} 83 E9 {ui/ammo.catalog_subtype_first:d8} 74 ?? 83 E9 {ui/ammo.catalog_subtype_delta:d8} 74 ??"
+        }
+      ]
+    },
+    "@ui/AmmoCatalogMap": {
+      "comment": "Since 0.2.0-dev.32.16: data-reader operands, not a hook-site register/stack contract. Missing operands refuse only the catalog or held-context reader; never gate the shared selector installer.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "ui/AmmoItemLookup",
+            "size": 40
+          },
+          "pattern": "48 8D 4A {ui/ammo.catalog_map:d8} 48 8D 54 24 30 E8 ?? ?? ?? ?? 48 85 C0"
+        },
+        {
+          "scope": {
+            "symbol": "ui/AmmoItemMap",
+            "size": 144
+          },
+          "pattern": "83 79 {ui/ammo.catalog_count:d8} 00 4C 8B C9 48 8B 59 {ui/ammo.catalog_capacity:d8} 74 ?? 44 8B 1A 48 8D 43 FF 48 8B 79 {ui/ammo.catalog_bits:d8}"
+        },
+        {
+          "scope": {
+            "symbol": "ui/AmmoItemMap",
+            "size": 144
+          },
+          "pattern": "4D 8B 51 {ui/ammo.catalog_keys:d8} 45 39 1C 82"
+        },
+        {
+          "scope": {
+            "symbol": "ui/AmmoItemMap",
+            "size": 144
+          },
+          "pattern": "49 8B 49 {ui/ammo.catalog_values:d8} 48 8B 5C 24 08 48 8B 7C 24 10 48 8D 04 C1"
+        }
+      ]
+    },
+    "@ui/AmmoHeldInfo": {
+      "comment": "Since 0.2.0-dev.32.16: data-reader operands, not a hook-site register/stack contract. Missing operands refuse only the catalog or held-context reader; never gate the shared selector installer.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "ui/AmmoFinalizer",
+            "size": 1424
+          },
+          "pattern": "49 8B 49 {ui/ammo.held_info:d8} 4D 8B F0 48 8B DA 48 85 C9"
+        }
+      ]
+    }
+  },
+  "constants": {
+    "ui/ammo.groups": {
+      "min_votes": 3
+    },
+    "ui/ammo.cycle_count": {
+      "min_votes": 2
+    },
+    "ui/ammo.reveal_time": {
+      "min_votes": 2
+    },
+    "ui/ammo.group_stride": {
+      "min_votes": 2
+    },
+    "ui/ammo.group_selected": {
+      "min_votes": 1
+    },
+    "ui/ammo.group_valid": {
+      "min_votes": 2
+    },
+    "ui/ammo.group_mode": {
+      "min_votes": 1
+    },
+    "ui/ammo.group_active": {
+      "min_votes": 1
+    },
+    "ui/ammo.pending_item": {
+      "min_votes": 1
+    },
+    "ui/ammo.pending_version": {
+      "min_votes": 1
+    },
+    "ui/ammo.catalog_registry": {},
+    "ui/ammo.catalog_map": {},
+    "ui/ammo.catalog_capacity": {},
+    "ui/ammo.catalog_count": {},
+    "ui/ammo.catalog_bits": {},
+    "ui/ammo.catalog_keys": {},
+    "ui/ammo.catalog_values": {},
+    "ui/ammo.catalog_category": {},
+    "ui/ammo.catalog_subtype": {},
+    "ui/ammo.held_info": {},
+    "ui/ammo.catalog_category_base": {},
+    "ui/ammo.catalog_category_delta": {},
+    "ui/ammo.catalog_subtype_first": {},
+    "ui/ammo.catalog_subtype_delta": {}
+  },
+  "features": {
+    "tools.material_picker": {
+      "symbols": [
+        "tools/MaterialSelector",
+        "tools/MaterialSelectorBody",
+        "tools/MaterialSelectorDone",
+        "GetComponent"
+      ]
+    },
+    "tools.brush_families": {
+      "symbols": [
+        "tools/BrushQueryFrame",
+        "tools/BrushQuery",
+        "GetComponent"
+      ]
+    },
+    "tools.preview": {
+      "symbols": [
+        "tools/MaterialPreview"
+      ]
+    },
+    "tools.identity": {
+      "symbols": [
+        "tools/RootIdentity"
+      ]
+    },
+    "ui.ammo.list": {
+      "symbols": [
+        "tools/MaterialSelector",
+        "tools/MaterialSelectorBody",
+        "tools/MaterialSelectorDone",
+        "ui/AmmoFinalizer",
+        "ui/AmmoPick",
+        "ui/AmmoItemLookup",
+        "ui/AmmoItemMap",
+        "@ui/AmmoGroupLayout",
+        "ui/AmmoCycle",
+        "ui/AmmoSelectAction",
+        "@ui/AmmoPickLayout"
+      ],
+      "constants": [
+        "ui/ammo.group_stride",
+        "ui/ammo.group_selected",
+        "ui/ammo.group_valid",
+        "ui/ammo.group_mode",
+        "ui/ammo.group_active",
+        "ui/ammo.pending_item",
+        "ui/ammo.pending_version"
+      ],
+      "qualification": {
+        "side": "client",
+        "level": "static",
+        "builds": [
+          {
+            "exe_sha256": "5d9ef2f140b8ed49e30dbee655841b89d08baec20f799a1817e171a18a850c77",
+            "steam_build": 26430625,
+            "constants": {
+              "ui/ammo.group_stride": 1608,
+              "ui/ammo.group_selected": 1576,
+              "ui/ammo.group_valid": 1584,
+              "ui/ammo.group_mode": 1592,
+              "ui/ammo.group_active": 11256,
+              "ui/ammo.pending_item": 1596,
+              "ui/ammo.pending_version": 1600
+            }
+          },
+          {
+            "exe_sha256": "9dc2f50dbc4e1734e75bdfc1f76cba141e5013529fa2b6b3f1af04398470253c",
+            "steam_build": 27054636,
+            "constants": {
+              "ui/ammo.group_stride": 2592,
+              "ui/ammo.group_selected": 2560,
+              "ui/ammo.group_valid": 2568,
+              "ui/ammo.group_mode": 2576,
+              "ui/ammo.group_active": 18144,
+              "ui/ammo.pending_item": 2580,
+              "ui/ammo.pending_version": 2584
+            }
+          },
+          {
+            "exe_sha256": "20f1d447dffba3f027295ce8923296305b3ca7cd3db7e582c6030b958c306e9d",
+            "steam_build": 27063612,
+            "constants": {
+              "ui/ammo.group_stride": 2592,
+              "ui/ammo.group_selected": 2560,
+              "ui/ammo.group_valid": 2568,
+              "ui/ammo.group_mode": 2576,
+              "ui/ammo.group_active": 18144,
+              "ui/ammo.pending_item": 2580,
+              "ui/ammo.pending_version": 2584
+            }
+          },
+          {
+            "exe_sha256": "12360f808cd3116e4169269e7f8ffd012cdb37ed38956c8dbfebf3bc0bb4bc33",
+            "steam_build": 27093864,
+            "constants": {
+              "ui/ammo.group_stride": 2592,
+              "ui/ammo.group_selected": 2560,
+              "ui/ammo.group_valid": 2568,
+              "ui/ammo.group_mode": 2576,
+              "ui/ammo.group_active": 18144,
+              "ui/ammo.pending_item": 2580,
+              "ui/ammo.pending_version": 2584
+            }
+          },
+          {
+            "exe_sha256": "598f0973a2bc5752f0e9ce1f70a5fccbe1387f9b9a0a19100b8aa80dabdf21d6",
+            "steam_build": 27234833,
+            "constants": {
+              "ui/ammo.group_stride": 2592,
+              "ui/ammo.group_selected": 2560,
+              "ui/ammo.group_valid": 2568,
+              "ui/ammo.group_mode": 2576,
+              "ui/ammo.group_active": 18144,
+              "ui/ammo.pending_item": 2580,
+              "ui/ammo.pending_version": 2584
+            }
+          },
+          {
+            "exe_sha256": "189a2b130a91ebcd87a5735c48e54ec6f6e29f8c91db6d49c3fece672add8478",
+            "steam_build": 27410447,
+            "constants": {
+              "ui/ammo.group_stride": 2592,
+              "ui/ammo.group_selected": 2560,
+              "ui/ammo.group_valid": 2568,
+              "ui/ammo.group_mode": 2576,
+              "ui/ammo.group_active": 18144,
+              "ui/ammo.pending_item": 2580,
+              "ui/ammo.pending_version": 2584
+            }
+          }
+        ],
+        "runtime_requirement": "Measured selector header, row, access, item catalog and client inventory contracts on these images; ammo_builds_test.py checks captures, hook registers, all pick callers and the reveal chain. No client execution claimed."
+      }
+    },
+    "ui.ammo.pick": {
+      "symbols": [
+        "tools/MaterialSelector",
+        "tools/MaterialSelectorBody",
+        "tools/MaterialSelectorDone",
+        "ui/AmmoFinalizer",
+        "ui/AmmoPick",
+        "ui/AmmoItemLookup",
+        "ui/AmmoItemMap",
+        "@ui/AmmoGroupLayout",
+        "ui/AmmoCycle",
+        "ui/AmmoSelectAction",
+        "@ui/AmmoPickLayout"
+      ],
+      "constants": [
+        "ui/ammo.group_stride",
+        "ui/ammo.group_selected",
+        "ui/ammo.group_valid",
+        "ui/ammo.group_mode",
+        "ui/ammo.group_active",
+        "ui/ammo.pending_item",
+        "ui/ammo.pending_version"
+      ],
+      "qualification": {
+        "side": "client",
+        "level": "static",
+        "builds": [
+          {
+            "exe_sha256": "5d9ef2f140b8ed49e30dbee655841b89d08baec20f799a1817e171a18a850c77",
+            "steam_build": 26430625,
+            "constants": {
+              "ui/ammo.group_stride": 1608,
+              "ui/ammo.group_selected": 1576,
+              "ui/ammo.group_valid": 1584,
+              "ui/ammo.group_mode": 1592,
+              "ui/ammo.group_active": 11256,
+              "ui/ammo.pending_item": 1596,
+              "ui/ammo.pending_version": 1600
+            }
+          },
+          {
+            "exe_sha256": "9dc2f50dbc4e1734e75bdfc1f76cba141e5013529fa2b6b3f1af04398470253c",
+            "steam_build": 27054636,
+            "constants": {
+              "ui/ammo.group_stride": 2592,
+              "ui/ammo.group_selected": 2560,
+              "ui/ammo.group_valid": 2568,
+              "ui/ammo.group_mode": 2576,
+              "ui/ammo.group_active": 18144,
+              "ui/ammo.pending_item": 2580,
+              "ui/ammo.pending_version": 2584
+            }
+          },
+          {
+            "exe_sha256": "20f1d447dffba3f027295ce8923296305b3ca7cd3db7e582c6030b958c306e9d",
+            "steam_build": 27063612,
+            "constants": {
+              "ui/ammo.group_stride": 2592,
+              "ui/ammo.group_selected": 2560,
+              "ui/ammo.group_valid": 2568,
+              "ui/ammo.group_mode": 2576,
+              "ui/ammo.group_active": 18144,
+              "ui/ammo.pending_item": 2580,
+              "ui/ammo.pending_version": 2584
+            }
+          },
+          {
+            "exe_sha256": "12360f808cd3116e4169269e7f8ffd012cdb37ed38956c8dbfebf3bc0bb4bc33",
+            "steam_build": 27093864,
+            "constants": {
+              "ui/ammo.group_stride": 2592,
+              "ui/ammo.group_selected": 2560,
+              "ui/ammo.group_valid": 2568,
+              "ui/ammo.group_mode": 2576,
+              "ui/ammo.group_active": 18144,
+              "ui/ammo.pending_item": 2580,
+              "ui/ammo.pending_version": 2584
+            }
+          },
+          {
+            "exe_sha256": "598f0973a2bc5752f0e9ce1f70a5fccbe1387f9b9a0a19100b8aa80dabdf21d6",
+            "steam_build": 27234833,
+            "constants": {
+              "ui/ammo.group_stride": 2592,
+              "ui/ammo.group_selected": 2560,
+              "ui/ammo.group_valid": 2568,
+              "ui/ammo.group_mode": 2576,
+              "ui/ammo.group_active": 18144,
+              "ui/ammo.pending_item": 2580,
+              "ui/ammo.pending_version": 2584
+            }
+          },
+          {
+            "exe_sha256": "189a2b130a91ebcd87a5735c48e54ec6f6e29f8c91db6d49c3fece672add8478",
+            "steam_build": 27410447,
+            "constants": {
+              "ui/ammo.group_stride": 2592,
+              "ui/ammo.group_selected": 2560,
+              "ui/ammo.group_valid": 2568,
+              "ui/ammo.group_mode": 2576,
+              "ui/ammo.group_active": 18144,
+              "ui/ammo.pending_item": 2580,
+              "ui/ammo.pending_version": 2584
+            }
+          }
+        ],
+        "runtime_requirement": "Measured selector header, row, access, item catalog and client inventory contracts on these images; ammo_builds_test.py checks captures, hook registers, all pick callers and the reveal chain. No client execution claimed."
+      }
+    },
+    "ui.ammo.cursor": {
+      "symbols": [
+        "ui/AmmoSelectAction"
+      ]
+    },
+    "ui.ammo.trace": {
+      "symbols": [
+        "ui/AmmoListDraw"
+      ]
+    },
+    "ui.ammo.reveal": {
+      "symbols": [
+        "ui/AmmoPick",
+        "ui/AmmoCycle",
+        "ui/AmmoCycleReturn",
+        "ui/AmmoSelectReturn",
+        "ui/AmmoEventWishReturn",
+        "ui/AmmoCycleEventCount",
+        "ui/AmmoCycleWatch",
+        "ui/AmmoListRevealRead"
+      ],
+      "constants": [
+        "ui/ammo.groups",
+        "ui/ammo.cycle_count",
+        "ui/ammo.reveal_time"
+      ]
+    },
+    "ui.ammo.catalog": {
+      "symbols": [
+        "@ui/AmmoCatalogAccess",
+        "@ui/AmmoCatalogMap"
+      ],
+      "constants": [
+        "ui/ammo.catalog_registry",
+        "ui/ammo.catalog_map",
+        "ui/ammo.catalog_capacity",
+        "ui/ammo.catalog_count",
+        "ui/ammo.catalog_bits",
+        "ui/ammo.catalog_keys",
+        "ui/ammo.catalog_values",
+        "ui/ammo.catalog_category",
+        "ui/ammo.catalog_subtype",
+        "ui/ammo.catalog_category_base",
+        "ui/ammo.catalog_category_delta",
+        "ui/ammo.catalog_subtype_first",
+        "ui/ammo.catalog_subtype_delta"
+      ]
+    },
+    "ui.ammo.context": {
+      "symbols": [
+        "@ui/AmmoHeldInfo"
+      ],
+      "constants": [
+        "ui/ammo.held_info"
+      ]
+    }
+  }
+}

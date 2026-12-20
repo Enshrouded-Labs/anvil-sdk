@@ -1,0 +1,323 @@
+{
+  "format": 1,
+  "area": "vfx",
+  "capabilities": {
+    "blocks.vfx_registration": {
+      "kind": "managed-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.vfx",
+      "class": 3,
+      "writes": [
+        {
+          "what": "blocks' VFX registered",
+          "at": "native/services/vfx/boot.cpp:910"
+        }
+      ],
+      "evidence": [
+        "native/services/vfx/boot.cpp:910",
+        "native/services/vfx/boot.cpp:1747"
+      ],
+      "confidence": "guess",
+      "note": "blocks' VFX registered into the game's VFX resources at boot"
+    },
+    "caps.vfx.expansion_sites": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "client"
+      ],
+      "producer": "core",
+      "class": 4,
+      "writes": [
+        {
+          "what": "the VFX capacity raised",
+          "at": "sigdb/symbols/client.d/vfx.json:450",
+          "literals": [
+            "sigdb/symbols/client.d/vfx.json:450 expansion sites (see the fragment)"
+          ]
+        }
+      ],
+      "evidence": [
+        "sigdb/symbols/client.d/vfx.json:450"
+      ],
+      "confidence": "guess",
+      "note": "sites of the VFX capacity expansion (dev29 17a); no Kiln code names the feature row"
+    },
+    "kiln.vfx": {
+      "kind": "service",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.vfx",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "vfx.play"
+        ]
+      },
+      "writes": [
+        {
+          "what": "see vfx.play",
+          "via": [
+            "vfx/CreateInstance"
+          ],
+          "at": "native/services/vfx/game.cpp:535-563"
+        }
+      ],
+      "evidence": [
+        "native/core/abi/services/kiln_vfx.h:36"
+      ],
+      "confidence": "guess",
+      "note": "VFX play, registration and budget (see the rows)"
+    },
+    "screen.relay": {
+      "kind": "managed-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "managed",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "kiln.net"
+        ]
+      },
+      "evidence": [
+        "managed/services/Kiln.Vfx/VfxCapabilities.cs:18"
+      ],
+      "confidence": "guess",
+      "note": "screen effects relayed over Kiln's channel"
+    },
+    "vfx.budget": {
+      "kind": "managed-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.vfx",
+      "class": 1,
+      "inputs": {
+        "literals": [
+          "native/services/vfx/game.cpp:510-511 count limit is the u32 right before the map's count ([map+0x54] vs [map+0x50])"
+        ]
+      },
+      "evidence": [
+        "native/services/vfx/boot.cpp:909",
+        "native/services/vfx/boot.cpp:1746",
+        "native/services/vfx/game.cpp:510-512"
+      ],
+      "confidence": "guess",
+      "note": "the VFX resource budget read (count limit and state byte)"
+    },
+    "vfx.guard": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "client"
+      ],
+      "producer": "core",
+      "class": 3,
+      "hooks": [
+        {
+          "symbol": "vfx/CreateInstance",
+          "mode": "steer",
+          "at": "native/services/vfx/game.cpp:527"
+        }
+      ],
+      "writes": [
+        {
+          "what": "VfxCreateInstance refused (handle 0) for a GUID the VFX map does not have, so VfxResolve never aborts the game",
+          "via": [
+            "vfx/CreateInstance",
+            "vfx/Resolve"
+          ],
+          "constants": [
+            "vfx/scene.sys",
+            "vfx/map.bits",
+            "vfx/map.cap",
+            "vfx/map.count",
+            "vfx/map.keys"
+          ],
+          "at": "native/services/vfx/game.cpp:243-257"
+        }
+      ],
+      "api": [
+        "Vfx.Play"
+      ],
+      "evidence": [
+        "native/services/vfx/game.cpp:243-257",
+        "native/services/vfx/game.cpp:498-534"
+      ],
+      "confidence": "checked",
+      "note": "the guard looks the GUID up in the scene system's map (reads) and answers 0 instead of calling the game for an unknown one"
+    },
+    "vfx.model_particle_motion": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.vfx",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "vfx.model_particles"
+        ]
+      },
+      "writes": [
+        {
+          "what": "kiln_model turns each model about its spin axis and carries it on an orbit round its simulated position before it appends the record",
+          "at": "native/services/vfx/shaders/kiln_model.hlsl:204-210"
+        }
+      ],
+      "api": [
+        "ParticleBlock.SpinAxis",
+        "ParticleBlock.Orbit",
+        "ParticleOrbit"
+      ],
+      "evidence": [
+        "native/services/vfx/cook/define.cpp:487-515",
+        "native/services/vfx/shaders/test/test_model_particle.py:1"
+      ],
+      "confidence": "guess",
+      "note": "the same module as vfx.model_particles; the transform order and right-hand rule are proved on the CPU harness only"
+    },
+    "vfx.model_particles": {
+      "kind": "service-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "kiln.vfx",
+      "class": 3,
+      "inputs": {
+        "capabilities": [
+          "blocks.vfx_registration",
+          "visuals.model_ref"
+        ]
+      },
+      "writes": [
+        {
+          "what": "a Kiln VFX particle entry runs kiln_model, which appends keen::RenderInstanceData records to the VFX update's model-instance list (set 1 bindings 24-26) and the previous-transform hash map (37, 43-45), as the vanilla model modules do",
+          "at": "native/services/vfx/shaders/kiln_model.hlsl:69-129"
+        },
+        {
+          "what": "the VfxResource names the model through a `models` patch point (VfxModelPatchPoint at 0x3c), the game's own model-particle route; never a null GUID",
+          "at": "native/services/vfx/cook/build.cpp:424-433"
+        }
+      ],
+      "api": [
+        "ParticleBlock.Model",
+        "ParticleBlock.FallbackTexture"
+      ],
+      "evidence": [
+        "native/services/vfx/cook/pack.cpp:344-367",
+        "native/services/vfx/model_particle.cpp:98",
+        "native/services/vfx/model_particle.cpp:230-239",
+        "native/services/vfx/tests/test_model_particle.cpp:1",
+        "native/services/vfx/shaders/test/test_model_particle.py:1"
+      ],
+      "confidence": "guess",
+      "note": "Static evidence from the vanilla DrawModel module on client 27234833 and CPU tests only. The client registers a sprite at boot when a rigid model is unavailable. A model learned through kiln.internal.model_ref while a world runs draws from the next start."
+    },
+    "vfx.move": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "client"
+      ],
+      "producer": "kiln.vfx",
+      "class": 3,
+      "confidence": "checked",
+      "inputs": {
+        "capabilities": [
+          "vfx.play"
+        ]
+      },
+      "writes": [
+        {
+          "what": "a live VFX instance of Kiln's own (played at a position) moved with the game's VfxSetTransform on the VFX scene",
+          "via": [
+            "vfx/SetTransform"
+          ],
+          "constants": [
+            "vfx/fxc.render",
+            "vfx/render.holder",
+            "vfx/holder.scene"
+          ],
+          "at": "native/services/vfx/game.cpp:400-404"
+        }
+      ],
+      "api": [
+        "Vfx.Move",
+        "Vfx.MoveAvailable"
+      ],
+      "evidence": [
+        "sigdb/symbols/client.d/vfx.json:262",
+        "native/services/vfx/game.cpp:551-554",
+        "native/services/vfx/core.cpp:323-329",
+        "native/services/vfx/core.cpp:713-733"
+      ],
+      "note": "Pattern from Radiance 1.2.0 (Greeneye0, MIT; its FxMove). Only Kiln's own instances, read from the FxController entry of a live play (vfx.play's lookup), are moved; a stale handle is a no-op in the game."
+    },
+    "vfx.play": {
+      "kind": "sigdb-feature",
+      "sides": [
+        "client"
+      ],
+      "producer": "core",
+      "class": 3,
+      "hooks": [
+        {
+          "symbol": "vfx/FxStart",
+          "mode": "steer",
+          "at": "native/services/vfx/game.cpp:556"
+        },
+        {
+          "symbol": "vfx/FxUpdate",
+          "mode": "steer",
+          "at": "native/services/vfx/game.cpp:557"
+        }
+      ],
+      "writes": [
+        {
+          "what": "Kiln's VFX instances created and driven",
+          "via": [
+            "vfx/CreateInstance",
+            "vfx/FxStart",
+            "vfx/FxUpdate"
+          ],
+          "at": "native/services/vfx/game.cpp:535-563"
+        }
+      ],
+      "evidence": [
+        "native/services/vfx/game.cpp:535",
+        "native/services/vfx/game.cpp:552-558",
+        "managed/services/Kiln.Vfx/VfxSlots.cs:22"
+      ],
+      "confidence": "guess",
+      "note": "VFX instances created and their start/update driven by Kiln; managed attachments resolve the receiving client's slot by name through kiln.types, with no numeric fallback. These wrapper enum checks are per request/program, not prerequisites of this broad feature; a missing name must not hold unrelated playback, screens or block products."
+    },
+    "vfx.relay": {
+      "kind": "managed-row",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "producer": "managed",
+      "class": 1,
+      "inputs": {
+        "capabilities": [
+          "kiln.net"
+        ]
+      },
+      "evidence": [
+        "managed/services/Kiln.Vfx/VfxCapabilities.cs:14"
+      ],
+      "confidence": "guess",
+      "note": "VFX requests relayed over Kiln's channel"
+    }
+  }
+}
