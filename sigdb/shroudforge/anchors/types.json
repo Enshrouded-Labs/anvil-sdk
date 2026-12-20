@@ -207,7 +207,7 @@
       "not_compared": {
         "one field id at +0, an inline uint32 of size 4": "the catalog has it on every checked build (read by hand); the check compares only the name and size"
       },
-      "comment": "ShroudForge requires a struct of size 4 with exactly one field, id at +0, an inline uint32 of size 4 (impact/mod.rs:63-77). The catalog has size 4 and the one field id at +0 of type keen::uint32 (size 4) on every checked build; the check compares only the size."
+      "comment": "ShroudForge requires a struct of size 4 with exactly one field, id at +0, an inline uint32 of size 4 (lua/ingame/impact/mod.rs:63-77). The catalog has size 4 and the one field id at +0 of type keen::uint32 (size 4) on every checked build; the check compares only the size."
     },
     "sf:server:code.refl.keen::ecs::EntityId": {
       "kind": "data",
@@ -221,7 +221,7 @@
       "not_compared": {
         "one field id at +0, an inline uint32 of size 4": "the catalog has it on every checked build (read by hand); the check compares only the name and size"
       },
-      "comment": "ShroudForge requires a struct of size 4 with exactly one field, id at +0, an inline uint32 of size 4 (impact/mod.rs:63-77). The catalog has size 4 and the one field id at +0 of type keen::uint32 (size 4) on every checked build; the check compares only the size."
+      "comment": "ShroudForge requires a struct of size 4 with exactly one field, id at +0, an inline uint32 of size 4 (lua/ingame/impact/mod.rs:63-77). The catalog has size 4 and the one field id at +0 of type keen::uint32 (size 4) on every checked build; the check compares only the size."
     },
     "sf:client:code.refl.keen::ecs::Component": {
       "kind": "data",
