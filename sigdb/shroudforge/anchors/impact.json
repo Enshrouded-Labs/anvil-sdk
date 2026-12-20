@@ -562,5 +562,8 @@
       "comment": "sf-rule: the game's one registration of the name destroyEntity with 1 argument (ShroudForge reads the same record from the operation table by name at runtime). The pattern finds the registration by its name length, name hash and argument count. This is a stand-in: the value is the callback the game's registration call passes, while ShroudForge reads the callback from the registered record at runtime; that they are the same is not proven offline."
     }
   },
-  "not_added": {}
+  "not_added": {
+    "sf:client:code.impact.system_service": "A heap object: the impact::ImpactSystem named DI service payload, which ShroudForge finds by name at runtime. It has no address or value in the executable. The operation table it holds is added as code.impact.operation_table.*.",
+    "sf:server:code.impact.system_service": "A heap object: the impact::ImpactSystem named DI service payload, which ShroudForge finds by name at runtime. It has no address or value in the executable. The operation table it holds is added as code.impact.operation_table.*."
+  }
 }

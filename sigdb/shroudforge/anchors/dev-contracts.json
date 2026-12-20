@@ -210,5 +210,10 @@
       "comment": "Captured in the quantity-decrement helper: mov [rax+r13+4],ebx after the writable accessor (and the cmp before it). The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced. Whether this helper is the one ShroudForge's inspector selects is therefore not proven beyond that shape."
     }
   },
-  "not_added": {}
+  "not_added": {
+    "sf:client:resourceLayout.itemIdMap.headerSize": "Already in sigdb: every engine profile has /resourceLayout/itemIdMap/headerSize = 96. Nothing to add here.",
+    "sf:server:resourceLayout.itemIdMap.headerSize": "Already in sigdb: every engine profile has /resourceLayout/itemIdMap/headerSize = 96. Nothing to add here.",
+    "sf:client:resourceLayout.map.headerSize": "Already in sigdb: every engine profile has /resourceLayout/map/headerSize = 24. Nothing to add here.",
+    "sf:server:resourceLayout.map.headerSize": "Already in sigdb: every engine profile has /resourceLayout/map/headerSize = 24. Nothing to add here."
+  }
 }
