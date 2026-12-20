@@ -32,7 +32,7 @@ two readers. Matching files alone tell us nothing about a live game session.
 | [`symbols/`](../sigdb/symbols/) | Named definitions, constants and feature requirements. [How Kiln combines client and server definitions](kiln/sigport.md). |
 | [`builds/`](../sigdb/builds/README.md) | Per-executable results, holds and evidence levels. [How Kiln ships updates](kiln/build-packs.md). |
 | [`engine/`](../sigdb/engine/README.md) | ShroudForge-format layouts, image identity, origin and validation history. |
-| [`shroudforge/`](../sigdb/shroudforge/README.md) | ShroudForge's other anchors as `sf/` definitions, with results for each executable and ShroudForge's own values. |
+| [`shroudforge/`](../sigdb/shroudforge/README.md) | ShroudForge's other anchors: 202 added as `sf/` definitions, with results for each executable and ShroudForge's own values, and 69 not added, with reasons. |
 | [`types/`](../sigdb/types/), [`typealias/`](../sigdb/typealias/), [`programs/`](../sigdb/programs/) | Types, aliases and ECS program catalogs for specific executables. |
 | [`capabilities/`](../sigdb/capabilities/README.md) | Kiln's dependency descriptions. [How to interpret them](kiln/services/caps.md). |
 | [`mods/`](../sigdb/mods/), [`foreign/`](../sigdb/foreign/), [`evidence/`](../sigdb/evidence/) | Mod-specific definitions, compatibility references and historical measurements. |
@@ -54,7 +54,8 @@ python3 tools/check_sigdb.py
 The check parses every JSON file, rejects duplicate keys, follows symbol
 overlays and compares profile and catalog identities with their build records.
 It also compares the [ShroudForge signatures](../sigdb/shroudforge/README.md)
-with their results and with ShroudForge's own values.
+with their results and with ShroudForge's own values, and counts the anchors
+that compare only part of what ShroudForge defines.
 Individual loaders still need to verify the reported behavior on the target
 build. A Kiln `verified` flag records Kiln's results only.
 

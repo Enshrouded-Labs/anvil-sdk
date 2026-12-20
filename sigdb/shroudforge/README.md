@@ -7,6 +7,24 @@ confirm a site. The [engine profiles](../engine/README.md) already carry many of
 ShroudForge's anchors as per-build fields. Most of the rest are compiled into
 ShroudForge's native code or found at runtime.
 
+This area accounts for 271 of them: 202 are added and 69 are listed as not added, each
+with its reason. 55 of the 202 compare only part of what ShroudForge defines for the
+anchor; the parts not compared are listed (see [Partial comparisons](#partial-comparisons)).
+
+| Area file | Added, all compared | Added, fields not compared | Not added |
+| --- | --- | --- | --- |
+| `dev-contracts` | 12 | 2 | 0 |
+| `ecs-registry` | 32 | 10 | 16 |
+| `ecs-services` | 30 | 10 | 6 |
+| `game-flow` (client) | 4 | 1 | 0 |
+| `impact` | 14 | 10 | 0 |
+| `main-menu` (client) | 13 | 2 | 1 |
+| `patches` | 2 | 0 | 0 |
+| `spawn` | 8 | 6 | 0 |
+| `types` | 16 | 14 | 20 |
+| `voxels` | 16 | 0 | 26 |
+| All | 147 | 55 | 69 |
+
 The files here use the [symbol format](../../docs/kiln/sigport.md) of `sigdb/symbols/`.
 They stay apart from Kiln's definitions, so each exporter selects them explicitly.
 Neither exporter reads them today.
@@ -24,7 +42,9 @@ the check rejects it in `sigdb/symbols/`. The part after the prefix follows Shro
 own identifier, for example `sf/voxel.storage.dirty` for ShroudForge's
 `code.voxel.storage.dirty`. The anchor ID keeps ShroudForge's spelling and side:
 `sf:<side>:<identifier>`. A probe or helper symbol that represents no anchor starts with its file's
-area, such as `@sf/voxels.DirtyCommitFlag` in `voxels.json`.
+area, such as `@sf/voxels.DirtyCommitFlag` in `voxels.json`. An anchor that has several
+values has one name per value. Every name an anchor lists, probes included, must resolve
+on every executable the anchor is checked on.
 
 ## Kinds of anchors
 
@@ -38,8 +58,12 @@ area, such as `@sf/voxels.DirtyCommitFlag` in `voxels.json`.
 
 A constant with a fixed `value` is allowed only when an instruction in a probe of the same
 file implies the value without a displacement to capture. Examples include a zero offset
-(`[rcx]`) or an index scale. The comment names that probe. The anchor's
-`expect_from` is still `sf-source` with ShroudForge's value.
+(`[rcx]`), an index scale or a size that only a `lea` scale expresses. The bytes that imply
+the value are literal in the probe's pattern, and the constant's comment begins
+`pinned by @sf/<probe>:`. The resolver reports a fixed value even when its probe matches
+nothing, so the check requires that probe to resolve on every executable the anchor is
+checked on, whether or not the anchor lists it. A fixed value must be an anchor's name.
+The anchor's `expect_from` is still `sf-source` with ShroudForge's value.
 
 ## Acceptance
 
@@ -51,9 +75,41 @@ for each of those builds. ShroudForge's value comes from one of three sources:
 - `sf-profile`: a field in ShroudForge's profile for each build
 - `sf-rule`: ShroudForge's own search rule, applied statically to each executable
 
-Anchors that fail are listed under `not_added` with the reason. `python3 tools/check_sigdb.py`
+Anchors that fail are listed under `not_added` with the reason. So is an anchor for which
+nothing of ShroudForge's own value can be compared, for example a type ShroudForge names only
+by an address in a build this database does not carry. `python3 tools/check_sigdb.py`
 checks all of this offline: names, prefixes, results for every supported build, the
-definitions each results file was made from, values, witness bytes and type catalog entries.
+definitions each results file was made from, values, witness bytes, type catalog entries
+and the probes of fixed values. Its last line counts the anchors added, those of them with
+fields not compared, and those not added. The check's own tests:
+
+```sh
+python3 -B tools/test_check_shroudforge.py
+```
+
+## Partial comparisons
+
+An anchor counts as added only if the value that defines it in ShroudForge is compared
+and equal on every checked executable. Compared means a resolved name whose value equals
+ShroudForge's (`expect`), the bytes at a resolved address (`witness`), or the type
+catalog's entry by name and size (`type`).
+
+Where ShroudForge defines further fields for the anchor that are not compared, the anchor
+lists each of them under `not_compared` with the reason:
+
+```json
+"not_compared": {
+  "size 56": "no instruction of the two callbacks holds it",
+  "variable count at +8": "no instruction of the two callbacks reads it"
+}
+```
+
+Typical reasons: no instruction holds the value; the value is a literal byte of a pattern,
+so the probe must match it, but it is not captured and compared as a value; the offset
+agrees but the game accesses a different width; ShroudForge checks a live value at runtime;
+or the type check compares only a type's name and size, not the fields ShroudForge reads by
+name. A note in the anchor's `comment` says where a meaning is our reading of the code
+rather than something the executable shows.
 
 ## Regenerate the results
 
