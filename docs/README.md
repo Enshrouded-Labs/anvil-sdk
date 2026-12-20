@@ -32,7 +32,7 @@ two readers. Matching files alone tell us nothing about a live game session.
 | [`symbols/`](../sigdb/symbols/) | Named definitions, constants and feature requirements. [How Kiln combines client and server definitions](kiln/sigport.md). |
 | [`builds/`](../sigdb/builds/README.md) | Per-executable results, holds and evidence levels. [How Kiln ships updates](kiln/build-packs.md). |
 | [`engine/`](../sigdb/engine/README.md) | ShroudForge-format layouts, image identity, origin and validation history. |
-| [`shroudforge/`](../sigdb/shroudforge/README.md) | ShroudForge's other anchors: 202 added as `sf/` definitions, with results for each executable and ShroudForge's own values, and 69 not added, with reasons. |
+| [`shroudforge/`](../sigdb/shroudforge/README.md) | ShroudForge's other anchors: 204 added as `sf/` definitions, with results for each executable and ShroudForge's own values, and 87 not added, with reasons. |
 | [`types/`](../sigdb/types/), [`typealias/`](../sigdb/typealias/), [`programs/`](../sigdb/programs/) | Types, aliases and ECS program catalogs for specific executables. |
 | [`capabilities/`](../sigdb/capabilities/README.md) | Kiln's dependency descriptions. [How to interpret them](kiln/services/caps.md). |
 | [`mods/`](../sigdb/mods/), [`foreign/`](../sigdb/foreign/), [`evidence/`](../sigdb/evidence/) | Mod-specific definitions, compatibility references and historical measurements. |

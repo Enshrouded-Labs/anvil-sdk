@@ -7,27 +7,32 @@ confirm a site. The [engine profiles](../engine/README.md) already carry many of
 ShroudForge's anchors as per-build fields. Most of the rest are compiled into
 ShroudForge's native code or found at runtime.
 
-This area accounts for 271 of them: 202 are added and 69 are listed as not added, each
-with its reason. 55 of the 202 compare only part of what ShroudForge defines for the
-anchor; the parts not compared are listed (see [Partial comparisons](#partial-comparisons)).
+This area accounts for the 291 that no other part of the database described: 204 are added
+and 87 are listed as not added, each with its reason. 63 of the 204 compare only part of what
+ShroudForge defines for the anchor; the parts not compared are listed (see
+[Partial comparisons](#partial-comparisons)). Six of the 87 are already in the engine
+profiles under another name. Anchors ShroudForge has only for builds this database does not
+carry (the legacy KFC3 profiles and hard-coded addresses of older builds) are not listed.
 
 | Area file | Added, all compared | Added, fields not compared | Not added |
 | --- | --- | --- | --- |
-| `dev-contracts` | 12 | 2 | 0 |
-| `ecs-registry` | 32 | 10 | 16 |
-| `ecs-services` | 30 | 10 | 6 |
+| `dev-contracts` | 12 | 2 | 4 |
+| `ecs-registry` | 32 | 10 | 18 |
+| `ecs-services` | 30 | 10 | 14 |
 | `game-flow` (client) | 4 | 1 | 0 |
-| `impact` | 14 | 10 | 0 |
-| `main-menu` (client) | 13 | 2 | 1 |
+| `impact` | 10 | 16 | 2 |
+| `main-menu` (client) | 12 | 3 | 1 |
 | `patches` | 2 | 0 | 0 |
 | `spawn` | 8 | 6 | 0 |
-| `types` | 16 | 14 | 20 |
+| `types` | 15 | 15 | 22 |
 | `voxels` | 16 | 0 | 26 |
-| All | 147 | 55 | 69 |
+| All | 141 | 63 | 87 |
 
 The files here use the [symbol format](../../docs/kiln/sigport.md) of `sigdb/symbols/`.
 They stay apart from Kiln's definitions, so each exporter selects them explicitly.
-Neither exporter reads them today.
+Neither exporter selects them today. The Kiln export's `sigdbSha256` and pack IDs are a
+digest of every file under `sigdb/`, so a change here changes those values, though no
+content from this directory enters either export.
 
 | Path | Contents |
 | --- | --- |
@@ -75,12 +80,13 @@ for each of those builds. ShroudForge's value comes from one of three sources:
 - `sf-profile`: a field in ShroudForge's profile for each build
 - `sf-rule`: ShroudForge's own search rule, applied statically to each executable
 
-Anchors that fail are listed under `not_added` with the reason. So is an anchor for which
-nothing of ShroudForge's own value can be compared, for example a type ShroudForge names only
-by an address in a build this database does not carry. `python3 tools/check_sigdb.py`
-checks all of this offline: names, prefixes, results for every supported build, the
-definitions each results file was made from, values, witness bytes, type catalog entries
-and the probes of fixed values. Its last line counts the anchors added, those of them with
+Anchors that fail, or that have nothing in the executables to compare, such as a heap
+object ShroudForge finds at runtime, are listed under `not_added` with the reason. So is an
+anchor for which nothing of ShroudForge's own value can be compared, for example a type
+ShroudForge names only by an address in a build this database does not carry.
+`python3 tools/check_sigdb.py` checks all of this offline: names, prefixes, pattern syntax,
+results for every supported build, the definitions each results file was made from, values,
+witness bytes, type catalog entries, the probes of fixed values and the source citations. Its last line counts the anchors added, those of them with
 fields not compared, and those not added. The check's own tests:
 
 ```sh
@@ -113,8 +119,9 @@ rather than something the executable shows.
 
 ## Regenerate the results
 
-You need the executables and a Kiln checkout with the pinned `tools/sigport/`. The
-[workflow's checkout](../../.github/workflows/shroudforge-profiles.yml) works.
+You need the executables and a Kiln checkout with the pinned `tools/sigport/`, such as
+the `../kiln-input` checkout in [the import guide](../../docs/kiln/import.md) or the
+[workflow's](../../.github/workflows/shroudforge-profiles.yml) `kiln-upstream`.
 
 ```sh
 python3 tools/resolve_shroudforge.py ../kiln-input path/to/enshrouded.exe path/to/enshrouded_server.exe ...
