@@ -1,0 +1,397 @@
+{
+  "format": 1,
+  "comment": "Reflected types and registered components ShroudForge looks up by name. Each anchor is checked against Kiln's type catalog (sigdb/types/<side>/<sha256>.json) of every build it is checked on: exactly one entry of that qualified name, and the size where ShroudForge checks one.",
+  "source": "bonsaibauer/shroudforge 1ecdb80e7106a1cfe0c29bcc4f3e62a6a7b219a4 (MIT, licenses/ShroudForge-LICENSE.txt)",
+  "anchors": {
+    "sf:client:code.ecs.component.CurrentTransform.layout": {
+      "kind": "layout",
+      "what": "keen::ecs::CurrentTransform layout (0x38 bytes): position int64[3] Q32.32 +0, rotation float[4] +24, scale float[3] +40",
+      "sf": "modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:696-706; modules/game-runtime/native/building/building_request_state.h:14; modules/game-runtime/native/ecs/query_entities_in_bounds.cpp:37; modules/game-runtime/native/ecs/read_building_prop.cpp:27,64; modules/game-runtime/native/ecs/query_building_props.cpp:95,181",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::ecs::CurrentTransform",
+        "size": "0x38"
+      },
+      "comment": "ShroudForge's transform layout: 0x38 bytes, int64[3] position at +0, float[4] rotation at +24, float[3] scale at +40, which it checks as the component's size. The catalog of every checked build has size 56 and one field transform (keen::WorldTransform at +0, 56 bytes: position keen::WorldPosition of three sint64 at +0, orientation keen::Quaternion at +24, scale keen::float3 at +40). The field offsets agree with ShroudForge on all 11 catalogs; the check compares only the size."
+    },
+    "sf:server:code.ecs.component.CurrentTransform.layout": {
+      "kind": "layout",
+      "what": "keen::ecs::CurrentTransform layout (0x38 bytes): position int64[3] Q32.32 +0, rotation float[4] +24, scale float[3] +40",
+      "sf": "modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:696-706; modules/game-runtime/native/building/building_request_state.h:14; modules/game-runtime/native/ecs/query_entities_in_bounds.cpp:37; modules/game-runtime/native/ecs/read_building_prop.cpp:27,64; modules/game-runtime/native/ecs/query_building_props.cpp:95,181",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "type": {
+        "qualifiedName": "keen::ecs::CurrentTransform",
+        "size": "0x38"
+      },
+      "comment": "ShroudForge's transform layout: 0x38 bytes, int64[3] position at +0, float[4] rotation at +24, float[3] scale at +40, which it checks as the component's size. The catalog of every checked build has size 56 and one field transform (keen::WorldTransform at +0, 56 bytes: position keen::WorldPosition of three sint64 at +0, orientation keen::Quaternion at +24, scale keen::float3 at +40). The field offsets agree with ShroudForge on all 11 catalogs; the check compares only the size."
+    },
+    "sf:client:code.ecs.component.CurrentTransform": {
+      "kind": "data",
+      "what": "Registered ECS component keen::ecs::CurrentTransform (found by name in the ComponentRegistry, size must be 56 bytes)",
+      "sf": "modules/game-runtime/native/ecs/query_building_props.cpp:95,181; modules/game-runtime/native/ecs/read_building_prop.cpp:64; modules/game-runtime/native/ecs/set_building_prop_scale.cpp:4; modules/game-runtime/native/ecs/query_entities_in_bounds.cpp:15,75; modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:489,773; dev/profiles/capture/find_live_type_references.cpp:15-21",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::ecs::CurrentTransform",
+        "size": "0x38"
+      },
+      "comment": "ShroudForge requires the registered component's size to be 0x38 (query_building_props.cpp:95,181, read_building_prop.cpp:64) and writes it as 56 into the spawn command (submit_building_prop_spawn.cpp:93). The catalog has 56 on every checked build."
+    },
+    "sf:server:code.ecs.component.CurrentTransform": {
+      "kind": "data",
+      "what": "Registered ECS component keen::ecs::CurrentTransform (found by name in the ComponentRegistry, size must be 56 bytes)",
+      "sf": "modules/game-runtime/native/ecs/query_building_props.cpp:95,181; modules/game-runtime/native/ecs/read_building_prop.cpp:64; modules/game-runtime/native/ecs/set_building_prop_scale.cpp:4; modules/game-runtime/native/ecs/query_entities_in_bounds.cpp:15,75; modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:489,773; dev/profiles/capture/find_live_type_references.cpp:15-21",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "type": {
+        "qualifiedName": "keen::ecs::CurrentTransform",
+        "size": "0x38"
+      },
+      "comment": "ShroudForge requires the registered component's size to be 0x38 (query_building_props.cpp:95,181, read_building_prop.cpp:64) and writes it as 56 into the spawn command (submit_building_prop_spawn.cpp:93). The catalog has 56 on every checked build."
+    },
+    "sf:client:code.ecs.component.UsedItem": {
+      "kind": "data",
+      "what": "Registered ECS component keen::ecs::UsedItem (found by name in the ComponentRegistry, size must be 4 bytes)",
+      "sf": "modules/game-runtime/native/ecs/query_building_props.cpp:96,182; modules/game-runtime/native/ecs/read_building_prop.cpp:65; modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:489,781",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::ecs::UsedItem",
+        "size": "0x4"
+      },
+      "comment": "ShroudForge requires the registered component's size to be 4 (query_building_props.cpp:96,182, read_building_prop.cpp:65). The catalog has 4 on every checked build."
+    },
+    "sf:server:code.ecs.component.UsedItem": {
+      "kind": "data",
+      "what": "Registered ECS component keen::ecs::UsedItem (found by name in the ComponentRegistry, size must be 4 bytes)",
+      "sf": "modules/game-runtime/native/ecs/query_building_props.cpp:96,182; modules/game-runtime/native/ecs/read_building_prop.cpp:65; modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:489,781",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "type": {
+        "qualifiedName": "keen::ecs::UsedItem",
+        "size": "0x4"
+      },
+      "comment": "ShroudForge requires the registered component's size to be 4 (query_building_props.cpp:96,182, read_building_prop.cpp:65). The catalog has 4 on every checked build."
+    },
+    "sf:client:code.ecs.component.DisableRandomLootOnDestroy": {
+      "kind": "data",
+      "what": "Registered ECS component keen::ecs::DisableRandomLootOnDestroy (found by name in the ComponentRegistry, size must be 1 bytes)",
+      "sf": "modules/game-runtime/native/building/spawn_building_prop.cpp:54; modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:489,779; modules/game-runtime/native/ecs/read_entity_components.cpp:18-19",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::ecs::DisableRandomLootOnDestroy",
+        "size": "0x1"
+      },
+      "comment": "ShroudForge reads it with a 1-byte buffer, and its read requires the component's size to equal the buffer size (read_entity_components.cpp:18-19); the spawn command contract carries size 1 too (submit_building_prop_spawn.cpp:120-122). The catalog has 1 on every checked build."
+    },
+    "sf:server:code.ecs.component.DisableRandomLootOnDestroy": {
+      "kind": "data",
+      "what": "Registered ECS component keen::ecs::DisableRandomLootOnDestroy (found by name in the ComponentRegistry, size must be 1 bytes)",
+      "sf": "modules/game-runtime/native/building/spawn_building_prop.cpp:54; modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:489,779; modules/game-runtime/native/ecs/read_entity_components.cpp:18-19",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "type": {
+        "qualifiedName": "keen::ecs::DisableRandomLootOnDestroy",
+        "size": "0x1"
+      },
+      "comment": "ShroudForge reads it with a 1-byte buffer, and its read requires the component's size to equal the buffer size (read_entity_components.cpp:18-19); the spawn command contract carries size 1 too (submit_building_prop_spawn.cpp:120-122). The catalog has 1 on every checked build."
+    },
+    "sf:client:code.ecs.component.CollisionFeedbackMaterialComponent": {
+      "kind": "data",
+      "what": "Registered ECS component keen::ecs::CollisionFeedbackMaterialComponent (found by name in the ComponentRegistry)",
+      "sf": "modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:187,489-491",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::ecs::CollisionFeedbackMaterialComponent",
+        "size": "0x2c"
+      },
+      "comment": "ShroudForge's instruction contract for the spawn helper stores this component's tag with size 44 (submit_building_prop_spawn.cpp:187-189, the same {tag, data, size} shape as CurrentTransform 56, DisableRandomLootOnDestroy 1 and UsedItem 4 at lines 90-93, 120-122 and 151-153). The catalog has 44 on every checked build."
+    },
+    "sf:server:code.ecs.component.CollisionFeedbackMaterialComponent": {
+      "kind": "data",
+      "what": "Registered ECS component keen::ecs::CollisionFeedbackMaterialComponent (found by name in the ComponentRegistry)",
+      "sf": "modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:187,489-491",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "type": {
+        "qualifiedName": "keen::ecs::CollisionFeedbackMaterialComponent",
+        "size": "0x2c"
+      },
+      "comment": "ShroudForge's instruction contract for the spawn helper stores this component's tag with size 44 (submit_building_prop_spawn.cpp:187-189, the same {tag, data, size} shape as CurrentTransform 56, DisableRandomLootOnDestroy 1 and UsedItem 4 at lines 90-93, 120-122 and 151-153). The catalog has 44 on every checked build."
+    },
+    "sf:client:code.ecs.component.ClientPlayerInput": {
+      "kind": "data",
+      "what": "Registered ECS component keen::ecs::ClientPlayerInput (found by name in the ComponentRegistry)",
+      "sf": "modules/game-runtime/native/player-input/read_local_cursor_input.cpp:16; modules/game-runtime/native/player-input/apply_building_input.cpp:129; modules/mod-runtime/lua/ingame/player_input/read_building_cursor.rs:140-330",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::ecs::ClientPlayerInput"
+      },
+      "comment": "No size is compared: ShroudForge takes this component's size from the reflected type at runtime and requires the registry entry to match it (read_local_cursor_input.cpp:61-90). The catalog's size differs per build: 1536 on client 26430625, 1544 on client 27054636, 27063612, 27093864, 27234833 and 27410447. ShroudForge's read-only proof game_inspection/checks/verify_building_input_layout.py:22 expects 1392 for the one older build of its profile; that is none of the builds checked here."
+    },
+    "sf:client:code.ecs.component.ClientCycleInventoryStock": {
+      "kind": "data",
+      "what": "Registered ECS component keen::ecs::ClientCycleInventoryStock (found by name in the ComponentRegistry)",
+      "sf": "modules/game-runtime/native/player-input/read_local_cursor_input.cpp:17",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::ecs::ClientCycleInventoryStock"
+      },
+      "comment": "Looked up by name as the local player's marker; ShroudForge takes its size from the registry (read_local_cursor_input.cpp:81-84) and checks none. The catalog has size 4 on every checked build."
+    },
+    "sf:client:code.dev.type.Flying": {
+      "kind": "data",
+      "what": "Reflected type descriptor of keen::ecs::Flying (hard-coded RVA 0x17b9120 for an unstated build)",
+      "sf": "dev/profiles/capture/find_live_type_references.cpp:15-21",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::ecs::Flying"
+      },
+      "comment": "ShroudForge's dev tool names this descriptor by a hard-coded RVA (0x17b9120) of a build it does not state. That RVA holds no pointer to the name on any of the 11 executables here, so only the name is compared. The catalog has size 176 on every checked build; ShroudForge checks no size."
+    },
+    "sf:server:code.dev.type.Flying": {
+      "kind": "data",
+      "what": "Reflected type descriptor of keen::ecs::Flying (hard-coded RVA 0x17b9120 for an unstated build)",
+      "sf": "dev/profiles/capture/find_live_type_references.cpp:15-21",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "type": {
+        "qualifiedName": "keen::ecs::Flying"
+      },
+      "comment": "ShroudForge's dev tool names this descriptor by a hard-coded RVA (0x17b9120) of a build it does not state. That RVA holds no pointer to the name on any of the 11 executables here, so only the name is compared. The catalog has size 176 on every checked build; ShroudForge checks no size."
+    },
+    "sf:client:code.dev.type.Inventory": {
+      "kind": "data",
+      "what": "Reflected type descriptor of keen::ecs::Inventory (hard-coded RVA 0x17e9b40 for an unstated build)",
+      "sf": "dev/profiles/capture/find_live_type_references.cpp:15-21; modules/runtime-diagnostics/diagnostics-jobs/game_inspection/capture/capture_factory_state.py:75-79,103-104",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::ecs::Inventory",
+        "size": "0x60"
+      },
+      "comment": "ShroudForge's dev tool names this descriptor by a hard-coded RVA (0x17e9b40) of a build it does not state. That RVA holds no pointer to the name on any of the 11 executables here, so it is not compared. The size is ShroudForge's: its factory capture refuses an Inventory component that is not 96 bytes (capture_factory_state.py:78,104). The catalog has 96 on every checked build."
+    },
+    "sf:server:code.dev.type.Inventory": {
+      "kind": "data",
+      "what": "Reflected type descriptor of keen::ecs::Inventory (hard-coded RVA 0x17e9b40 for an unstated build)",
+      "sf": "dev/profiles/capture/find_live_type_references.cpp:15-21; modules/runtime-diagnostics/diagnostics-jobs/game_inspection/capture/capture_factory_state.py:75-79,103-104",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "type": {
+        "qualifiedName": "keen::ecs::Inventory",
+        "size": "0x60"
+      },
+      "comment": "ShroudForge's dev tool names this descriptor by a hard-coded RVA (0x17e9b40) of a build it does not state. That RVA holds no pointer to the name on any of the 11 executables here, so it is not compared. The size is ShroudForge's: its factory capture refuses an Inventory component that is not 96 bytes (capture_factory_state.py:78,104). The catalog has 96 on every checked build."
+    },
+    "sf:client:code.dev.type.StaminaDepletion": {
+      "kind": "data",
+      "what": "Reflected type descriptor of keen::ecs::StaminaDepletion (hard-coded RVA 0x17a58e0 for an unstated build)",
+      "sf": "dev/profiles/capture/find_live_type_references.cpp:15-21",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::ecs::StaminaDepletion"
+      },
+      "comment": "ShroudForge's dev tool names this descriptor by a hard-coded RVA (0x17a58e0) of a build it does not state. That RVA holds no pointer to the name on any of the 11 executables here, so only the name is compared. The catalog has size 4 on every checked build; ShroudForge checks no size."
+    },
+    "sf:server:code.dev.type.StaminaDepletion": {
+      "kind": "data",
+      "what": "Reflected type descriptor of keen::ecs::StaminaDepletion (hard-coded RVA 0x17a58e0 for an unstated build)",
+      "sf": "dev/profiles/capture/find_live_type_references.cpp:15-21",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "type": {
+        "qualifiedName": "keen::ecs::StaminaDepletion"
+      },
+      "comment": "ShroudForge's dev tool names this descriptor by a hard-coded RVA (0x17a58e0) of a build it does not state. That RVA holds no pointer to the name on any of the 11 executables here, so only the name is compared. The catalog has size 4 on every checked build; ShroudForge checks no size."
+    },
+    "sf:client:code.dev.type.FallDamage": {
+      "kind": "data",
+      "what": "Reflected type descriptor of keen::ecs::FallDamage (hard-coded RVA 0x17bf090 for an unstated build)",
+      "sf": "dev/profiles/capture/find_live_type_references.cpp:15-21",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::ecs::FallDamage"
+      },
+      "comment": "ShroudForge's dev tool names this descriptor by a hard-coded RVA (0x17bf090) of a build it does not state. That RVA holds no pointer to the name on any of the 11 executables here, so only the name is compared. The catalog has size 24 on every checked build; ShroudForge checks no size."
+    },
+    "sf:server:code.dev.type.FallDamage": {
+      "kind": "data",
+      "what": "Reflected type descriptor of keen::ecs::FallDamage (hard-coded RVA 0x17bf090 for an unstated build)",
+      "sf": "dev/profiles/capture/find_live_type_references.cpp:15-21",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "type": {
+        "qualifiedName": "keen::ecs::FallDamage"
+      },
+      "comment": "ShroudForge's dev tool names this descriptor by a hard-coded RVA (0x17bf090) of a build it does not state. That RVA holds no pointer to the name on any of the 11 executables here, so only the name is compared. The catalog has size 24 on every checked build; ShroudForge checks no size."
+    },
+    "sf:client:code.refl.keen::ecs::AttributeComponent": {
+      "kind": "data",
+      "what": "Reflected type keen::ecs::AttributeComponent looked up by name in the reflection registry",
+      "sf": "modules/mod-runtime/reflection/build_attribute_catalog.rs:202",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::ecs::AttributeComponent"
+      },
+      "comment": "ShroudForge looks for component types that inherit from it and checks no size. The catalog has size 8 on every checked build."
+    },
+    "sf:server:code.refl.keen::ecs::AttributeComponent": {
+      "kind": "data",
+      "what": "Reflected type keen::ecs::AttributeComponent looked up by name in the reflection registry",
+      "sf": "modules/mod-runtime/reflection/build_attribute_catalog.rs:202",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "type": {
+        "qualifiedName": "keen::ecs::AttributeComponent"
+      },
+      "comment": "ShroudForge looks for component types that inherit from it and checks no size. The catalog has size 8 on every checked build."
+    },
+    "sf:client:code.refl.keen::ecs::EntityId": {
+      "kind": "data",
+      "what": "Reflected type keen::ecs::EntityId looked up by name in the reflection registry",
+      "sf": "modules/mod-runtime/lua/ingame/impact/mod.rs:35; modules/mod-runtime/lua/ingame/impact/mod.rs:63-77",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::ecs::EntityId",
+        "size": "0x4"
+      },
+      "comment": "ShroudForge requires a struct of size 4 with exactly one field, id at +0, an inline uint32 of size 4 (impact/mod.rs:63-77). The catalog has size 4 and the one field id at +0 of type keen::uint32 (size 4) on every checked build; the check compares only the size."
+    },
+    "sf:server:code.refl.keen::ecs::EntityId": {
+      "kind": "data",
+      "what": "Reflected type keen::ecs::EntityId looked up by name in the reflection registry",
+      "sf": "modules/mod-runtime/lua/ingame/impact/mod.rs:35; modules/mod-runtime/lua/ingame/impact/mod.rs:63-77",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "type": {
+        "qualifiedName": "keen::ecs::EntityId",
+        "size": "0x4"
+      },
+      "comment": "ShroudForge requires a struct of size 4 with exactly one field, id at +0, an inline uint32 of size 4 (impact/mod.rs:63-77). The catalog has size 4 and the one field id at +0 of type keen::uint32 (size 4) on every checked build; the check compares only the size."
+    },
+    "sf:client:code.refl.keen::ecs::Component": {
+      "kind": "data",
+      "what": "Reflected type keen::ecs::Component looked up by name in the reflection registry",
+      "sf": "modules/mod-runtime/session/configure_component_contract.rs:6,15",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::ecs::Component"
+      },
+      "comment": "ShroudForge uses it as the base type that marks a component and checks no size. The catalog has size 1 on every checked build."
+    },
+    "sf:server:code.refl.keen::ecs::Component": {
+      "kind": "data",
+      "what": "Reflected type keen::ecs::Component looked up by name in the reflection registry",
+      "sf": "modules/mod-runtime/session/configure_component_contract.rs:6,15",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "type": {
+        "qualifiedName": "keen::ecs::Component"
+      },
+      "comment": "ShroudForge uses it as the base type that marks a component and checks no size. The catalog has size 1 on every checked build."
+    },
+    "sf:client:code.refl.keen::ItemStack": {
+      "kind": "data",
+      "what": "Reflected type keen::ItemStack, looked up by name",
+      "sf": "modules/runtime-diagnostics/diagnostics-jobs/game_inspection/inspect/inspect_inventory_transactions.py:199,580",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::ItemStack"
+      },
+      "comment": "ShroudForge's inventory inspection requires exactly one type of this name (inspect_inventory_transactions.py:474-478, as the check does) and reads its field data; it checks no size. The catalog has size 12 with data at +4 on every checked build."
+    },
+    "sf:client:code.refl.keen::ItemData": {
+      "kind": "data",
+      "what": "Reflected type keen::ItemData, looked up by name",
+      "sf": "modules/runtime-diagnostics/diagnostics-jobs/game_inspection/inspect/inspect_inventory_transactions.py:200,580",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::ItemData"
+      },
+      "comment": "ShroudForge's inventory inspection reads its fields count and pide and checks no size. The catalog has size 8 with count at +0 and pide at +4 on every checked build."
+    },
+    "sf:client:code.refl.keen::InventorySlotId": {
+      "kind": "data",
+      "what": "Reflected type keen::InventorySlotId, looked up by name",
+      "sf": "modules/runtime-diagnostics/diagnostics-jobs/game_inspection/inspect/inspect_inventory_transactions.py:580",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::InventorySlotId"
+      },
+      "comment": "ShroudForge's inventory inspection requires exactly one type of this name and uses none of its fields. The catalog has size 8 on every checked build."
+    },
+    "sf:client:code.refl.keen::ecs::SlotSelection": {
+      "kind": "data",
+      "what": "Reflected type keen::ecs::SlotSelection, looked up by name",
+      "sf": "modules/runtime-diagnostics/diagnostics-jobs/game_inspection/inspect/inspect_inventory_transactions.py:581,587",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::ecs::SlotSelection"
+      },
+      "comment": "ShroudForge's inventory inspection reads its field actionbarEntityIds and checks no size. The catalog has size 216 with actionbarEntityIds at +160 on every checked build."
+    },
+    "sf:client:code.refl.keen::ecs::InventorySetup": {
+      "kind": "data",
+      "what": "Reflected type keen::ecs::InventorySetup, looked up by name",
+      "sf": "modules/runtime-diagnostics/diagnostics-jobs/game_inspection/capture/capture_factory_state.py:84",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "type": {
+        "qualifiedName": "keen::ecs::InventorySetup"
+      },
+      "comment": "ShroudForge's factory capture reads its field linksEntities and checks no size. The catalog has size 84 with linksEntities at +0 on every checked build."
+    },
+    "sf:server:code.refl.keen::ItemStack": {
+      "kind": "data",
+      "what": "Reflected type keen::ItemStack, looked up by name",
+      "sf": "modules/runtime-diagnostics/diagnostics-jobs/game_inspection/inspect/inspect_inventory_transactions.py:199,580",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "type": {
+        "qualifiedName": "keen::ItemStack"
+      },
+      "comment": "ShroudForge's inventory inspection requires exactly one type of this name (inspect_inventory_transactions.py:474-478, as the check does) and reads its field data; it checks no size. The catalog has size 12 with data at +4 on every checked build."
+    },
+    "sf:server:code.refl.keen::ItemData": {
+      "kind": "data",
+      "what": "Reflected type keen::ItemData, looked up by name",
+      "sf": "modules/runtime-diagnostics/diagnostics-jobs/game_inspection/inspect/inspect_inventory_transactions.py:200,580",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "type": {
+        "qualifiedName": "keen::ItemData"
+      },
+      "comment": "ShroudForge's inventory inspection reads its fields count and pide and checks no size. The catalog has size 8 with count at +0 and pide at +4 on every checked build."
+    },
+    "sf:server:code.refl.keen::InventorySlotId": {
+      "kind": "data",
+      "what": "Reflected type keen::InventorySlotId, looked up by name",
+      "sf": "modules/runtime-diagnostics/diagnostics-jobs/game_inspection/inspect/inspect_inventory_transactions.py:580",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "type": {
+        "qualifiedName": "keen::InventorySlotId"
+      },
+      "comment": "ShroudForge's inventory inspection requires exactly one type of this name and uses none of its fields. The catalog has size 8 on every checked build."
+    },
+    "sf:server:code.refl.keen::ecs::SlotSelection": {
+      "kind": "data",
+      "what": "Reflected type keen::ecs::SlotSelection, looked up by name",
+      "sf": "modules/runtime-diagnostics/diagnostics-jobs/game_inspection/inspect/inspect_inventory_transactions.py:581,587",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "type": {
+        "qualifiedName": "keen::ecs::SlotSelection"
+      },
+      "comment": "ShroudForge's inventory inspection reads its field actionbarEntityIds and checks no size. The catalog has size 216 with actionbarEntityIds at +160 on every checked build."
+    },
+    "sf:server:code.refl.keen::ecs::InventorySetup": {
+      "kind": "data",
+      "what": "Reflected type keen::ecs::InventorySetup, looked up by name",
+      "sf": "modules/runtime-diagnostics/diagnostics-jobs/game_inspection/capture/capture_factory_state.py:84",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "type": {
+        "qualifiedName": "keen::ecs::InventorySetup"
+      },
+      "comment": "ShroudForge's factory capture reads its field linksEntities and checks no size. The catalog has size 84 with linksEntities at +0 on every checked build."
+    }
+  },
+  "not_added": {
+    "sf:client:code.refl.keen::AttributeContainerResource": "keen::AttributeContainerResource is not in Kiln's type catalog (sigdb/types/client/<sha256>.json) of any client build with results (26430625, 27054636, 27063612, 27093864, 27234833, 27410447). The name string itself is present once in the read-only data of each of those executables, but this repository has no catalog entry or size to check it against; a catalog for it is decision D4 in the plan (default: not added).",
+    "sf:server:code.refl.keen::AttributeContainerResource": "keen::AttributeContainerResource is not in Kiln's type catalog (sigdb/types/server/<sha256>.json) of any server build with results (26430253, 27054986, 27094742, 27235125, 27410843). The name string itself is present once in the read-only data of each of those executables, but this repository has no catalog entry or size to check it against; a catalog for it is decision D4 in the plan (default: not added).",
+    "sf:client:code.refl.keen::BaseAttributeResource": "keen::BaseAttributeResource is not in Kiln's type catalog (sigdb/types/client/<sha256>.json) of any client build with results (26430625, 27054636, 27063612, 27093864, 27234833, 27410447). The name string itself is present once in the read-only data of each of those executables, but this repository has no catalog entry or size to check it against; a catalog for it is decision D4 in the plan (default: not added).",
+    "sf:server:code.refl.keen::BaseAttributeResource": "keen::BaseAttributeResource is not in Kiln's type catalog (sigdb/types/server/<sha256>.json) of any server build with results (26430253, 27054986, 27094742, 27235125, 27410843). The name string itself is present once in the read-only data of each of those executables, but this repository has no catalog entry or size to check it against; a catalog for it is decision D4 in the plan (default: not added).",
+    "sf:client:code.refl.keen::AttributeOps": "keen::AttributeOps is not in Kiln's type catalog (sigdb/types/client/<sha256>.json) of any client build with results (26430625, 27054636, 27063612, 27093864, 27234833, 27410447). The name string itself is present once in the read-only data of each of those executables, but this repository has no catalog entry or size to check it against; a catalog for it is decision D4 in the plan (default: not added).",
+    "sf:server:code.refl.keen::AttributeOps": "keen::AttributeOps is not in Kiln's type catalog (sigdb/types/server/<sha256>.json) of any server build with results (26430253, 27054986, 27094742, 27235125, 27410843). The name string itself is present once in the read-only data of each of those executables, but this repository has no catalog entry or size to check it against; a catalog for it is decision D4 in the plan (default: not added).",
+    "sf:client:code.refl.keen::ecs::TemplateResource": "keen::ecs::TemplateResource is not in Kiln's type catalog (sigdb/types/client/<sha256>.json) of any client build with results (26430625, 27054636, 27063612, 27093864, 27234833, 27410447). The name string itself is present once in the read-only data of each of those executables, but this repository has no catalog entry or size to check it against; a catalog for it is decision D4 in the plan (default: not added).",
+    "sf:server:code.refl.keen::ecs::TemplateResource": "keen::ecs::TemplateResource is not in Kiln's type catalog (sigdb/types/server/<sha256>.json) of any server build with results (26430253, 27054986, 27094742, 27235125, 27410843). The name string itself is present once in the read-only data of each of those executables, but this repository has no catalog entry or size to check it against; a catalog for it is decision D4 in the plan (default: not added).",
+    "sf:client:code.refl.keen::impact_nodes::IsSameEntity": "keen::impact_nodes::IsSameEntity is not in Kiln's type catalog (sigdb/types/client/<sha256>.json) of any client build with results (26430625, 27054636, 27063612, 27093864, 27234833, 27410447). The name string itself is present once in the read-only data of each of those executables, but this repository has no catalog entry or size to check it against; a catalog for it is decision D4 in the plan (default: not added).",
+    "sf:server:code.refl.keen::impact_nodes::IsSameEntity": "keen::impact_nodes::IsSameEntity is not in Kiln's type catalog (sigdb/types/server/<sha256>.json) of any server build with results (26430253, 27054986, 27094742, 27235125, 27410843). The name string itself is present once in the read-only data of each of those executables, but this repository has no catalog entry or size to check it against; a catalog for it is decision D4 in the plan (default: not added).",
+    "sf:client:code.refl.keen::actor::PayUsageCost": "keen::actor::PayUsageCost is not in Kiln's type catalog (sigdb/types/client/<sha256>.json) of any client build with results (26430625, 27054636, 27063612, 27093864, 27234833, 27410447). The name string itself is present once in the read-only data of each of those executables, but this repository has no catalog entry or size to check it against; a catalog for it is decision D4 in the plan (default: not added).",
+    "sf:client:code.refl.keen::impact_nodes::DestroyEntity": "keen::impact_nodes::DestroyEntity is not in Kiln's type catalog (sigdb/types/client/<sha256>.json) of any client build with results (26430625, 27054636, 27063612, 27093864, 27234833, 27410447). The name string itself is present once in the read-only data of each of those executables, but this repository has no catalog entry or size to check it against; a catalog for it is decision D4 in the plan (default: not added).",
+    "sf:server:code.refl.keen::actor::PayUsageCost": "keen::actor::PayUsageCost is not in Kiln's type catalog (sigdb/types/server/<sha256>.json) of any server build with results (26430253, 27054986, 27094742, 27235125, 27410843). The name string itself is present once in the read-only data of each of those executables, but this repository has no catalog entry or size to check it against; a catalog for it is decision D4 in the plan (default: not added).",
+    "sf:server:code.refl.keen::impact_nodes::DestroyEntity": "keen::impact_nodes::DestroyEntity is not in Kiln's type catalog (sigdb/types/server/<sha256>.json) of any server build with results (26430253, 27054986, 27094742, 27235125, 27410843). The name string itself is present once in the read-only data of each of those executables, but this repository has no catalog entry or size to check it against; a catalog for it is decision D4 in the plan (default: not added)."
+  }
+}
