@@ -1,0 +1,294 @@
+{
+  "format": 1,
+  "side": "server",
+  "comment": "ShroudForge's component registry, reflected type and engine hash anchors (modules/game-runtime/native/ecs/registry/, named-services/, loaded-resources/, ecs/read_entity_membership.cpp and game-profile-discovery/rebase_profile_contract.cpp at 1ecdb80e). The registry owner's setup function and the record builder it calls give the owner and record layouts; the reflected-type lookup by name gives the FNV-1a constants. The same bytes match the client, which uses this file unchanged.",
+  "symbols": {
+    "sf/ecs-registry.OwnerSetup": {
+      "comment": "Component registry owner setup (ShroudForge: the owner its heap scan finds). It hands the record array at owner+8 to the record builder, then sizes the three parallel arrays (u16 sizes, type pointers, 5-slot callback blocks) to the record count and fills sizes/types from each record's storage type.",
+      "find": [
+        {
+          "pattern": "40 53 56 57 41 55 41 57 48 83 EC 60 48 8B 01 4C 8D 69 08 48 89 44 24 20 48 8B F9 0F B6 81 ?? ?? ?? ?? 48 8D 4C 24 20 88 44 24 31 4C 89 6C 24 28 88 54 24 30 E8"
+        }
+      ]
+    },
+    "@sf/ecs-registry.OwnerRecords": {
+      "comment": "mov rax,[owner]; lea r13,[owner+records]; ...; call RecordBuilder (r13 is the record array the builder appends to and the setup loop walks).",
+      "find": [
+        {
+          "scope": {
+            "symbol": "sf/ecs-registry.OwnerSetup",
+            "size": 64
+          },
+          "pattern": "48 8B 01 4C 8D 69 {sf/ecs.component_registry_owner.records:d8} 48 89 44 24 20 48 8B F9 0F B6 81 ?? ?? ?? ?? 48 8D 4C 24 20 88 44 24 31 4C 89 6C 24 28 88 54 24 30 E8 {sf/ecs-registry.RecordBuilder:rel32}"
+        }
+      ]
+    },
+    "@sf/ecs-registry.OwnerSizesArray": {
+      "comment": "mov [owner+sizes],rax; mov [owner+sizes_count],rsi (count u16 entries); then mov rdx,[owner+types]; mov rsi,[owner+count]; mov rbx,[owner].",
+      "find": [
+        {
+          "scope": {
+            "symbol": "sf/ecs-registry.OwnerSetup",
+            "size": 1792
+          },
+          "pattern": "48 89 87 {sf/ecs.component_registry_owner.sizes:d32} 48 89 B7 {sf/ecs.component_registry_owner.sizes_count:d32} 48 8B 97 {sf/ecs.component_registry_owner.types:d32} 48 8B 77 {sf/ecs.component_registry_owner.count:d8} 48 8B 1F 48 85 D2"
+        }
+      ]
+    },
+    "@sf/ecs-registry.OwnerTypesArray": {
+      "comment": "mov [owner+types],rax; mov [owner+types_count],rsi (count pointers); then mov rdx,[owner+callbacks]; mov rbx,[owner+count]; mov rsi,[owner].",
+      "find": [
+        {
+          "scope": {
+            "symbol": "sf/ecs-registry.OwnerSetup",
+            "size": 1792
+          },
+          "pattern": "48 89 87 {sf/ecs.component_registry_owner.types:d32} 48 89 B7 {sf/ecs.component_registry_owner.types_count:d32} 48 8B 97 {sf/ecs.component_registry_owner.callbacks:d32} 48 8B 5F {sf/ecs.component_registry_owner.count:d8} 48 8B 37 48 85 D2"
+        }
+      ]
+    },
+    "@sf/ecs-registry.OwnerCallbackArray": {
+      "comment": "lea rdx,[rbx+rbx*4]; shl rdx,3 (count*40 bytes); allocate; mov [owner+callbacks],rax; mov [owner+callbacks_count],rbx.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "sf/ecs-registry.OwnerSetup",
+            "size": 1792
+          },
+          "pattern": "48 8D 14 9B 44 88 BC 24 ?? ?? ?? ?? 48 C1 E2 03 4C 8D 8C 24 ?? ?? ?? ?? 41 B8 08 00 00 00 48 8B CE E8 ?? ?? ?? ?? 48 89 87 {sf/ecs.component_registry_owner.callbacks:d32} 48 89 9F {sf/ecs.component_registry_owner.callbacks_count:d32}"
+        }
+      ]
+    },
+    "@sf/ecs-registry.OwnerParallelFill": {
+      "comment": "Setup loop: sizes[i] = record.storage_type->size (u16 at descriptor+0x40); types[i] = record.storage_type.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "sf/ecs-registry.OwnerSetup",
+            "size": 1792
+          },
+          "pattern": "48 8B 46 {sf/ecs.component_record.storage_type:d8} 48 8B 8F {sf/ecs.component_registry_owner.sizes:d32} 0F B7 40 40 66 89 04 59 48 8B 8F {sf/ecs.component_registry_owner.types:d32} 48 8B 46 {sf/ecs.component_record.storage_type:d8} 48 89 04 D9"
+        }
+      ]
+    },
+    "@sf/ecs-registry.OwnerRecordLoop": {
+      "comment": "Setup loop step: inc rbx; add r12,stride; cmp rbx,[owner+count]; jb.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "sf/ecs-registry.OwnerSetup",
+            "size": 1792
+          },
+          "pattern": "48 FF C3 49 81 C4 {sf/ecs.component_record.stride:d32} 48 3B 5F {sf/ecs.component_registry_owner.count:d8} 0F 82"
+        }
+      ]
+    },
+    "@sf/ecs-registry.BuilderAppend": {
+      "comment": "Record builder: grows the record array if needed, r13 = data + count*256, memset(r13,0,stride), ++count; copies the identity type's name span (descriptor+0x20, 16 bytes: pointer and length) to record+name and its hash (descriptor+0x50) to record+hash.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "sf/ecs-registry.RecordBuilder",
+            "size": 4096
+          },
+          "pattern": "48 8B 5B 08 48 8B 53 08 48 FF C2 48 3B 53 10 76 ?? 48 8B 43 18 48 85 C0 0F 84 ?? ?? ?? ?? 48 F7 DA 41 B0 01 48 8B CB FF D0 84 C0 0F 84 ?? ?? ?? ?? 4C 8B 6B 08 33 D2 49 C1 E5 08 41 B8 {sf/ecs.component_record.stride:d32} 4C 03 2B 49 8B CD E8 ?? ?? ?? ?? 48 FF 43 08 4D 85 ED 0F 84 ?? ?? ?? ?? 41 0F 10 07 33 C9 41 0F 11 45 00 41 0F 10 47 20 41 0F 11 45 {sf/ecs.component_record.name:d8} 41 8B 47 50 41 89 45 {sf/ecs.component_record.hash:d8}"
+        }
+      ]
+    },
+    "@sf/ecs-registry.BuilderConfiguration": {
+      "comment": "Record builder: mov [record+configuration_type],r15 (the identity/template type descriptor); mov rbx,[r15+0x30].",
+      "find": [
+        {
+          "scope": {
+            "symbol": "sf/ecs-registry.RecordBuilder",
+            "size": 4096
+          },
+          "pattern": "33 D2 4D 89 7D {sf/ecs.component_record.configuration_type:d8} 49 8B 5F 30"
+        }
+      ]
+    },
+    "@sf/ecs-registry.BuilderSize": {
+      "comment": "Record builder: movzx ecx,word [storage_type+0x40]; ...; mov word [record+size_flags],cx (the low 16 bits: component size).",
+      "find": [
+        {
+          "scope": {
+            "symbol": "sf/ecs-registry.RecordBuilder",
+            "size": 4096
+          },
+          "pattern": "0F B7 4E 40 48 8D 05 ?? ?? ?? ?? 33 FF 66 41 89 4D {sf/ecs.component_record.size_flags:d8}"
+        }
+      ]
+    },
+    "@sf/ecs-registry.BuilderFlags": {
+      "comment": "Record builder: mov rcx,[r15+0x38]; lea r8,[..]; mov rdx,r14; call; mov byte [record+flags],al (first of the flag bytes; the next ones go to +1 and +2).",
+      "find": [
+        {
+          "scope": {
+            "symbol": "sf/ecs-registry.RecordBuilder",
+            "size": 4096
+          },
+          "pattern": "49 8B 4F 38 4C 8D 85 ?? ?? ?? ?? 49 8B D6 E8 ?? ?? ?? ?? 41 88 45 {sf/ecs.component_record.flags:d8} 33 FF"
+        }
+      ]
+    },
+    "@sf/ecs-registry.BuilderStorage": {
+      "comment": "Record builder: mov dl,1; mov [record+storage_type],rsi (the storage type descriptor); mov rcx,rsi; call.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "sf/ecs-registry.RecordBuilder",
+            "size": 4096
+          },
+          "pattern": "B2 01 49 89 75 {sf/ecs.component_record.storage_type:d8} 48 8B CE E8"
+        }
+      ]
+    },
+    "@sf/ecs-registry.BuilderTypeLookup": {
+      "comment": "Record builder: its first reflected-type lookup by name (span of length 8): mov qword [rsp+0x28],8; mov rcx,r15; mov [rsp+0x20],rax; lea rdx,[rsp+0x20]; call TypeByName.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "sf/ecs-registry.RecordBuilder",
+            "size": 128
+          },
+          "pattern": "48 C7 44 24 28 08 00 00 00 49 8B CF 48 89 44 24 20 48 8D 54 24 20 E8 {sf/ecs-registry.TypeByName:rel32}"
+        }
+      ]
+    },
+    "@sf/ecs-registry.TypeNameHash": {
+      "comment": "Reflected type lookup by name: h = basis; for each byte: h = (h ^ byte) * prime (32-bit FNV-1a), then a probe of the reflection hash table.",
+      "find": [
+        {
+          "scope": {
+            "symbol": "sf/ecs-registry.TypeByName",
+            "size": 64
+          },
+          "pattern": "B8 {sf/ecs.name_hash_fnv1a.basis:d32} 33 D2 48 85 C9 74 ?? 0F 1F 84 00 00 00 00 00 45 0F B6 04 11 48 FF C2 44 33 C0 41 69 C0 {sf/ecs.name_hash_fnv1a.prime:d32} 48 3B D1 72"
+        }
+      ]
+    },
+    "@sf/ecs-registry.EntityIdProbe": {
+      "comment": "Entity manager lookup by id: h = ((id>>16)^id)*m; h = ((h>>16)^h)*m; h = (h>>16)^h; slot = h & (count-1); occupancy bit test; uint32 key compare. Both multipliers are captured. The manager field displacements are left open (engine profile fields).",
+      "find": [
+        {
+          "pattern": "83 BF ?? ?? 00 00 00 8B 01 4C 8B 9F ?? ?? 00 00 0F 84 ?? ?? ?? ?? 48 8B 9F ?? ?? 00 00 8B C8 C1 E9 10 33 C8 69 D1 {sf/ecs.entity_id_hash:d32} 8B CA C1 E9 10 33 CA 69 C9 {sf/ecs.entity_id_hash:d32} 44 8B C1 8B D1 49 8D 4B FF 48 C1 EA 10 49 33 D0 48 23 D1 4C 8B C2 0F B6 CA 49 C1 E8 06 4E 8B 0C C3 49 D3 E9 41 F6 C1 01 0F 84 ?? ?? ?? ?? 4C 8B 97 ?? ?? 00 00 41 39 04 92"
+        }
+      ]
+    },
+    "@sf/ecs-registry.ResourceStaticHash": {
+      "comment": "Resource map lookup: h = first dword of the GUID; eight FNV-1a steps over the bytes of type_hash (+0x10) and part_index (+0x14), each times the captured prime; bucket = h & (count-1) over (first,count) pairs at the map's rel32 bucket table; keys compared 32 bytes apart. All eight multipliers are captured.",
+      "find": [
+        {
+          "pattern": "47 8B 7C 16 10 47 8B 64 16 14 41 0F B6 C7 43 33 04 16 69 C8 {sf/res.static_hash:d32} 41 8B C7 C1 E8 08 0F B6 C0 33 C8 41 8B C7 C1 E8 10 0F B6 C0 69 D1 {sf/res.static_hash:d32} 33 D0 41 8B C7 C1 E8 18 69 CA {sf/res.static_hash:d32} 33 C8 41 0F B6 C4 69 D1 {sf/res.static_hash:d32} 33 D0 41 8B C4 C1 E8 08 0F B6 C0 69 CA {sf/res.static_hash:d32} 33 C8 41 8B C4 69 D1 {sf/res.static_hash:d32} C1 E8 10 0F B6 C0 33 D0 41 8B C4 69 CA {sf/res.static_hash:d32} C1 E8 18 33 C8 69 C1 {sf/res.static_hash:d32} 49 63 4D 00 85 C9 75 ?? 45 33 C0 EB ?? 4D 3B C2 0F 83 ?? ?? ?? ?? 4F 8D 0C 40 49 C1 E1 04 4C 03 8D ?? ?? ?? ?? E9 ?? ?? ?? ?? 4E 8D 04 29 49 8D 51 FF 8B C8 48 23 D1 41 8B 7C D0 04 45 8B 0C D0"
+        }
+      ]
+    },
+    "@sf/ecs-registry.ReflectFlagsAlignment": {
+      "comment": "Reflected value writer: mov ecx,[type+0x40] (size); test byte [type+flags],0x1e; ...; cmp [type+0x40],..; movzx r8d,word [type+alignment]; call. The same function chases [type+0x38] while byte [type+0x4c]==0x11.",
+      "find": [
+        {
+          "pattern": "8B 4A 40 F6 42 {sf/reflect.type_descriptor.flags:d8} 1E 48 89 9C 24 ?? ?? ?? ?? 75 ?? 4D 85 ED 74 ?? 41 8B 40 18 39 42 54 75 ?? 41 8B 40 08 39 42 40 75 ?? 41 F6 40 11 1E 75 ?? 44 0F B7 42 {sf/reflect.type_descriptor.alignment:d8}"
+        }
+      ]
+    },
+    "@sf/ecs-registry.ReflectAlignUp": {
+      "comment": "Reflected value writer: movzx r9d,word [type+alignment]; rounds the stream cursor up to it (div r9; sub r9,rdx; add r9,rcx; test rdx,rdx; cmovne).",
+      "find": [
+        {
+          "pattern": "44 0F B7 4A {sf/reflect.type_descriptor.alignment:d8} 33 D2 4D 8B 86 ?? ?? ?? ?? 49 C1 E0 05 4D 03 46 30 49 8B 48 F0 48 8B C1 49 F7 F1 4C 2B CA 4C 03 C9 48 85 D2 49 0F 45 C9"
+        }
+      ]
+    }
+  },
+  "constants": {
+    "sf/ecs.component_registry_owner.records": {
+      "min_votes": 1,
+      "comment": "Registry owner: record array (pointer, count, capacity, grow callback) starting here."
+    },
+    "sf/ecs.component_registry_owner.count": {
+      "min_votes": 1,
+      "comment": "Registry owner: record count."
+    },
+    "sf/ecs.component_registry_owner.sizes": {
+      "min_votes": 1,
+      "comment": "Registry owner: parallel u16 storage-size array."
+    },
+    "sf/ecs.component_registry_owner.sizes_count": {
+      "min_votes": 1,
+      "comment": "Registry owner: element count of the size array."
+    },
+    "sf/ecs.component_registry_owner.types": {
+      "min_votes": 1,
+      "comment": "Registry owner: parallel storage-type pointer array."
+    },
+    "sf/ecs.component_registry_owner.types_count": {
+      "min_votes": 1,
+      "comment": "Registry owner: element count of the type array."
+    },
+    "sf/ecs.component_registry_owner.callbacks": {
+      "min_votes": 1,
+      "comment": "Registry owner: parallel callback-slot array."
+    },
+    "sf/ecs.component_registry_owner.callbacks_count": {
+      "min_votes": 1,
+      "comment": "Registry owner: element count of the callback array."
+    },
+    "sf/ecs.component_record.stride": {
+      "min_votes": 1,
+      "comment": "One registration record (the builder zeroes this many bytes; the setup loop steps by it)."
+    },
+    "sf/ecs.component_record.name": {
+      "min_votes": 1,
+      "comment": "Record: registration name span (pointer; the length follows in the same 16-byte copy)."
+    },
+    "sf/ecs.component_record.hash": {
+      "min_votes": 1,
+      "comment": "Record: FNV-1a hash of the name, copied from the type descriptor."
+    },
+    "sf/ecs.component_record.storage_type": {
+      "min_votes": 1,
+      "comment": "Record: storage type descriptor."
+    },
+    "sf/ecs.component_record.configuration_type": {
+      "min_votes": 1,
+      "comment": "Record: configuration (template) type descriptor."
+    },
+    "sf/ecs.component_record.size_flags": {
+      "min_votes": 1,
+      "comment": "Record: component size (u16) followed by the storage flag bytes."
+    },
+    "sf/ecs.component_record.flags": {
+      "min_votes": 1,
+      "comment": "Record: first registration flag byte."
+    },
+    "sf/ecs.component_callbacks.stride": {
+      "value": 40,
+      "comment": "pinned by @sf/ecs-registry.OwnerCallbackArray: lea rdx,[rbx+rbx*4]; shl rdx,3 sizes the callback array as count * 40 bytes (5 slots of 8)."
+    },
+    "sf/ecs.name_hash_fnv1a.basis": {
+      "min_votes": 1,
+      "comment": "32-bit FNV-1a offset basis of the reflected type name lookup."
+    },
+    "sf/ecs.name_hash_fnv1a.prime": {
+      "min_votes": 1,
+      "comment": "32-bit FNV-1a prime of the reflected type name lookup."
+    },
+    "sf/ecs.entity_id_hash": {
+      "min_votes": 1,
+      "comment": "Multiplier of the entity-id hash (both rounds)."
+    },
+    "sf/res.static_hash": {
+      "min_votes": 1,
+      "comment": "FNV-1a prime of the resource StaticHash (all eight steps)."
+    },
+    "sf/reflect.type_descriptor.alignment": {
+      "min_votes": 1,
+      "comment": "Reflected type descriptor: alignment (u16)."
+    },
+    "sf/reflect.type_descriptor.flags": {
+      "min_votes": 1,
+      "comment": "Reflected type descriptor: flags (u8)."
+    }
+  },
+  "features": {}
+}
