@@ -137,6 +137,9 @@
         }
       },
       "expect_from": "sf-source",
+      "not_compared": {
+        "bytes taken as unsigned": "ShroudForge's label_identity zero-extends each byte; the game's loop sign-extends (movsx), so the two differ for bytes 0x80 and above; the byte extension is not a captured value"
+      },
       "comment": "ShroudForge's value is the FNV-1a 64 offset basis 14695981039346656037 (0xcbf29ce484222325), with the prime 1099511628211 (0x100000001b3) on the same lines; both are captured from the main-menu builder's own FNV-1a loop over a text span, whose result it stores next to the span as the label identity. The game hashes signed bytes (movsx); ShroudForge's label_identity uses unsigned bytes, which is the same for ASCII labels (its name check at manage_native_main_menu.cpp:149-153 uses signed bytes like the game)."
     },
     "sf:client:code.ui.str.characterTextGroup": {
