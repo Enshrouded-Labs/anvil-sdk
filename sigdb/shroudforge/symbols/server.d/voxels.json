@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "side": "server",
+  "comment": "ShroudForge's registered voxel-grid writer (modules/game-runtime/native/voxels/write_registered_voxel_grid.cpp at 1ecdb80e). The dirty-commit helper sets byte +0x2c1 of the voxel storage, calls through +0x8 and marks pages with an OR to [..*8]. The same bytes match the client, which uses this file unchanged.",
+  "symbols": {
+    "sf/voxel.writer_dirty_commit": {
+      "comment": "Original voxel dirty-commit helper (ShroudForge: dirty_commit). The second strategy is the prologue of 26430625/26430253, which saves two registers fewer.",
+      "find": [
+        { "pattern": "44 89 4C 24 20 4C 89 44 24 18 48 89 4C 24 08 53 55 56 57 41 55 41 56 41 57 48 81 EC ?? ?? 00 00 41 8B 40 08 48 8B FA 41 8B 10 4C 8B E9" },
+        { "pattern": "44 89 4C 24 20 4C 89 44 24 18 48 89 4C 24 08 53 55 41 55 41 56 41 57 48 81 EC ?? ?? 00 00 41 8B 40 08 4C 8B F1 41 8B 48 04" }
+      ]
+    },
+    "@sf/voxel.DirtyCommitFlag": {
+      "comment": "mov byte [storage+0x2c1],1 in the dirty-commit helper, followed by its cmp ...,6 / jne.",
+      "find": [
+        { "scope": { "symbol": "sf/voxel.writer_dirty_commit", "size": 1536 },
+          "pattern": "C6 ?? {sf/voxel.storage.dirty:d32} 01 83 ?? 06 0F 85" }
+      ]
+    }
+  },
+  "constants": {
+    "sf/voxel.storage.dirty": { "min_votes": 1, "comment": "Voxel storage: the dirty byte the helper sets to 1." }
+  },
+  "features": {}
+}

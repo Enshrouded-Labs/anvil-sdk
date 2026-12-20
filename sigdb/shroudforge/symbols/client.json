@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "side": "client",
+  "comment": "Base of ShroudForge's definitions for the client. Each area of ShroudForge's anchors is a file in client.d/; names start with sf/. Composed like sigdb/symbols/ (docs/kiln/sigport.md). See ../README.md.",
+  "symbols": {},
+  "constants": {},
+  "features": {}
+}

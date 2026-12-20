@@ -60,6 +60,8 @@ def check_file(path, doc, files):
     group = path.parts[0]
     if group in ("evidence", "foreign", "capabilities"):
         return  # Historical evidence and loader-specific records get JSON checks only.
+    if group == "shroudforge":
+        return  # Checked as a whole by check_shroudforge.check_area.
     require(isinstance(doc, dict), "expected a JSON object")
     if group == "symbols":
         side = doc.get("side")
@@ -118,9 +120,16 @@ def main():
         except ValueError as error:
             sys.exit(f"{path}: {error}")
 
+    from check_shroudforge import check_area
+    try:
+        anchors = check_area(files)
+    except ValueError as error:
+        sys.exit(str(error))
+
     builds = sum(path.parts[0] == "builds" for path in files)
     profiles = sum(path.parts[0] == "engine" for path in files)
-    print(f"Checked {len(files)} JSON files, {builds} build records, {profiles} engine profiles.")
+    print(f"Checked {len(files)} JSON files, {builds} build records, {profiles} engine profiles, "
+          f"{anchors} ShroudForge anchors.")
 
 
 if __name__ == "__main__":

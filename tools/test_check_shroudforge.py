@@ -1,0 +1,177 @@
+"""Offline tests of the sigdb/shroudforge/ checks. No executable or loader checkout is needed."""
+
+from copy import deepcopy
+from pathlib import Path
+import unittest
+
+from check_sigdb import ROOT, load, read_tree
+from check_shroudforge import AREA, check_area, compose, digest
+
+
+SIDES = ("client", "server")
+
+
+def database():
+    return {Path(path): load(data, path) for path, data in read_tree(ROOT).items()}
+
+
+def profile_builds(docs, side):
+    """(Steam build, SHA-256) of every executable with an engine profile on the side."""
+    out = []
+    for path, doc in docs.items():
+        if path.parts[:2] == ("engine", side):
+            out.append((int(path.stem), doc["image"]["sha256"]))
+    return sorted(out)
+
+
+class Fixture:
+    """A synthetic area: one constant captured from a pattern, with results for every supported build."""
+
+    def __init__(self):
+        self.docs = {p: d for p, d in database().items() if p.parts[0] != AREA}
+        for side in SIDES:
+            self.docs[Path(AREA, "symbols", f"{side}.json")] = {"format": 1, "side": side, "symbols": {},
+                                                                "constants": {}, "features": {}}
+        self.docs[Path(AREA, "symbols", "server.d", "test.json")] = {
+            "format": 1, "side": "server",
+            "symbols": {"@sf/test.Site": {"find": [{"pattern": "8B 41 {sf/test.value:d8} C3"}]},
+                        "sf/test.Function": {"find": [{"pattern": "48 8D 05 {sf/test.data:rel32} C3"}]}},
+            "constants": {"sf/test.value": {"min_votes": 1}}, "features": {}}
+        self.anchors = {"format": 1, "anchors": {}, "not_added": {}}
+        for side in SIDES:
+            builds = [b for b, _ in profile_builds(self.docs, side)]
+            self.anchors["anchors"][f"sf:{side}:code.test.value"] = {
+                "kind": "layout", "what": "A test field", "sf": "test.cpp:1", "sf_builds": [1] + builds,
+                "names": ["sf/test.value"], "expect": {"sf/test.value": {"value": "0x10"}},
+                "expect_from": "sf-source"}
+            self.anchors["anchors"][f"sf:{side}:code.test.data"] = {
+                "kind": "witness", "what": "Test bytes", "sf": "test.cpp:2", "sf_builds": builds,
+                "names": ["sf/test.data"], "witness": {"sf/test.data": "00 01"}}
+        self.docs[Path(AREA, "anchors", "test.json")] = self.anchors
+        self.results()
+
+    def results(self):
+        for path in [p for p in self.docs if p.parts[:2] == (AREA, "results")]:
+            del self.docs[path]
+        for side in SIDES:
+            composed = compose(self.docs, side)
+            for build, sha in profile_builds(self.docs, side):
+                self.docs[Path(AREA, "results", side, f"{sha}.json")] = {
+                    "format": 1, "side": side, "sha256": sha, "steam_build": build,
+                    "resolver": "test", "definitions": digest(composed),
+                    "symbols": {"sf/test.Function": "0x1000", "sf/test.data": "0x2000"},
+                    "constants": {"sf/test.value": "0x10"}, "probes": ["@sf/test.Site"], "features": {},
+                    "unresolved": {}, "witnesses": {"sf/test.data": "00 01"}}
+
+    def result(self, side="client"):
+        return next(d for p, d in self.docs.items() if p.parts[:3] == (AREA, "results", side))
+
+
+class ShroudForgeTests(unittest.TestCase):
+    def setUp(self):
+        self.fixture = Fixture()
+
+    def fails(self, pattern):
+        with self.assertRaisesRegex(ValueError, pattern):
+            check_area(self.fixture.docs)
+
+    def test_repository_passes(self):
+        check_area(database())
+
+    def test_fixture_passes(self):
+        self.assertEqual(check_area(self.fixture.docs), 4)
+
+    def test_kiln_definitions_stay_selected_by_their_exporter(self):
+        from export_kiln import GROUPS
+        self.assertNotIn(AREA, GROUPS)
+
+    def test_names_need_the_prefix(self):
+        definition = self.fixture.docs[Path(AREA, "symbols", "server.d", "test.json")]
+        definition["constants"]["test.other"] = {"min_votes": 1}
+        self.fails("expected an sf/ name")
+
+    def test_kiln_cannot_use_the_prefix(self):
+        self.fixture.docs[Path("symbols", "server.json")]["constants"]["sf/clash"] = {"value": 1}
+        self.fails("uses ShroudForge's sf/ prefix")
+
+    def test_name_defined_twice(self):
+        self.fixture.docs[Path(AREA, "symbols", "server.d", "twin.json")] = {
+            "format": 1, "side": "server", "constants": {"sf/test.value": {"min_votes": 1}}}
+        self.fails("defined twice")
+
+    def test_client_overlay_rules(self):
+        self.fixture.docs[Path(AREA, "symbols", "client.d", "test.json")] = {
+            "format": 1, "side": "client", "extends": "server.d/other.json"}
+        self.fails("expected a client overlay of server.d/test.json")
+
+    def test_stale_results(self):
+        definition = self.fixture.docs[Path(AREA, "symbols", "server.d", "test.json")]
+        definition["symbols"]["@sf/test.Site"]["find"][0]["pattern"] = "8B 42 {sf/test.value:d8} C3"
+        self.fails("made from other definitions")
+
+    def test_comment_needs_no_new_results(self):
+        definition = self.fixture.docs[Path(AREA, "symbols", "server.d", "test.json")]
+        definition["constants"]["sf/test.value"]["comment"] = "Explained"
+        check_area(self.fixture.docs)
+
+    def test_results_list_every_name(self):
+        del self.fixture.result()["constants"]["sf/test.value"]
+        self.fails("constants disagree with definitions")
+
+    def test_results_identity(self):
+        self.fixture.result()["steam_build"] += 1
+        self.fails("Steam build disagrees")
+
+    def test_value_must_reproduce_shroudforge(self):
+        self.fixture.result("server")["constants"]["sf/test.value"] = "0x18"
+        self.fails("ShroudForge has 0x10")
+
+    def test_unresolved_entry_is_not_added(self):
+        result = self.fixture.result()
+        del result["constants"]["sf/test.value"]
+        result["unresolved"]["sf/test.value"] = "0 captures, need 1"
+        self.fails("does not resolve")
+
+    def test_per_build_values(self):
+        anchor = self.fixture.anchors["anchors"]["sf:client:code.test.value"]
+        builds = [b for b, _ in profile_builds(self.fixture.docs, "client")]
+        anchor["expect"] = {"sf/test.value": {"builds": {str(b): "0x10" for b in builds[1:]}}}
+        anchor["expect_from"] = "sf-rule"
+        self.fails(f"no ShroudForge value for sf/test.value on client {builds[0]}")
+
+    def test_every_supported_build_has_results(self):
+        result = self.fixture.result("server")
+        del self.fixture.docs[Path(AREA, "results", "server", f"{result['sha256']}.json")]
+        self.fails(f"no results for server {result['steam_build']}")
+
+    def test_witness_bytes(self):
+        self.fixture.result()["witnesses"]["sf/test.data"] = "00 02"
+        self.fails("expected 00 01")
+
+    def test_type_anchor(self):
+        anchors = self.fixture.anchors["anchors"]
+        builds = [b for b, _ in profile_builds(self.fixture.docs, "client")]
+        anchors["sf:client:code.test.type"] = {
+            "kind": "data", "what": "A type", "sf": "test.cpp:3", "sf_builds": builds,
+            "type": {"qualifiedName": "keen::ecs::CurrentTransform", "size": "0x38"}}
+        check_area(self.fixture.docs)
+        anchors["sf:client:code.test.type"]["type"]["size"] = "0x40"
+        self.fails("has size 56")
+        anchors["sf:client:code.test.type"]["type"] = {"qualifiedName": "keen::NotAType"}
+        self.fails("not in the client .* type catalog")
+
+    def test_anchor_listed_once(self):
+        self.fixture.anchors["not_added"]["sf:client:code.test.value"] = "Twice"
+        self.fails("invalid or repeated anchor")
+
+    def test_not_added_needs_a_reason(self):
+        self.fixture.anchors["not_added"]["sf:client:code.test.other"] = " "
+        self.fails("needs a reason")
+
+    def test_every_anchor_is_compared(self):
+        del self.fixture.anchors["anchors"]["sf:client:code.test.value"]["expect"]
+        self.fails("nothing compares the entry")
+
+
+if __name__ == "__main__":
+    unittest.main()

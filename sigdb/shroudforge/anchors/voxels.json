@@ -1,0 +1,75 @@
+{
+  "format": 1,
+  "comment": "ShroudForge's voxel anchors and how sigdb/shroudforge/symbols finds them. Values marked sf-rule come from ShroudForge's own search rule applied to each executable; sf-source values are compiled into ShroudForge.",
+  "source": "bonsaibauer/shroudforge 1ecdb80e7106a1cfe0c29bcc4f3e62a6a7b219a4 (MIT, licenses/ShroudForge-LICENSE.txt)",
+  "anchors": {
+    "sf:client:code.voxel.writer_dirty_commit": {
+      "kind": "code",
+      "what": "Original voxel dirty-commit helper (mov byte [x+0x2c1],1; call [x+8]; or [..*8])",
+      "sf": "modules/game-runtime/native/voxels/write_registered_voxel_grid.cpp:214-225,257-258",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/voxel.writer_dirty_commit"],
+      "expect": {
+        "sf/voxel.writer_dirty_commit": {
+          "builds": {
+            "26430625": "0x10cdbd0",
+            "27054636": "0x10f5ba0",
+            "27063612": "0x10f6680",
+            "27093864": "0x10f5c00",
+            "27234833": "0x10f6130",
+            "27410447": "0x10f6360"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "The rule's values are the one function per executable with all three instructions of dirty_commit(). ShroudForge also requires it within two call edges of the commit routine; that bound is not reproduced here."
+    },
+    "sf:client:code.voxel.storage.dirty": {
+      "kind": "layout",
+      "what": "Voxel storage: dirty byte set to 1 by the original dirty-commit helper",
+      "sf": "modules/game-runtime/native/voxels/write_registered_voxel_grid.cpp:219",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/voxel.storage.dirty"],
+      "expect": {
+        "sf/voxel.storage.dirty": {
+          "value": "0x2c1"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:server:code.voxel.writer_dirty_commit": {
+      "kind": "code",
+      "what": "Original voxel dirty-commit helper (mov byte [x+0x2c1],1; call [x+8]; or [..*8])",
+      "sf": "modules/game-runtime/native/voxels/write_registered_voxel_grid.cpp:214-225,257-258",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/voxel.writer_dirty_commit"],
+      "expect": {
+        "sf/voxel.writer_dirty_commit": {
+          "builds": {
+            "26430253": "0x8528b0",
+            "27054986": "0x85cdb0",
+            "27094742": "0x85d340",
+            "27235125": "0x85d1d0",
+            "27410843": "0x85d390"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "The rule's values are the one function per executable with all three instructions of dirty_commit(). ShroudForge also requires it within two call edges of the commit routine; that bound is not reproduced here."
+    },
+    "sf:server:code.voxel.storage.dirty": {
+      "kind": "layout",
+      "what": "Voxel storage: dirty byte set to 1 by the original dirty-commit helper",
+      "sf": "modules/game-runtime/native/voxels/write_registered_voxel_grid.cpp:219",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/voxel.storage.dirty"],
+      "expect": {
+        "sf/voxel.storage.dirty": {
+          "value": "0x2c1"
+        }
+      },
+      "expect_from": "sf-source"
+    }
+  },
+  "not_added": {}
+}

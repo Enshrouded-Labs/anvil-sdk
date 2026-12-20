@@ -17,6 +17,7 @@ for individual contributors and the history of each reference.
 | --- | --- | --- |
 | Kiln contributors | Database, build records, ports and supporting notes | [Kiln](licenses/Kiln-LICENSE.txt) |
 | bonsaibauer and ShroudForge | [Engine profiles and their origins](sigdb/engine/README.md) | [ShroudForge](licenses/ShroudForge-LICENSE.txt) |
+| bonsaibauer and ShroudForge | [Anchor names, offsets, values and search rules](sigdb/shroudforge/README.md) from ShroudForge 1.9.0 at [1ecdb80e](https://github.com/bonsaibauer/shroudforge/tree/1ecdb80e7106a1cfe0c29bcc4f3e62a6a7b219a4), cited per anchor | [ShroudForge](licenses/ShroudForge-LICENSE.txt) |
 | matenm and EMF contributors | Engine maps and [EMF 0.3.3 signatures](sigdb/evidence/emf-0.3.3-signatures.json) | [EMF](licenses/EMF-LICENSE.txt) |
 | Cacaida | Shrouded Engine Tweaks [rule targets](sigdb/symbols/server.d/set.json) | [Shrouded Engine Tweaks](licenses/ShroudedEngineTweaks-LICENSE.txt) |
 | GreeneyeDS (Greeneye0) | UI, map, rendering and world reference findings | [Quick Deposit and Find](licenses/Greeneye-QuickDeposit-Find-LICENSE.txt), [Game HUD](licenses/GreeneyeGameHud-LICENSE.txt), [The Worst Map Mod](licenses/WorstMap-LICENSE.txt), [Town Portals](licenses/TownPortals-LICENSE.txt) |

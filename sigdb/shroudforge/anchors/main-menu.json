@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "comment": "ShroudForge's main-menu anchors (client only).",
+  "source": "bonsaibauer/shroudforge 1ecdb80e7106a1cfe0c29bcc4f3e62a6a7b219a4 (MIT, licenses/ShroudForge-LICENSE.txt)",
+  "anchors": {
+    "sf:client:code.ui.str.mainMenuEntries": {
+      "kind": "data",
+      "what": "The string \"mainMenuEntries\" in read-only data; ShroudForge finds the main-menu builder through its LEA",
+      "sf": "modules/game-runtime/native/main-menu/resolve_main_menu.cpp:13,214-226",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ui.str.mainMenuEntries"],
+      "expect": {
+        "sf/ui.str.mainMenuEntries": {
+          "builds": {
+            "26430625": "0x1d90710",
+            "27054636": "0x1dcc040",
+            "27063612": "0x1dcd790",
+            "27093864": "0x1dcc790",
+            "27234833": "0x1dcdbc0",
+            "27410447": "0x1dcdc40"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "The rule's values are the one NUL-terminated \"mainMenuEntries\" in .rdata of each executable."
+    }
+  },
+  "not_added": {}
+}

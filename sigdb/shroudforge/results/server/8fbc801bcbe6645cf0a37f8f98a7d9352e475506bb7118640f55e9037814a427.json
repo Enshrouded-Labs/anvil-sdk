@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "side": "server",
+  "sha256": "8fbc801bcbe6645cf0a37f8f98a7d9352e475506bb7118640f55e9037814a427",
+  "steam_build": 27410843,
+  "resolver": "Kiln 502a33d88f8c7d693251302165dad6606bb2253d tools/sigport/sigdb_check.py",
+  "definitions": "de39ced6fcb2c845882e8feb076b032c2bccd7754f0e368123ff9534497e9542",
+  "symbols": {
+    "sf/patch.glider_pitch.max": "0xbed724",
+    "sf/patch.glider_pitch.min": "0xbee750",
+    "sf/voxel.writer_dirty_commit": "0x85d390"
+  },
+  "constants": {
+    "sf/voxel.storage.dirty": "0x2c1"
+  },
+  "probes": [
+    "@sf/patch.GliderPitchClamp",
+    "@sf/voxel.DirtyCommitFlag"
+  ],
+  "features": {},
+  "unresolved": {},
+  "witnesses": {
+    "sf/patch.glider_pitch.max": "C2 B8 B2 3F",
+    "sf/patch.glider_pitch.min": "C2 B8 B2 3D"
+  }
+}
