@@ -82,7 +82,7 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Captured from the setter's movups [payload+0x28] of the block the VoxelWorld setup builds; the block's first qword is the VoxelWorld wrapper (the value the read callback receives as its second argument). The game writes the wrapper and callbacks[0] with one 16-byte store, so this capture is the block's start, which is the wrapper's offset."
+      "comment": "Captured from the setter's movups [payload+0x28] of the block the VoxelWorld setup builds; the block's first qword is the VoxelWorld wrapper (the value the read callback receives as its second argument). The game writes the wrapper and callbacks[0] with one 16-byte store, so this capture is the block's start, which is the wrapper's offset. That this first qword is ShroudForge's world wrapper rests on the read callback receiving it as its second argument; the offset is compared, the identity is our reading."
     },
     "sf:client:code.voxel.world_wrapper.world": {
       "kind": "layout",
@@ -184,7 +184,7 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Captured from the setter's movups [payload+0x28] of the block the VoxelWorld setup builds; the block's first qword is the VoxelWorld wrapper (the value the read callback receives as its second argument). The game writes the wrapper and callbacks[0] with one 16-byte store, so this capture is the block's start, which is the wrapper's offset."
+      "comment": "Captured from the setter's movups [payload+0x28] of the block the VoxelWorld setup builds; the block's first qword is the VoxelWorld wrapper (the value the read callback receives as its second argument). The game writes the wrapper and callbacks[0] with one 16-byte store, so this capture is the block's start, which is the wrapper's offset. That this first qword is ShroudForge's world wrapper rests on the read callback receiving it as its second argument; the offset is compared, the identity is our reading."
     },
     "sf:server:code.voxel.world_wrapper.world": {
       "kind": "layout",

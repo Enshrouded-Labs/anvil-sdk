@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "comment": "ShroudForge's Impact anchors and how sigdb/shroudforge/symbols/server.d/impact.json finds them. sf-source values are compiled into ShroudForge; sf-rule values come from ShroudForge's own lookup reproduced on each executable (scripts/rules/impact-spawn.py in the import's output folder).",
+  "comment": "ShroudForge's Impact anchors and how sigdb/shroudforge/symbols/server.d/impact.json finds them. sf-source values are compiled into ShroudForge; sf-rule values come from ShroudForge's own lookup reproduced on each executable (the importer's rule script, which is not part of this repository).",
   "source": "bonsaibauer/shroudforge 1ecdb80e7106a1cfe0c29bcc4f3e62a6a7b219a4 (MIT, licenses/ShroudForge-LICENSE.txt)",
   "anchors": {
     "sf:client:code.impact.operation_table.bits": {
@@ -14,7 +14,8 @@
           "value": "0x28"
         }
       },
-      "expect_from": "sf-source"
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
     },
     "sf:server:code.impact.operation_table.bits": {
       "kind": "layout",
@@ -27,7 +28,8 @@
           "value": "0x28"
         }
       },
-      "expect_from": "sf-source"
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
     },
     "sf:client:code.impact.operation_table.buckets": {
       "kind": "layout",
@@ -40,7 +42,8 @@
           "value": "0x30"
         }
       },
-      "expect_from": "sf-source"
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
     },
     "sf:server:code.impact.operation_table.buckets": {
       "kind": "layout",
@@ -53,7 +56,8 @@
           "value": "0x30"
         }
       },
-      "expect_from": "sf-source"
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
     },
     "sf:client:code.impact.operation_table.keys": {
       "kind": "layout",
@@ -66,7 +70,8 @@
           "value": "0x48"
         }
       },
-      "expect_from": "sf-source"
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
     },
     "sf:server:code.impact.operation_table.keys": {
       "kind": "layout",
@@ -79,7 +84,8 @@
           "value": "0x48"
         }
       },
-      "expect_from": "sf-source"
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
     },
     "sf:client:code.impact.operation_table.records": {
       "kind": "layout",
@@ -92,7 +98,8 @@
           "value": "0x60"
         }
       },
-      "expect_from": "sf-source"
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
     },
     "sf:server:code.impact.operation_table.records": {
       "kind": "layout",
@@ -105,7 +112,8 @@
           "value": "0x60"
         }
       },
-      "expect_from": "sf-source"
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
     },
     "sf:client:code.impact.operation_table.count": {
       "kind": "layout",
@@ -118,7 +126,8 @@
           "value": "0x74"
         }
       },
-      "expect_from": "sf-source"
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
     },
     "sf:server:code.impact.operation_table.count": {
       "kind": "layout",
@@ -131,7 +140,8 @@
           "value": "0x74"
         }
       },
-      "expect_from": "sf-source"
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
     },
     "sf:client:code.impact.operation_record": {
       "kind": "layout",
@@ -224,7 +234,12 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "The size u16 at +12 is not represented: neither callback reads it. The three u32 fields and the debug name are not read either."
+      "not_compared": {
+        "name, config and type (u32 at +0, +4, +8)": "neither callback reads them",
+        "size u16 at +12": "neither callback reads it",
+        "debug name at +16": "neither callback reads it"
+      },
+      "comment": "Captured in both callbacks (isSameEntity and destroyEntity)."
     },
     "sf:server:code.impact.vm_variable": {
       "kind": "layout",
@@ -241,7 +256,12 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "The size u16 at +12 is not represented: neither callback reads it. The three u32 fields and the debug name are not read either."
+      "not_compared": {
+        "name, config and type (u32 at +0, +4, +8)": "neither callback reads them",
+        "size u16 at +12": "neither callback reads it",
+        "debug name at +16": "neither callback reads it"
+      },
+      "comment": "Captured in both callbacks (isSameEntity and destroyEntity)."
     },
     "sf:client:code.impact.vm_context": {
       "kind": "layout",
@@ -264,7 +284,13 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "The record size (56), variable count (+8), data extent (+24) and argument count are not represented: no instruction of the two callbacks reads them."
+      "not_compared": {
+        "size 56": "no instruction of the two callbacks holds it",
+        "variable count at +8": "no instruction of the two callbacks reads it",
+        "data extent at +24": "no instruction of the two callbacks reads it",
+        "argument count": "no instruction of the two callbacks reads it"
+      },
+      "comment": "Read by the two callbacks (isSameEntity and destroyEntity)."
     },
     "sf:server:code.impact.vm_context": {
       "kind": "layout",
@@ -287,7 +313,13 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "The record size (56), variable count (+8), data extent (+24) and argument count are not represented: no instruction of the two callbacks reads them."
+      "not_compared": {
+        "size 56": "no instruction of the two callbacks holds it",
+        "variable count at +8": "no instruction of the two callbacks reads it",
+        "data extent at +24": "no instruction of the two callbacks reads it",
+        "argument count": "no instruction of the two callbacks reads it"
+      },
+      "comment": "Read by the two callbacks (isSameEntity and destroyEntity)."
     },
     "sf:client:code.impact.query_context": {
       "kind": "layout",
@@ -310,7 +342,11 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "iterator: ImpactContext/BuildingContext.iterator; context: QueryIterator.context; queue: QueryContext.queue; current_index: QueryIterator.current_index. Read in destroyEntity and the two leaves it shares with the spawn helper (its calls[0] and calls[1]). The two 16-byte record sizes are not represented."
+      "not_compared": {
+        "QueryContext size 16": "no instruction holds it",
+        "QueryIterator size 16": "no instruction holds it"
+      },
+      "comment": "iterator: ImpactContext/BuildingContext.iterator; context: QueryIterator.context; queue: QueryContext.queue; current_index: QueryIterator.current_index. Read in destroyEntity and the two leaves it shares with the spawn helper (its calls[0] and calls[1])."
     },
     "sf:server:code.impact.query_context": {
       "kind": "layout",
@@ -333,7 +369,11 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "iterator: ImpactContext/BuildingContext.iterator; context: QueryIterator.context; queue: QueryContext.queue; current_index: QueryIterator.current_index. Read in destroyEntity and the two leaves it shares with the spawn helper (its calls[0] and calls[1]). The two 16-byte record sizes are not represented."
+      "not_compared": {
+        "QueryContext size 16": "no instruction holds it",
+        "QueryIterator size 16": "no instruction holds it"
+      },
+      "comment": "iterator: ImpactContext/BuildingContext.iterator; context: QueryIterator.context; queue: QueryContext.queue; current_index: QueryIterator.current_index. Read in destroyEntity and the two leaves it shares with the spawn helper (its calls[0] and calls[1])."
     },
     "sf:client:code.ecs.destroy_command": {
       "kind": "layout",
@@ -430,7 +470,10 @@
         }
       },
       "expect_from": "sf-rule",
-      "comment": "sf-rule: the game's one registration of the name isSameEntity with 2 arguments (ShroudForge reads the same record from the operation table by name at runtime). The pattern finds the registration by its name length, name hash and argument count."
+      "not_compared": {
+        "argument count 2": "mov byte [rsp+0x20],2 in the registration: a literal byte of the pattern, so the probe must match it on every build, but not captured as a value"
+      },
+      "comment": "sf-rule: the game's one registration of the name isSameEntity with 2 arguments (ShroudForge reads the same record from the operation table by name at runtime). The pattern finds the registration by its name length, name hash and argument count. This is a stand-in: the value is the callback the game's registration call passes, while ShroudForge reads the callback from the registered record at runtime; that they are the same is not proven offline."
     },
     "sf:server:code.impact.op.isSameEntity": {
       "kind": "code",
@@ -450,7 +493,10 @@
         }
       },
       "expect_from": "sf-rule",
-      "comment": "sf-rule: the game's one registration of the name isSameEntity with 2 arguments (ShroudForge reads the same record from the operation table by name at runtime). The pattern finds the registration by its name length, name hash and argument count."
+      "not_compared": {
+        "argument count 2": "mov byte [rsp+0x20],2 in the registration: a literal byte of the pattern, so the probe must match it on every build, but not captured as a value"
+      },
+      "comment": "sf-rule: the game's one registration of the name isSameEntity with 2 arguments (ShroudForge reads the same record from the operation table by name at runtime). The pattern finds the registration by its name length, name hash and argument count. This is a stand-in: the value is the callback the game's registration call passes, while ShroudForge reads the callback from the registered record at runtime; that they are the same is not proven offline."
     },
     "sf:client:code.impact.op.destroyEntity": {
       "kind": "code",
@@ -471,7 +517,10 @@
         }
       },
       "expect_from": "sf-rule",
-      "comment": "sf-rule: the game's one registration of the name destroyEntity with 1 argument (ShroudForge reads the same record from the operation table by name at runtime). The pattern finds the registration by its name length, name hash and argument count."
+      "not_compared": {
+        "argument count 1": "mov byte [rsp+0x20],1 in the registration: a literal byte of the pattern, so the probe must match it on every build, but not captured as a value"
+      },
+      "comment": "sf-rule: the game's one registration of the name destroyEntity with 1 argument (ShroudForge reads the same record from the operation table by name at runtime). The pattern finds the registration by its name length, name hash and argument count. This is a stand-in: the value is the callback the game's registration call passes, while ShroudForge reads the callback from the registered record at runtime; that they are the same is not proven offline."
     },
     "sf:server:code.impact.op.destroyEntity": {
       "kind": "code",
@@ -491,7 +540,10 @@
         }
       },
       "expect_from": "sf-rule",
-      "comment": "sf-rule: the game's one registration of the name destroyEntity with 1 argument (ShroudForge reads the same record from the operation table by name at runtime). The pattern finds the registration by its name length, name hash and argument count."
+      "not_compared": {
+        "argument count 1": "mov byte [rsp+0x20],1 in the registration: a literal byte of the pattern, so the probe must match it on every build, but not captured as a value"
+      },
+      "comment": "sf-rule: the game's one registration of the name destroyEntity with 1 argument (ShroudForge reads the same record from the operation table by name at runtime). The pattern finds the registration by its name length, name hash and argument count. This is a stand-in: the value is the callback the game's registration call passes, while ShroudForge reads the callback from the registered record at runtime; that they are the same is not proven offline."
     }
   },
   "not_added": {}

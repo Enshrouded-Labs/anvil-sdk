@@ -15,7 +15,12 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Captured at shr edx,0x10 in the dispatch of the signed attribute interpreter (the one with cdq/idiv), the interpreter ShroudForge's comment cites. The unsigned and float interpreters have the same dispatch bytes; a fourth dispatch with other registers exists too."
+      "not_compared": {
+        "operand = word & 0xffff": "the interpreter takes the operand with movzx (the low 16 bits); there is no mask value to capture",
+        "Push is followed by a 32-bit literal word": "how the interpreter consumes words is not represented",
+        "Load/LoadRef/Store operands index the root definition's attribute ids": "a meaning, not a value in code"
+      },
+      "comment": "Captured at shr edx,0x10 in the dispatch of the signed attribute interpreter (the one with cdq/idiv), the interpreter ShroudForge's comment cites. The unsigned and float interpreters have the same dispatch bytes; a fourth dispatch with other registers exists too. The interpreter is found by its signed division and an offset of -1007 bytes to its start; on all 11 executables that start is the function's .pdata entry."
     },
     "sf:client:code.discovery.resource_bucket.first": {
       "kind": "layout",
@@ -29,7 +34,7 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Fixed value pinned by the bucket read mov r9d,[r8+rdx*8] in the resource service's metadata map lookup (the map at [reader+0x60]+0x48, profile readerMetadataOffset 96 and metadataMapOffset 72; the lookup is called from the id callback at the profile's resourceServiceIdCallbackRva)."
+      "comment": "Fixed value pinned by the bucket read mov r9d,[r8+rdx*8] in the resource service's metadata map lookup (the map at [reader+0x60]+0x48, profile readerMetadataOffset 96 and metadataMapOffset 72; the lookup is called from the id callback at the profile's resourceServiceIdCallbackRva). That this lookup reads the map ShroudForge reads rests on those two displacements and the callback the profile names; the bucket entry itself is compared only by its two offsets."
     },
     "sf:client:code.discovery.resource_bucket.length": {
       "kind": "layout",
@@ -43,7 +48,7 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Captured at mov edi,[r8+rdx*8+4] in the same metadata map lookup."
+      "comment": "Captured at mov edi,[r8+rdx*8+4] in the same metadata map lookup. That this lookup reads the map ShroudForge reads rests on the displacements and the callback the profile names (see resource_bucket.first)."
     },
     "sf:client:code.dev.inventory_journal.quantity_offset": {
       "kind": "layout",
@@ -57,7 +62,7 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Captured in the quantity-decrement helper: mov [record+0x24],r15w. The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced."
+      "comment": "Captured in the quantity-decrement helper: mov [record+0x24],r15w. The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced. Whether this helper is the one ShroudForge's inspector selects is therefore not proven beyond that shape."
     },
     "sf:client:code.dev.inventory_journal.kind_offset": {
       "kind": "layout",
@@ -71,7 +76,7 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Captured in the quantity-decrement helper: mov byte [record+0x26],1. The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced."
+      "comment": "Captured in the quantity-decrement helper: mov byte [record+0x26],1. The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced. Whether this helper is the one ShroudForge's inspector selects is therefore not proven beyond that shape."
     },
     "sf:client:code.dev.inventory_journal.kind_decrement": {
       "kind": "layout",
@@ -85,7 +90,7 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Captured in the quantity-decrement helper: the immediate of mov byte [record+0x26],1. The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced."
+      "comment": "Captured in the quantity-decrement helper: the immediate of mov byte [record+0x26],1. The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced. Whether this helper is the one ShroudForge's inspector selects is therefore not proven beyond that shape."
     },
     "sf:client:code.dev.inventory_stack.count_offset": {
       "kind": "layout",
@@ -99,7 +104,7 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Captured in the quantity-decrement helper: mov [rax+r13+4],ebx after the writable accessor (and the cmp before it). The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced."
+      "comment": "Captured in the quantity-decrement helper: mov [rax+r13+4],ebx after the writable accessor (and the cmp before it). The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced. Whether this helper is the one ShroudForge's inspector selects is therefore not proven beyond that shape."
     },
     "sf:server:code.attr.bytecode": {
       "kind": "layout",
@@ -113,7 +118,12 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Captured at shr edx,0x10 in the dispatch of the signed attribute interpreter (the one with cdq/idiv), the interpreter ShroudForge's comment cites. The unsigned and float interpreters have the same dispatch bytes; a fourth dispatch with other registers exists too."
+      "not_compared": {
+        "operand = word & 0xffff": "the interpreter takes the operand with movzx (the low 16 bits); there is no mask value to capture",
+        "Push is followed by a 32-bit literal word": "how the interpreter consumes words is not represented",
+        "Load/LoadRef/Store operands index the root definition's attribute ids": "a meaning, not a value in code"
+      },
+      "comment": "Captured at shr edx,0x10 in the dispatch of the signed attribute interpreter (the one with cdq/idiv), the interpreter ShroudForge's comment cites. The unsigned and float interpreters have the same dispatch bytes; a fourth dispatch with other registers exists too. The interpreter is found by its signed division and an offset of -1007 bytes to its start; on all 11 executables that start is the function's .pdata entry."
     },
     "sf:server:code.discovery.resource_bucket.first": {
       "kind": "layout",
@@ -127,7 +137,7 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Fixed value pinned by the bucket read mov r9d,[r8+rdx*8] in the resource service's metadata map lookup (the map at [reader+0x60]+0x48, profile readerMetadataOffset 96 and metadataMapOffset 72; the lookup is called from the id callback at the profile's resourceServiceIdCallbackRva)."
+      "comment": "Fixed value pinned by the bucket read mov r9d,[r8+rdx*8] in the resource service's metadata map lookup (the map at [reader+0x60]+0x48, profile readerMetadataOffset 96 and metadataMapOffset 72; the lookup is called from the id callback at the profile's resourceServiceIdCallbackRva). That this lookup reads the map ShroudForge reads rests on those two displacements and the callback the profile names; the bucket entry itself is compared only by its two offsets."
     },
     "sf:server:code.discovery.resource_bucket.length": {
       "kind": "layout",
@@ -141,7 +151,7 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Captured at mov edi,[r8+rdx*8+4] in the same metadata map lookup."
+      "comment": "Captured at mov edi,[r8+rdx*8+4] in the same metadata map lookup. That this lookup reads the map ShroudForge reads rests on the displacements and the callback the profile names (see resource_bucket.first)."
     },
     "sf:server:code.dev.inventory_journal.quantity_offset": {
       "kind": "layout",
@@ -155,7 +165,7 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Captured in the quantity-decrement helper: mov [record+0x24],r15w. The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced."
+      "comment": "Captured in the quantity-decrement helper: mov [record+0x24],r15w. The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced. Whether this helper is the one ShroudForge's inspector selects is therefore not proven beyond that shape."
     },
     "sf:server:code.dev.inventory_journal.kind_offset": {
       "kind": "layout",
@@ -169,7 +179,7 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Captured in the quantity-decrement helper: mov byte [record+0x26],1. The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced."
+      "comment": "Captured in the quantity-decrement helper: mov byte [record+0x26],1. The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced. Whether this helper is the one ShroudForge's inspector selects is therefore not proven beyond that shape."
     },
     "sf:server:code.dev.inventory_journal.kind_decrement": {
       "kind": "layout",
@@ -183,7 +193,7 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Captured in the quantity-decrement helper: the immediate of mov byte [record+0x26],1. The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced."
+      "comment": "Captured in the quantity-decrement helper: the immediate of mov byte [record+0x26],1. The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced. Whether this helper is the one ShroudForge's inspector selects is therefore not proven beyond that shape."
     },
     "sf:server:code.dev.inventory_stack.count_offset": {
       "kind": "layout",
@@ -197,7 +207,7 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "Captured in the quantity-decrement helper: mov [rax+r13+4],ebx after the writable accessor (and the cmp before it). The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced."
+      "comment": "Captured in the quantity-decrement helper: mov [rax+r13+4],ebx after the writable accessor (and the cmp before it). The helper is the one function per executable with a kind-one journal record (mov word [x+0x24],r; mov byte [x+0x26],1) and six direct calls, as ShroudForge's inspector requires; the inspector's data-flow proofs (argument origins, the slot-key and decode dependencies) are not reproduced. Whether this helper is the one ShroudForge's inspector selects is therefore not proven beyond that shape."
     }
   },
   "not_added": {}

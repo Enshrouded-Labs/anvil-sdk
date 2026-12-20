@@ -6,255 +6,128 @@
     "@sf/ecs-services.RwLockTryExclusive": {
       "comment": "The engine's reader/writer lock: try-exclusive (spin up to 0x80: mov r8d,0x80000000; mov eax,[rcx]; test eax,eax; jne; lock cmpxchg [rcx],r8d). A free lock is 0. The game calls it on the thread-registry lock (server 27410843 0x5af941: lea rcx,[0x14f6b90], the engine profile's threadRegistryLockRva) and releases it with xchg [lock],0.",
       "find": [
-        {
-          "pattern": "33 D2 41 B8 {sf/engine.rwlock_encoding.exclusive:d32} 8B 01 90 85 C0 75 ?? F0 44 0F B1 01 74 ?? F3 90 FF C2 81 FA 80 00 00 00 72 ?? 32 C0 C3"
-        }
+        { "pattern": "33 D2 41 B8 {sf/engine.rwlock_encoding.exclusive:d32} 8B 01 90 85 C0 75 ?? F0 44 0F B1 01 74 ?? F3 90 FF C2 81 FA 80 00 00 00 72 ?? 32 C0 C3" }
       ]
     },
     "@sf/ecs-services.RwLockTryShared": {
       "comment": "The same lock: try-shared (test eax,eax; js (no exclusive holder); lea r8d,[rax+1]; lock cmpxchg [rcx],r8d). Released with lock dec (server 27410843 0x5c095e).",
       "find": [
-        {
-          "pattern": "33 D2 8B 01 90 85 C0 78 ?? 44 8D 40 {sf/engine.rwlock_encoding.shared_increment:d8} F0 44 0F B1 01 74 ?? F3 90 FF C2 81 FA 80 00 00 00 72 ?? 32 C0 C3"
-        }
+        { "pattern": "33 D2 8B 01 90 85 C0 78 ?? 44 8D 40 {sf/engine.rwlock_encoding.shared_increment:d8} F0 44 0F B1 01 74 ?? F3 90 FF C2 81 FA 80 00 00 00 72 ?? 32 C0 C3" }
       ]
     },
     "@sf/ecs-services.ServiceRecordMove": {
       "comment": "The DI service record array grows (record stride 0xe8, hash at +0xa0): each record's name is an inline string, so the move rebuilds it from mov r8,[rdi] (name pointer, +0) and mov r9,[rdi+8] (name length) before copying the hash. Server 27410843 0x5ef65e.",
       "find": [
-        {
-          "pattern": "48 69 C0 E8 00 00 00 4A 8D 1C 30 4A 8D 3C 38 4C 89 63 08 48 C7 43 10 80 00 00 00 48 8D 43 20 48 89 03 48 8B CB 4C 89 63 18 4C 8B 07 4C 8B 4F {sf/di.service_record.name_length:d8} 4D 03 C8 E8 ?? ?? ?? ?? 4C 89 67 08 48 8D 97 C0 00 00 00 8B 87 A0 00 00 00 89 83 A0 00 00 00"
-        }
+        { "pattern": "48 69 C0 E8 00 00 00 4A 8D 1C 30 4A 8D 3C 38 4C 89 63 08 48 C7 43 10 80 00 00 00 48 8D 43 20 48 89 03 48 8B CB 4C 89 63 18 4C 8B 07 4C 8B 4F {sf/di.service_record.name_length:d8} 4D 03 C8 E8 ?? ?? ?? ?? 4C 89 67 08 48 8D 97 C0 00 00 00 8B 87 A0 00 00 00 89 83 A0 00 00 00" }
       ]
     },
     "@sf/ecs-services.SystemAccessViews": {
       "comment": "System registration (server 27410843 0x62cfc7) passes &descriptor->reads (lea r8,[r9+0x98]) and &descriptor->writes (lea r8,[r9+0xb0]) to the access-view binder; each is a {pointer, count} pair whose count the binder reads at pair+8.",
       "find": [
-        {
-          "pattern": "4D 8D 81 {sf/ecs.system_descriptor.reads:d32} 40 88 7C 24 28 4D 8B 89 A8 00 00 00 48 8D 8B ?? ?? ?? ?? 49 8B D7 44 88 74 24 20 E8 {sf/ecs-services.BindAccessViews:rel32} 4C 8B 8B ?? ?? ?? ?? 48 8D 8B ?? ?? ?? ?? 40 88 7C 24 28 49 8B D7 44 88 74 24 20 4D 8D 81 {sf/ecs.system_descriptor.writes:d32} 4D 8B 89 C0 00 00 00 E8 {sf/ecs-services.BindAccessViews:rel32}"
-        }
+        { "pattern": "4D 8D 81 {sf/ecs.system_descriptor.reads:d32} 40 88 7C 24 28 4D 8B 89 A8 00 00 00 48 8D 8B ?? ?? ?? ?? 49 8B D7 44 88 74 24 20 E8 {sf/ecs-services.BindAccessViews:rel32} 4C 8B 8B ?? ?? ?? ?? 48 8D 8B ?? ?? ?? ?? 40 88 7C 24 28 49 8B D7 44 88 74 24 20 4D 8D 81 {sf/ecs.system_descriptor.writes:d32} 4D 8B 89 C0 00 00 00 E8 {sf/ecs-services.BindAccessViews:rel32}" }
       ]
     },
     "@sf/ecs-services.AccessViewLoop": {
       "comment": "The binder (captured above) hashes each access view's name with FNV-1a from mov r8,[rax+r15+8] (length) and mov r9,[rax+r15] (name), then steps r15 by the view size.",
       "find": [
-        {
-          "scope": {
-            "symbol": "sf/ecs-services.BindAccessViews",
-            "size": 768
-          },
-          "pattern": "4E 8B 44 38 08 4E 8B 0C 38 B8 C5 9D 1C 81"
-        },
-        {
-          "scope": {
-            "symbol": "sf/ecs-services.BindAccessViews",
-            "size": 768
-          },
-          "pattern": "49 FF C6 49 83 C7 {sf/ecs.system_descriptor.view_stride:d8} 4D 3B 74 24 08 0F 82"
-        }
+        { "scope": { "symbol": "sf/ecs-services.BindAccessViews", "size": 768 },
+          "pattern": "4E 8B 44 38 08 4E 8B 0C 38 B8 C5 9D 1C 81" },
+        { "scope": { "symbol": "sf/ecs-services.BindAccessViews", "size": 768 },
+          "pattern": "49 FF C6 49 83 C7 {sf/ecs.system_descriptor.view_stride:d8} 4D 3B 74 24 08 0F 82" }
       ]
     },
     "sf/ecs-services.SystemJob": {
       "comment": "The ECS system job body (server 27410843 0x64e5e0, this match 0x64e618): imul r14,r8,0xe0; ...; add r14,[rdx] selects the task record (the job's first field is the manager's task-record pointer, written from manager+0x528 by server 0x62d977).",
       "find": [
-        {
-          "pattern": "4D 69 F0 E0 00 00 00 4D 8B D0 48 8B FA 4C 03 32"
-        }
+        { "pattern": "4D 69 F0 E0 00 00 00 4D 8B D0 48 8B FA 4C 03 32" }
       ]
     },
     "@sf/ecs-services.SystemJobTask": {
       "comment": "The task record of this job: mov rdx,[r14+8] is its EntityCommandQueue (the job writes the queue's system and subtask ids through it below); mov rax,[r14+0x10] is its change-tracker context (manager+0x7bc030, the profile's changeTrackerContextOffset, stored there by server 0x6ccda0).",
       "find": [
-        {
-          "scope": {
-            "symbol": "sf/ecs-services.SystemJob",
-            "size": 1536
-          },
-          "pattern": "49 8B 56 {sf/ecs.command_queue_task_links.queue:d8} 48 89 54 24 48 49 8B 46 30 48 89 44 24 50"
-        },
-        {
-          "scope": {
-            "symbol": "sf/ecs-services.SystemJob",
-            "size": 1536
-          },
-          "pattern": "48 89 85 F8 00 00 00 49 8B 46 {sf/ecs.command_queue_task_links.tracker:d8} 48 89 85 00 01 00 00"
-        }
+        { "scope": { "symbol": "sf/ecs-services.SystemJob", "size": 1536 },
+          "pattern": "49 8B 56 {sf/ecs.command_queue_task_links.queue:d8} 48 89 54 24 48 49 8B 46 30 48 89 44 24 50" },
+        { "scope": { "symbol": "sf/ecs-services.SystemJob", "size": 1536 },
+          "pattern": "48 89 85 F8 00 00 00 49 8B 46 {sf/ecs.command_queue_task_links.tracker:d8} 48 89 85 00 01 00 00" }
       ]
     },
     "@sf/ecs-services.SystemJobQueue": {
       "comment": "Before the system runs, the job sets its queue's system id (from the system slot's +8), subtask id and change tracker (a manager-owned tracking context, or 0).",
       "find": [
-        {
-          "scope": {
-            "symbol": "sf/ecs-services.SystemJob",
-            "size": 1536
-          },
-          "pattern": "0F B7 43 08 66 89 42 {sf/ecs.command_queue_header.system_id:d8} 66 89 4A {sf/ecs.command_queue_header.subtask_id:d8} F7 43 20 00 01 00 00 48 8B 44 24 48 74 ?? 49 8D 8A ?? ?? ?? ?? 48 C1 E1 06 49 03 CB 48 89 48 {sf/ecs.command_queue_header.change_tracker:d8} EB ?? 4C 89 60 {sf/ecs.command_queue_header.change_tracker:d8}"
-        }
+        { "scope": { "symbol": "sf/ecs-services.SystemJob", "size": 1536 },
+          "pattern": "0F B7 43 08 66 89 42 {sf/ecs.command_queue_header.system_id:d8} 66 89 4A {sf/ecs.command_queue_header.subtask_id:d8} F7 43 20 00 01 00 00 48 8B 44 24 48 74 ?? 49 8D 8A ?? ?? ?? ?? 48 C1 E1 06 49 03 CB 48 89 48 {sf/ecs.command_queue_header.change_tracker:d8} EB ?? 4C 89 60 {sf/ecs.command_queue_header.change_tracker:d8}" }
       ]
     },
     "@sf/ecs-services.SystemJobCall": {
       "comment": "The job calls the system's update function: mov rax,[rdi+0x10] (the registered system slot; its bindings at +0x1720/+0x1b28 are the profile's systemNormalBindingsOffset/systemAlternateBindingsOffset); mov rdx,[rax+0x28]; call rdx.",
       "find": [
-        {
-          "scope": {
-            "symbol": "sf/ecs-services.SystemJob",
-            "size": 1536
-          },
-          "pattern": "48 8D 44 24 40 44 89 64 24 38 48 89 44 24 30 48 8D 4C 24 30 48 8B 47 10 48 8B 50 {sf/di.system.function:d8} FF D2 8B 44 24 38"
-        }
+        { "scope": { "symbol": "sf/ecs-services.SystemJob", "size": 1536 },
+          "pattern": "48 8D 44 24 40 44 89 64 24 38 48 89 44 24 30 48 8D 4C 24 30 48 8B 47 10 48 8B 50 {sf/di.system.function:d8} FF D2 8B 44 24 38" }
       ]
     },
     "@sf/ecs-services.QueueSetup": {
       "comment": "The entity storage's setup gives every EntityCommandQueue record (stride 0x40) its allocator, execution mode, a 1 MiB 64-byte-aligned buffer, its capacity and the entity-id counter pointer (+0x38). Server 27410843 0x631230.",
       "find": [
-        {
-          "pattern": "0F B6 47 08 45 33 C9 48 8B 9F ?? ?? ?? ?? BA 00 00 10 00 41 B8 40 00 00 00 C6 44 24 20 00 48 8B CE 4A 89 74 33 {sf/ecs.command_queue_header.allocator:d8} 42 88 44 33 {sf/ecs.command_queue_header.execution_mode:d8} 48 8B 06 FF 50 08 4A 89 44 33 10 49 FF C7 4A C7 44 33 {sf/ecs.command_queue_header.capacity:d8} 00 00 10 00 4E 89 6C 33 38 4D 8D 76 {sf/ecs.command_queue_header.size:d8} 4C 3B BF"
-        }
+        { "pattern": "0F B6 47 08 45 33 C9 48 8B 9F ?? ?? ?? ?? BA 00 00 10 00 41 B8 40 00 00 00 C6 44 24 20 00 48 8B CE 4A 89 74 33 {sf/ecs.command_queue_header.allocator:d8} 42 88 44 33 {sf/ecs.command_queue_header.execution_mode:d8} 48 8B 06 FF 50 08 4A 89 44 33 10 49 FF C7 4A C7 44 33 {sf/ecs.command_queue_header.capacity:d8} 00 00 10 00 4E 89 6C 33 38 4D 8D 76 {sf/ecs.command_queue_header.size:d8} 4C 3B BF" }
       ]
     },
     "@sf/ecs-services.QueueDestructor": {
       "comment": "The EntityCommandQueue destructor (its vtable's first entry, server 27410843 0x5fd600): lea rax,[vtable]; mov [rcx],rax stores the vtable at +0; it frees the buffer (+0x10) through the allocator (+8), clears cursor/count (+0x20), allocator and counter, and stores the base vtable with mov [rbx],rax.",
       "find": [
-        {
-          "pattern": "48 8D 05 ?? ?? ?? ?? 48 8B D9 48 89 01 33 F6 48 8B 49 {sf/ecs.command_queue_header.allocator:d8} 8B FA 48 85 C9 74 ?? 48 8B 53 10 48 85 D2 74 ?? 48 8B 01 45 33 C0 FF 50 10 0F 10 05 ?? ?? ?? ?? 0F 11 43 10 48 89 73 20 48 89 73 08 48 89 73 38 48 8D 05 ?? ?? ?? ?? 48 89 03 40 F6 C7 01 74 ?? BA 40 00 00 00 48 8B CB 44 8B C2 E8"
-        }
+        { "pattern": "48 8D 05 ?? ?? ?? ?? 48 8B D9 48 89 01 33 F6 48 8B 49 {sf/ecs.command_queue_header.allocator:d8} 8B FA 48 85 C9 74 ?? 48 8B 53 10 48 85 D2 74 ?? 48 8B 01 45 33 C0 FF 50 10 0F 10 05 ?? ?? ?? ?? 0F 11 43 10 48 89 73 20 48 89 73 08 48 89 73 38 48 8D 05 ?? ?? ?? ?? 48 89 03 40 F6 C7 01 74 ?? BA 40 00 00 00 48 8B CB 44 8B C2 E8" }
       ]
     },
     "@sf/ecs-services.QueueAppend": {
       "comment": "The queue's command allocator (server 27410843 0x5fdab0): writes the 12-byte command header (u16 size, u8 type, u8 0, u16 system id from queue+0x28, u16 subtask id from queue+0x2a, u32 entity), then clears the payload from header+0xc for size-0xc bytes, and increments the command count.",
       "find": [
-        {
-          "pattern": "48 8B 1F 48 03 DA 44 88 43 02 66 44 89 0B C6 43 03 00 0F B7 41 {sf/ecs.command_queue_header.system_id:d8} 66 89 43 04 0F B7 49 {sf/ecs.command_queue_header.subtask_id:d8} 66 89 4B 06 8B 4C 24 50 89 4B 08 48 8B 0F 48 83 C1 {sf/ecs.command_record_unit:d8} 45 8B C1 48 03 CA 49 83 E8 {sf/ecs.command_record_unit:d8} 33 D2 E8 ?? ?? ?? ?? FF 47 14"
-        }
+        { "pattern": "48 8B 1F 48 03 DA 44 88 43 02 66 44 89 0B C6 43 03 00 0F B7 41 {sf/ecs.command_queue_header.system_id:d8} 66 89 43 04 0F B7 49 {sf/ecs.command_queue_header.subtask_id:d8} 66 89 4B 06 8B 4C 24 50 89 4B 08 48 8B 0F 48 83 C1 {sf/ecs.command_record_unit:d8} 45 8B C1 48 03 CA 49 83 E8 {sf/ecs.command_record_unit:d8} 33 D2 E8 ?? ?? ?? ?? FF 47 14" }
       ]
     },
     "@sf/ecs-services.QueuePlaybackCount": {
       "comment": "Command playback (server 27410843 0x6c4260) sums every queue's command count: add rax,0x24 to the queue array, then add edx,[rax] and step 0x40 per queue.",
       "find": [
-        {
-          "pattern": "48 8B 83 ?? ?? ?? ?? 48 83 C0 {sf/ecs.command_queue_header.command_count:d8} 0F 1F 00 03 10 48 8D 40 {sf/ecs.command_queue_header.size:d8} 48 83 E9 01 75 F4"
-        }
+        { "pattern": "48 8B 83 ?? ?? ?? ?? 48 83 C0 {sf/ecs.command_queue_header.command_count:d8} 0F 1F 00 03 10 48 8D 40 {sf/ecs.command_queue_header.size:d8} 48 83 E9 01 75 F4" }
       ]
     },
     "@sf/ecs-services.QueuePlaybackCursor": {
       "comment": "Command playback skips a queue whose byte cursor is 0 (cmp [r9+0x20],r12d) before walking its buffer (+0x10).",
       "find": [
-        {
-          "pattern": "4C 8B 8B ?? ?? ?? ?? 4D 03 CB 45 39 61 {sf/ecs.command_queue_header.byte_cursor:d8} 74 ?? 4D 8B 41 10 4D 85 C0 74 ??"
-        }
+        { "pattern": "4C 8B 8B ?? ?? ?? ?? 4D 03 CB 45 39 61 {sf/ecs.command_queue_header.byte_cursor:d8} 74 ?? 4D 8B 41 10 4D 85 C0 74 ??" }
       ]
     },
     "@sf/ecs-services.TrackerQueues": {
       "comment": "The entity storage's setup builds the change-tracker context (manager+0x7bc030 on server 27410843 0x631454, back pointer at +0x290): 8 iterations, each reserving one queue of 0x4000 entries and one of 0x1000 (the second group 0x140 further), giving both the same grow callback, and stepping 0x28 per queue.",
       "find": [
-        {
-          "pattern": "48 89 BF ?? ?? ?? ?? 4C 8D B7 ?? ?? ?? ?? 41 BD {sf/dev.change_tracker_queues.group_size:d32} 4C 8D 66 01 0F 1F 40 00 48 8B 5F 48 49 8D 4E E0 45 33 C0 33 D2 E8 ?? ?? ?? ?? 33 C0 49 89 1E 49 89 46 F8 48 85 DB 74 ?? 48 8D 43 01 49 89 06 45 33 C0 49 8D 4E E0 BA {sf/dev.change_tracker_queues.capacity_a:d32} E8 ?? ?? ?? ?? 49 8B 06 48 85 C0 74 ?? 48 FF C8 49 89 06 48 8D 05 {sf/ecs-services.TrackerQueueGrow:rel32} 45 33 C0 33 D2 49 89 46 F8 49 8D 8E 20 01 00 00 E8 ?? ?? ?? ?? 45 33 FF 4D 89 A6 40 01 00 00 45 33 C0 4D 89 BE 38 01 00 00 BA {sf/dev.change_tracker_queues.capacity_b:d32} 49 8D 8E 20 01 00 00 E8 ?? ?? ?? ?? 49 8B 86 40 01 00 00 48 85 C0 74 ?? 48 FF C8 49 89 86 40 01 00 00 48 8D 05 {sf/ecs-services.TrackerQueueGrow:rel32} 49 89 86 38 01 00 00 49 83 C6 {sf/dev.change_tracker_queues.stride:d8} 49 83 ED 01 0F 85"
-        }
+        { "pattern": "48 89 BF ?? ?? ?? ?? 4C 8D B7 ?? ?? ?? ?? 41 BD {sf/dev.change_tracker_queues.group_size:d32} 4C 8D 66 01 0F 1F 40 00 48 8B 5F 48 49 8D 4E E0 45 33 C0 33 D2 E8 ?? ?? ?? ?? 33 C0 49 89 1E 49 89 46 F8 48 85 DB 74 ?? 48 8D 43 01 49 89 06 45 33 C0 49 8D 4E E0 BA {sf/dev.change_tracker_queues.capacity_a:d32} E8 ?? ?? ?? ?? 49 8B 06 48 85 C0 74 ?? 48 FF C8 49 89 06 48 8D 05 {sf/ecs-services.TrackerQueueGrow:rel32} 45 33 C0 33 D2 49 89 46 F8 49 8D 8E 20 01 00 00 E8 ?? ?? ?? ?? 45 33 FF 4D 89 A6 40 01 00 00 45 33 C0 4D 89 BE 38 01 00 00 BA {sf/dev.change_tracker_queues.capacity_b:d32} 49 8D 8E 20 01 00 00 E8 ?? ?? ?? ?? 49 8B 86 40 01 00 00 48 85 C0 74 ?? 48 FF C8 49 89 86 40 01 00 00 48 8D 05 {sf/ecs-services.TrackerQueueGrow:rel32} 49 89 86 38 01 00 00 49 83 C6 {sf/dev.change_tracker_queues.stride:d8} 49 83 ED 01 0F 85" }
       ]
     }
   },
   "constants": {
-    "sf/engine.rwlock_encoding.exclusive": {
-      "min_votes": 1,
-      "comment": "Lock word of an exclusively held engine rwlock (ShroudForge: try_exclusive)."
-    },
-    "sf/engine.rwlock_encoding.shared_increment": {
-      "min_votes": 1,
-      "comment": "Step of a shared acquire on the engine rwlock (ShroudForge: try_shared, current + 1)."
-    },
-    "sf/di.service_record.name": {
-      "value": 0,
-      "comment": "pinned by @sf/ecs-services.ServiceRecordMove: mov r8,[rdi] (4C 8B 07, ModRM mod 00) reads the record's name pointer at +0."
-    },
-    "sf/di.service_record.name_length": {
-      "min_votes": 1,
-      "comment": "DI service record: name length."
-    },
-    "sf/di.system.function": {
-      "min_votes": 1,
-      "comment": "Registered system slot: update function pointer."
-    },
-    "sf/ecs.system_descriptor.reads": {
-      "min_votes": 1,
-      "comment": "ECS system descriptor: read-access view array {pointer, count}."
-    },
-    "sf/ecs.system_descriptor.writes": {
-      "min_votes": 1,
-      "comment": "ECS system descriptor: write-access view array {pointer, count}."
-    },
-    "sf/ecs.system_descriptor.view_stride": {
-      "min_votes": 1,
-      "comment": "ECS access view entry size (name pointer +0, name length +8)."
-    },
-    "sf/ecs.command_queue_header.vtable": {
-      "value": 0,
-      "comment": "pinned by @sf/ecs-services.QueueDestructor: mov [rcx],rax (48 89 01, ModRM mod 00) stores the EntityCommandQueue vtable at +0."
-    },
-    "sf/ecs.command_queue_header.allocator": {
-      "min_votes": 2,
-      "comment": "EntityCommandQueue: allocator (setup and destructor agree)."
-    },
-    "sf/ecs.command_queue_header.capacity": {
-      "min_votes": 1,
-      "comment": "EntityCommandQueue: buffer capacity."
-    },
-    "sf/ecs.command_queue_header.byte_cursor": {
-      "min_votes": 1,
-      "comment": "EntityCommandQueue: byte cursor."
-    },
-    "sf/ecs.command_queue_header.command_count": {
-      "min_votes": 1,
-      "comment": "EntityCommandQueue: command count."
-    },
-    "sf/ecs.command_queue_header.system_id": {
-      "min_votes": 2,
-      "comment": "EntityCommandQueue: system id (u16; job and allocator agree)."
-    },
-    "sf/ecs.command_queue_header.subtask_id": {
-      "min_votes": 2,
-      "comment": "EntityCommandQueue: subtask id (u16; job and allocator agree)."
-    },
-    "sf/ecs.command_queue_header.execution_mode": {
-      "min_votes": 1,
-      "comment": "EntityCommandQueue: execution mode (u8)."
-    },
-    "sf/ecs.command_queue_header.change_tracker": {
-      "min_votes": 2,
-      "comment": "EntityCommandQueue: change tracker pointer (both branches of the job agree)."
-    },
-    "sf/ecs.command_queue_header.size": {
-      "min_votes": 2,
-      "comment": "EntityCommandQueue record stride (setup loop and playback agree)."
-    },
-    "sf/ecs.command_queue_task_links.queue": {
-      "min_votes": 1,
-      "comment": "ecs::Tasks task record: its EntityCommandQueue."
-    },
-    "sf/ecs.command_queue_task_links.tracker": {
-      "min_votes": 1,
-      "comment": "ecs::Tasks task record: its change-tracker context."
-    },
-    "sf/ecs.command_record_unit": {
-      "min_votes": 2,
-      "comment": "Size of a queued command's header, the least a command takes (add and sub agree)."
-    },
-    "sf/dev.change_tracker_queues.stride": {
-      "min_votes": 1,
-      "comment": "Change-tracker context: queue record size."
-    },
-    "sf/dev.change_tracker_queues.group_size": {
-      "min_votes": 1,
-      "comment": "Change-tracker context: queues per capacity group."
-    },
-    "sf/dev.change_tracker_queues.capacity_a": {
-      "min_votes": 1,
-      "comment": "Change-tracker context: capacity of the first group's queues."
-    },
-    "sf/dev.change_tracker_queues.capacity_b": {
-      "min_votes": 1,
-      "comment": "Change-tracker context: capacity of the second group's queues."
-    }
+    "sf/engine.rwlock_encoding.exclusive": { "min_votes": 1, "comment": "Lock word of an exclusively held engine rwlock (ShroudForge: try_exclusive)." },
+    "sf/engine.rwlock_encoding.shared_increment": { "min_votes": 1, "comment": "Step of a shared acquire on the engine rwlock (ShroudForge: try_shared, current + 1)." },
+    "sf/di.service_record.name": { "value": 0, "comment": "pinned by @sf/ecs-services.ServiceRecordMove: mov r8,[rdi] (4C 8B 07, ModRM mod 00) reads the record's name pointer at +0." },
+    "sf/di.service_record.name_length": { "min_votes": 1, "comment": "DI service record: name length." },
+    "sf/di.system.function": { "min_votes": 1, "comment": "Registered system slot: update function pointer." },
+    "sf/ecs.system_descriptor.reads": { "min_votes": 1, "comment": "ECS system descriptor: read-access view array {pointer, count}." },
+    "sf/ecs.system_descriptor.writes": { "min_votes": 1, "comment": "ECS system descriptor: write-access view array {pointer, count}." },
+    "sf/ecs.system_descriptor.view_stride": { "min_votes": 1, "comment": "ECS access view entry size (name pointer +0, name length +8)." },
+    "sf/ecs.command_queue_header.vtable": { "value": 0, "comment": "pinned by @sf/ecs-services.QueueDestructor: mov [rcx],rax (48 89 01, ModRM mod 00) stores the EntityCommandQueue vtable at +0." },
+    "sf/ecs.command_queue_header.allocator": { "min_votes": 2, "comment": "EntityCommandQueue: allocator (setup and destructor agree)." },
+    "sf/ecs.command_queue_header.capacity": { "min_votes": 1, "comment": "EntityCommandQueue: buffer capacity." },
+    "sf/ecs.command_queue_header.byte_cursor": { "min_votes": 1, "comment": "EntityCommandQueue: byte cursor." },
+    "sf/ecs.command_queue_header.command_count": { "min_votes": 1, "comment": "EntityCommandQueue: command count." },
+    "sf/ecs.command_queue_header.system_id": { "min_votes": 2, "comment": "EntityCommandQueue: system id (u16; job and allocator agree)." },
+    "sf/ecs.command_queue_header.subtask_id": { "min_votes": 2, "comment": "EntityCommandQueue: subtask id (u16; job and allocator agree)." },
+    "sf/ecs.command_queue_header.execution_mode": { "min_votes": 1, "comment": "EntityCommandQueue: execution mode (u8)." },
+    "sf/ecs.command_queue_header.change_tracker": { "min_votes": 2, "comment": "EntityCommandQueue: change tracker pointer (both branches of the job agree)." },
+    "sf/ecs.command_queue_header.size": { "min_votes": 2, "comment": "EntityCommandQueue record stride (setup loop and playback agree)." },
+    "sf/ecs.command_queue_task_links.queue": { "min_votes": 1, "comment": "ecs::Tasks task record: its EntityCommandQueue." },
+    "sf/ecs.command_queue_task_links.tracker": { "min_votes": 1, "comment": "ecs::Tasks task record: its change-tracker context." },
+    "sf/ecs.command_record_unit": { "min_votes": 2, "comment": "Size of a queued command's header, the least a command takes (add and sub agree)." },
+    "sf/dev.change_tracker_queues.stride": { "min_votes": 1, "comment": "Change-tracker context: queue record size." },
+    "sf/dev.change_tracker_queues.group_size": { "min_votes": 1, "comment": "Change-tracker context: queues per capacity group." },
+    "sf/dev.change_tracker_queues.capacity_a": { "min_votes": 1, "comment": "Change-tracker context: capacity of the first group's queues." },
+    "sf/dev.change_tracker_queues.capacity_b": { "min_votes": 1, "comment": "Change-tracker context: capacity of the second group's queues." }
   },
   "features": {}
 }

@@ -102,7 +102,12 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "ShroudForge's StateRow is 40 bytes with the parent id at +4; its state query check is exactly the lea/mov/mov the probe matches (stride 5 * 8). Not compared: the other row fields and the 40-byte descriptor, which no instruction addresses (the rule reads the rows from data: 4 states on every client, PreGame is id 2)."
+      "not_compared": {
+        "row fields id, name, length, steps, count": "no instruction found here addresses them",
+        "descriptor {rows, count, transitions, transition_count, initial}, 40 bytes": "no instruction found here addresses it",
+        "state names PreGame, Root, Application, Play": "ShroudForge's rule reads them from data; the importer's rule script found them on every client, but this database does not compare them"
+      },
+      "comment": "ShroudForge's StateRow is 40 bytes with the parent id at +4; its state query check is exactly the lea/mov/mov the probe matches (stride 5 * 8). The rule reads the rows from data: 4 states on every client, PreGame is id 2."
     }
   },
   "not_added": {}

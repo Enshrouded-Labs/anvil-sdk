@@ -145,6 +145,9 @@
         }
       },
       "expect_from": "sf-rule",
+      "not_compared": {
+        "value 0 or 1": "a live value ShroudForge checks at runtime; not checked offline"
+      },
       "comment": "sf-rule: the one rip-relative MOVZX operand of the helper. ShroudForge's runtime check that the byte is 0 or 1 is a live value and is not checked here."
     },
     "sf:server:code.spawn.flag_global": {
@@ -165,6 +168,9 @@
         }
       },
       "expect_from": "sf-rule",
+      "not_compared": {
+        "value 0 or 1": "a live value ShroudForge checks at runtime; not checked offline"
+      },
       "comment": "sf-rule: the one rip-relative MOVZX operand of the helper. ShroudForge's runtime check that the byte is 0 or 1 is a live value and is not checked here."
     },
     "sf:client:code.spawn.explicit_id_global": {
@@ -186,6 +192,9 @@
         }
       },
       "expect_from": "sf-rule",
+      "not_compared": {
+        "value 0": "a live value ShroudForge checks at runtime; not checked offline"
+      },
       "comment": "sf-rule: the one rip-relative MOV operand of prepare. ShroudForge's runtime check that the u32 is 0 is a live value and is not checked here."
     },
     "sf:server:code.spawn.explicit_id_global": {
@@ -206,6 +215,9 @@
         }
       },
       "expect_from": "sf-rule",
+      "not_compared": {
+        "value 0": "a live value ShroudForge checks at runtime; not checked offline"
+      },
       "comment": "sf-rule: the one rip-relative MOV operand of prepare. ShroudForge's runtime check that the u32 is 0 is a live value and is not checked here."
     },
     "sf:client:code.spawn.fixed_point_constants": {
@@ -330,6 +342,12 @@
         }
       },
       "expect_from": "sf-source",
+      "not_compared": {
+        "total size 123": "not one instruction's value (44 + (6+56) + (6+1) + (6+4))",
+        "component count value 3": "not in code; the helper's optional fourth component is CollisionFeedbackMaterialComponent",
+        "entries at +106 and +113": "follow from the entry header and the sizes 56 and 1; no name of their own",
+        "tracking at +119": "no instruction found here holds it"
+      },
       "comment": "ShroudForge's expected command: header length +0, system/subtask +4/+6, entity id +12, template uuid +20, flag +37, component count +40, entries from +44 of {hash u32, size u16 (6 bytes), data}. Hashes are ShroudForge's hash_name (FNV-1a) of the keen::ecs:: names, sizes 56/1/4. The total 123 = 44 + (6+56) + (6+1) + (6+4) is not one instruction's value and has no name; the count value 3 is not in code either (the helper's optional fourth component is CollisionFeedbackMaterialComponent)."
     },
     "sf:server:code.ecs.create_entity_command": {
@@ -386,6 +404,12 @@
         }
       },
       "expect_from": "sf-source",
+      "not_compared": {
+        "total size 123": "not one instruction's value (44 + (6+56) + (6+1) + (6+4))",
+        "component count value 3": "not in code; the helper's optional fourth component is CollisionFeedbackMaterialComponent",
+        "entries at +106 and +113": "follow from the entry header and the sizes 56 and 1; no name of their own",
+        "tracking at +119": "no instruction found here holds it"
+      },
       "comment": "ShroudForge's expected command: header length +0, system/subtask +4/+6, entity id +12, template uuid +20, flag +37, component count +40, entries from +44 of {hash u32, size u16 (6 bytes), data}. Hashes are ShroudForge's hash_name (FNV-1a) of the keen::ecs:: names, sizes 56/1/4. The total 123 = 44 + (6+56) + (6+1) + (6+4) is not one instruction's value and has no name; the count value 3 is not in code either (the helper's optional fourth component is CollisionFeedbackMaterialComponent)."
     }
   },

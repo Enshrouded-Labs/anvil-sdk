@@ -53,7 +53,7 @@
         }
       },
       "expect_from": "sf-rule",
-      "comment": "The rule (scripts/rules/client-ui.py) finds the same two calls on every client: the Settings entry of both layout branches (10 calls of the entry helper after the mainMenuEntries LEA, two of them followed by navigation(owner, 5)). One name per call site in address order; the address is the E8 instruction. Both patterns capture the helper, the page (sf/main-menu.InsertionPage, 2 votes) and the navigation, which must agree as ShroudForge requires one shared navigation target and immediate."
+      "comment": "ShroudForge's rule, reproduced by the importer's rule script (not part of this repository), finds the same two calls on every client: the Settings entry of both layout branches (10 calls of the entry helper after the mainMenuEntries LEA, two of them followed by navigation(owner, 5)). One name per call site in address order; the address is the E8 instruction. Both patterns capture the helper, the page (sf/main-menu.InsertionPage, 2 votes) and the navigation, which must agree as ShroudForge requires one shared navigation target and immediate."
     },
     "sf:client:code.ui.menu_navigation": {
       "kind": "code",
@@ -109,7 +109,12 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "ShroudForge's MenuDescriptor {text +0, length +8, identity +16, options +24; 32 bytes} and the entry contract's state fields (byte +0, hover bounds +4). Compared here: text +0 (fixed, pinned by the 128-bit read at [rdi]), identity +16, the first option byte +24 and hover bounds +4. Not compared: length +8 (only the 128-bit read at +0 covers it), the size 32 (no instruction holds it) and the state byte +0 (the helper writes it through r14 on 26430625 and r15 on the later builds, so no single probe pins a fixed 0 on every build). options is captured from movzx ecx,byte [rdi+0x18], the lowest of the six option bytes the helper reads (0x18-0x1d)."
+      "not_compared": {
+        "length at +8": "only the 128-bit read at +0 covers it",
+        "size 32": "no instruction holds it",
+        "entry state byte at +0": "the helper writes it through r14 on 26430625 and through r15 later, so no single probe pins a fixed 0 on every build"
+      },
+      "comment": "ShroudForge's MenuDescriptor {text +0, length +8, identity +16, options +24; 32 bytes} and the entry contract's state fields (byte +0, hover bounds +4). Compared here: text +0 (fixed, pinned by the 128-bit read at [rdi]), identity +16, the first option byte +24 and hover bounds +4. hover_bounds is captured by two strategies that differ only in the state register (r14 on 26430625, r15 on the later builds); each build's value is compared with ShroudForge's 4. options is captured from movzx ecx,byte [rdi+0x18], the lowest of the six option bytes the helper reads (0x18-0x1d)."
     },
     "sf:client:code.ui.label_identity_fnv64": {
       "kind": "layout",
@@ -297,6 +302,9 @@
         }
       },
       "expect_from": "sf-rule",
+      "not_compared": {
+        "source_count (2 on every client)": "no operand of any instruction holds it; ShroudForge computes it as span / stride, and the span is compared instead"
+      },
       "comment": "ShroudForge's sources_offset and source_stride are compared directly. Its source_count (2 on every client) is no operand of any instruction: ShroudForge computes it as span / stride from the lea rdi,[r8+span] and add r8,stride it decodes, so the span is the third name, with the rule's value."
     },
     "sf:client:code.ui.character_layout.entries": {

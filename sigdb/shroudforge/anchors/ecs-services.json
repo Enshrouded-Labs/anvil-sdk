@@ -7,23 +7,8 @@
       "kind": "layout",
       "what": "Encoding of the engine's reader/writer lock word used for the thread-registry lock and the Scene lock (shared = positive count < 0x7fffffff, exclusive = 0x80000000, free = 0)",
       "sf": "modules/game-runtime/native/engine-context/lock_scene_access.cpp:20-46",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/engine.rwlock_encoding.exclusive",
-        "sf/engine.rwlock_encoding.shared_increment"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/engine.rwlock_encoding.exclusive", "sf/engine.rwlock_encoding.shared_increment"],
       "expect": {
         "sf/engine.rwlock_encoding.exclusive": {
           "value": "0x80000000"
@@ -33,27 +18,18 @@
         }
       },
       "expect_from": "sf-source",
+      "not_compared": {
+        "free = 0": "implied by test eax,eax in both routines (literal bytes of their patterns), not captured",
+        "shared count < 0x7fffffff": "ShroudForge's own guard; the game tests only the sign bit"
+      },
       "comment": "Captured from the engine's own try-exclusive and try-shared routines, the ones it calls on the thread-registry lock. The free state 0 is implied by their test eax,eax and is no name of its own; ShroudForge's shared limit 0x7fffffff is its own guard, while the game only tests the sign bit."
     },
     "sf:server:code.engine.rwlock_encoding": {
       "kind": "layout",
       "what": "Encoding of the engine's reader/writer lock word used for the thread-registry lock and the Scene lock (shared = positive count < 0x7fffffff, exclusive = 0x80000000, free = 0)",
       "sf": "modules/game-runtime/native/engine-context/lock_scene_access.cpp:20-46",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/engine.rwlock_encoding.exclusive",
-        "sf/engine.rwlock_encoding.shared_increment"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/engine.rwlock_encoding.exclusive", "sf/engine.rwlock_encoding.shared_increment"],
       "expect": {
         "sf/engine.rwlock_encoding.exclusive": {
           "value": "0x80000000"
@@ -63,29 +39,18 @@
         }
       },
       "expect_from": "sf-source",
+      "not_compared": {
+        "free = 0": "implied by test eax,eax in both routines (literal bytes of their patterns), not captured",
+        "shared count < 0x7fffffff": "ShroudForge's own guard; the game tests only the sign bit"
+      },
       "comment": "Captured from the engine's own try-exclusive and try-shared routines, the ones it calls on the thread-registry lock. The free state 0 is implied by their test eax,eax and is no name of its own; ShroudForge's shared limit 0x7fffffff is its own guard, while the game only tests the sign bit."
     },
     "sf:client:code.di.service_record.name": {
       "kind": "layout",
       "what": "Named DI service record: pointer to the full service name",
       "sf": "modules/game-runtime/native/named-services/resolve_named_service.cpp:155,163",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/di.service_record.name",
-        "@sf/ecs-services.ServiceRecordMove"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/di.service_record.name", "@sf/ecs-services.ServiceRecordMove"],
       "expect": {
         "sf/di.service_record.name": {
           "value": "0x0"
@@ -98,21 +63,8 @@
       "kind": "layout",
       "what": "Named DI service record: pointer to the full service name",
       "sf": "modules/game-runtime/native/named-services/resolve_named_service.cpp:155,163",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/di.service_record.name",
-        "@sf/ecs-services.ServiceRecordMove"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/di.service_record.name", "@sf/ecs-services.ServiceRecordMove"],
       "expect": {
         "sf/di.service_record.name": {
           "value": "0x0"
@@ -125,22 +77,8 @@
       "kind": "layout",
       "what": "Named DI service record: service name length",
       "sf": "modules/game-runtime/native/named-services/resolve_named_service.cpp:155,163",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/di.service_record.name_length"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/di.service_record.name_length"],
       "expect": {
         "sf/di.service_record.name_length": {
           "value": "0x8"
@@ -152,20 +90,8 @@
       "kind": "layout",
       "what": "Named DI service record: service name length",
       "sf": "modules/game-runtime/native/named-services/resolve_named_service.cpp:155,163",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/di.service_record.name_length"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/di.service_record.name_length"],
       "expect": {
         "sf/di.service_record.name_length": {
           "value": "0x8"
@@ -177,22 +103,8 @@
       "kind": "layout",
       "what": "Registered ECS system slot: system update function pointer",
       "sf": "modules/game-runtime/native/named-services/resolve_named_service.cpp:194",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/di.system.function"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/di.system.function"],
       "expect": {
         "sf/di.system.function": {
           "value": "0x28"
@@ -205,20 +117,8 @@
       "kind": "layout",
       "what": "Registered ECS system slot: system update function pointer",
       "sf": "modules/game-runtime/native/named-services/resolve_named_service.cpp:194",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/di.system.function"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/di.system.function"],
       "expect": {
         "sf/di.system.function": {
           "value": "0x28"
@@ -231,22 +131,8 @@
       "kind": "layout",
       "what": "ECS system descriptor: pointer to the read-access view array",
       "sf": "modules/game-runtime/native/named-services/resolve_named_service.cpp:195-197",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/ecs.system_descriptor.reads"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.system_descriptor.reads"],
       "expect": {
         "sf/ecs.system_descriptor.reads": {
           "value": "0x98"
@@ -259,20 +145,8 @@
       "kind": "layout",
       "what": "ECS system descriptor: pointer to the read-access view array",
       "sf": "modules/game-runtime/native/named-services/resolve_named_service.cpp:195-197",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/ecs.system_descriptor.reads"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.system_descriptor.reads"],
       "expect": {
         "sf/ecs.system_descriptor.reads": {
           "value": "0x98"
@@ -285,22 +159,8 @@
       "kind": "layout",
       "what": "ECS system descriptor: pointer to the write-access view array",
       "sf": "modules/game-runtime/native/named-services/resolve_named_service.cpp:195-197",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/ecs.system_descriptor.writes"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.system_descriptor.writes"],
       "expect": {
         "sf/ecs.system_descriptor.writes": {
           "value": "0xb0"
@@ -313,20 +173,8 @@
       "kind": "layout",
       "what": "ECS system descriptor: pointer to the write-access view array",
       "sf": "modules/game-runtime/native/named-services/resolve_named_service.cpp:195-197",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/ecs.system_descriptor.writes"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.system_descriptor.writes"],
       "expect": {
         "sf/ecs.system_descriptor.writes": {
           "value": "0xb0"
@@ -339,132 +187,78 @@
       "kind": "layout",
       "what": "ECS system descriptor access view entry: 16 bytes (name pointer +0, name length +8)",
       "sf": "modules/game-runtime/native/named-services/resolve_named_service.cpp:201-203",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/ecs.system_descriptor.view_stride"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.system_descriptor.view_stride"],
       "expect": {
         "sf/ecs.system_descriptor.view_stride": {
           "value": "0x10"
         }
       },
       "expect_from": "sf-source",
+      "not_compared": {
+        "name pointer at +0": "mov r9,[rax+r15] has no displacement and the probe matches it literally; not captured as a value",
+        "name length at +8": "mov r8,[rax+r15+8]: a literal byte of the pattern, so the probe must match it on every build, but not captured as a value"
+      },
       "comment": "Captured from the binder's add r15,0x10; the same pattern reads the view's name at +0 and length at +8 and hashes it with FNV-1a."
     },
     "sf:server:code.ecs.system_descriptor.view_stride": {
       "kind": "layout",
       "what": "ECS system descriptor access view entry: 16 bytes (name pointer +0, name length +8)",
       "sf": "modules/game-runtime/native/named-services/resolve_named_service.cpp:201-203",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/ecs.system_descriptor.view_stride"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.system_descriptor.view_stride"],
       "expect": {
         "sf/ecs.system_descriptor.view_stride": {
           "value": "0x10"
         }
       },
       "expect_from": "sf-source",
+      "not_compared": {
+        "name pointer at +0": "mov r9,[rax+r15] has no displacement and the probe matches it literally; not captured as a value",
+        "name length at +8": "mov r8,[rax+r15+8]: a literal byte of the pattern, so the probe must match it on every build, but not captured as a value"
+      },
       "comment": "Captured from the binder's add r15,0x10; the same pattern reads the view's name at +0 and length at +8 and hashes it with FNV-1a."
     },
     "sf:client:code.ecs.command_queue_header.vtable": {
       "kind": "layout",
       "what": "ECS EntityCommandQueue header: vtable (in the image, two executable entries)",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:13-27; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:29-37",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.vtable",
-        "@sf/ecs-services.QueueDestructor"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.command_queue_header.vtable", "@sf/ecs-services.QueueDestructor"],
       "expect": {
         "sf/ecs.command_queue_header.vtable": {
           "value": "0x0"
         }
       },
       "expect_from": "sf-source",
+      "not_compared": {
+        "two executable entries": "ShroudForge checks the vtable's first two entries at runtime (resolve_entity_command_queue.cpp:20-27); the vtable's contents are not compared"
+      },
       "comment": "Fixed 0, pinned by the queue destructor's mov [rcx],rax (ModRM mod 00) storing the queue vtable; the probe is listed so that it must match on every build."
     },
     "sf:server:code.ecs.command_queue_header.vtable": {
       "kind": "layout",
       "what": "ECS EntityCommandQueue header: vtable (in the image, two executable entries)",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:13-27; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:29-37",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.vtable",
-        "@sf/ecs-services.QueueDestructor"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.command_queue_header.vtable", "@sf/ecs-services.QueueDestructor"],
       "expect": {
         "sf/ecs.command_queue_header.vtable": {
           "value": "0x0"
         }
       },
       "expect_from": "sf-source",
+      "not_compared": {
+        "two executable entries": "ShroudForge checks the vtable's first two entries at runtime (resolve_entity_command_queue.cpp:20-27); the vtable's contents are not compared"
+      },
       "comment": "Fixed 0, pinned by the queue destructor's mov [rcx],rax (ModRM mod 00) storing the queue vtable; the probe is listed so that it must match on every build."
     },
     "sf:client:code.ecs.command_queue_header.allocator": {
       "kind": "layout",
       "what": "ECS EntityCommandQueue header: allocator",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:13-27; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:29-37",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.allocator"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.command_queue_header.allocator"],
       "expect": {
         "sf/ecs.command_queue_header.allocator": {
           "value": "0x8"
@@ -476,20 +270,8 @@
       "kind": "layout",
       "what": "ECS EntityCommandQueue header: allocator",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:13-27; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:29-37",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.allocator"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.command_queue_header.allocator"],
       "expect": {
         "sf/ecs.command_queue_header.allocator": {
           "value": "0x8"
@@ -501,22 +283,8 @@
       "kind": "layout",
       "what": "ECS EntityCommandQueue header: buffer capacity",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:13-27; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:29-37",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.capacity"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.command_queue_header.capacity"],
       "expect": {
         "sf/ecs.command_queue_header.capacity": {
           "value": "0x18"
@@ -528,20 +296,8 @@
       "kind": "layout",
       "what": "ECS EntityCommandQueue header: buffer capacity",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:13-27; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:29-37",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.capacity"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.command_queue_header.capacity"],
       "expect": {
         "sf/ecs.command_queue_header.capacity": {
           "value": "0x18"
@@ -553,22 +309,8 @@
       "kind": "layout",
       "what": "ECS EntityCommandQueue header: byte cursor",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:13-27; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:29-37",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.byte_cursor"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.command_queue_header.byte_cursor"],
       "expect": {
         "sf/ecs.command_queue_header.byte_cursor": {
           "value": "0x20"
@@ -580,20 +322,8 @@
       "kind": "layout",
       "what": "ECS EntityCommandQueue header: byte cursor",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:13-27; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:29-37",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.byte_cursor"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.command_queue_header.byte_cursor"],
       "expect": {
         "sf/ecs.command_queue_header.byte_cursor": {
           "value": "0x20"
@@ -605,22 +335,8 @@
       "kind": "layout",
       "what": "ECS EntityCommandQueue header: command count",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:13-27; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:29-37",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.command_count"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.command_queue_header.command_count"],
       "expect": {
         "sf/ecs.command_queue_header.command_count": {
           "value": "0x24"
@@ -633,20 +349,8 @@
       "kind": "layout",
       "what": "ECS EntityCommandQueue header: command count",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:13-27; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:29-37",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.command_count"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.command_queue_header.command_count"],
       "expect": {
         "sf/ecs.command_queue_header.command_count": {
           "value": "0x24"
@@ -659,22 +363,8 @@
       "kind": "layout",
       "what": "ECS EntityCommandQueue header: system id (u16)",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:13-27; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:29-37",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.system_id"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.command_queue_header.system_id"],
       "expect": {
         "sf/ecs.command_queue_header.system_id": {
           "value": "0x28"
@@ -686,20 +376,8 @@
       "kind": "layout",
       "what": "ECS EntityCommandQueue header: system id (u16)",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:13-27; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:29-37",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.system_id"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.command_queue_header.system_id"],
       "expect": {
         "sf/ecs.command_queue_header.system_id": {
           "value": "0x28"
@@ -711,22 +389,8 @@
       "kind": "layout",
       "what": "ECS EntityCommandQueue header: subtask id (u16)",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:13-27; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:29-37",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.subtask_id"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.command_queue_header.subtask_id"],
       "expect": {
         "sf/ecs.command_queue_header.subtask_id": {
           "value": "0x2a"
@@ -738,20 +402,8 @@
       "kind": "layout",
       "what": "ECS EntityCommandQueue header: subtask id (u16)",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:13-27; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:29-37",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.subtask_id"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.command_queue_header.subtask_id"],
       "expect": {
         "sf/ecs.command_queue_header.subtask_id": {
           "value": "0x2a"
@@ -763,22 +415,8 @@
       "kind": "layout",
       "what": "ECS EntityCommandQueue header: execution mode (u8)",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:13-27; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:29-37",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.execution_mode"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.command_queue_header.execution_mode"],
       "expect": {
         "sf/ecs.command_queue_header.execution_mode": {
           "value": "0x2c"
@@ -791,20 +429,8 @@
       "kind": "layout",
       "what": "ECS EntityCommandQueue header: execution mode (u8)",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:13-27; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:29-37",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.execution_mode"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.command_queue_header.execution_mode"],
       "expect": {
         "sf/ecs.command_queue_header.execution_mode": {
           "value": "0x2c"
@@ -817,22 +443,8 @@
       "kind": "layout",
       "what": "ECS EntityCommandQueue header: change tracker pointer",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:13-27; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:29-37",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.change_tracker"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.command_queue_header.change_tracker"],
       "expect": {
         "sf/ecs.command_queue_header.change_tracker": {
           "value": "0x30"
@@ -844,20 +456,8 @@
       "kind": "layout",
       "what": "ECS EntityCommandQueue header: change tracker pointer",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:13-27; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:29-37",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.change_tracker"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.command_queue_header.change_tracker"],
       "expect": {
         "sf/ecs.command_queue_header.change_tracker": {
           "value": "0x30"
@@ -869,22 +469,8 @@
       "kind": "layout",
       "what": "ECS EntityCommandQueue header size = stride of the manager's queue record array",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:23; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:91,103",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.size"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.command_queue_header.size"],
       "expect": {
         "sf/ecs.command_queue_header.size": {
           "value": "0x40"
@@ -897,20 +483,8 @@
       "kind": "layout",
       "what": "ECS EntityCommandQueue header size = stride of the manager's queue record array",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:23; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:91,103",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/ecs.command_queue_header.size"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.command_queue_header.size"],
       "expect": {
         "sf/ecs.command_queue_header.size": {
           "value": "0x40"
@@ -923,23 +497,8 @@
       "kind": "layout",
       "what": "ecs::Tasks task record prefix: manager +0, queue +8, change tracker +16",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:31-34; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:104-107",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/ecs.command_queue_task_links.queue",
-        "sf/ecs.command_queue_task_links.tracker"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.command_queue_task_links.queue", "sf/ecs.command_queue_task_links.tracker"],
       "expect": {
         "sf/ecs.command_queue_task_links.queue": {
           "value": "0x8"
@@ -949,27 +508,17 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "The queue (+8) and change tracker (+0x10) are captured where the system job reads its task record. The manager link at +0 is not represented: the game writes it only through a biased base (mov [rdx+r8-0xe0],rsi after lea r8,[r8+0xe0], server 27410843 0x6ccd91) and no read of task+0 was found, so no instruction pins it."
+      "not_compared": {
+        "manager at +0": "the game writes it only through a biased base and no read of task+0 was found, so no instruction holds the value"
+      },
+      "comment": "The queue (+8) and change tracker (+0x10) are captured where the system job reads its task record. The manager link at +0 is not represented: the game writes it only through a biased base (mov [rdx+r8-0xe0],rsi after lea r8,[r8+0xe0], server 27410843 0x6ccd91) and no read of task+0 was found, so no instruction pins it. ShroudForge checks all three links (resolve_entity_command_queue.cpp:104); two of three are compared here."
     },
     "sf:server:code.ecs.command_queue_task_links": {
       "kind": "layout",
       "what": "ecs::Tasks task record prefix: manager +0, queue +8, change tracker +16",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.h:31-34; modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:104-107",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/ecs.command_queue_task_links.queue",
-        "sf/ecs.command_queue_task_links.tracker"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.command_queue_task_links.queue", "sf/ecs.command_queue_task_links.tracker"],
       "expect": {
         "sf/ecs.command_queue_task_links.queue": {
           "value": "0x8"
@@ -979,28 +528,17 @@
         }
       },
       "expect_from": "sf-source",
-      "comment": "The queue (+8) and change tracker (+0x10) are captured where the system job reads its task record. The manager link at +0 is not represented: the game writes it only through a biased base (mov [rdx+r8-0xe0],rsi after lea r8,[r8+0xe0], server 27410843 0x6ccd91) and no read of task+0 was found, so no instruction pins it."
+      "not_compared": {
+        "manager at +0": "the game writes it only through a biased base and no read of task+0 was found, so no instruction holds the value"
+      },
+      "comment": "The queue (+8) and change tracker (+0x10) are captured where the system job reads its task record. The manager link at +0 is not represented: the game writes it only through a biased base (mov [rdx+r8-0xe0],rsi after lea r8,[r8+0xe0], server 27410843 0x6ccd91) and no read of task+0 was found, so no instruction pins it. ShroudForge checks all three links (resolve_entity_command_queue.cpp:104); two of three are compared here."
     },
     "sf:client:code.ecs.command_record_unit": {
       "kind": "layout",
       "what": "Minimum size of one queued ECS command (12 bytes) used to bound command_count",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:35",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/ecs.command_record_unit"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.command_record_unit"],
       "expect": {
         "sf/ecs.command_record_unit": {
           "value": "0xc"
@@ -1013,20 +551,8 @@
       "kind": "layout",
       "what": "Minimum size of one queued ECS command (12 bytes) used to bound command_count",
       "sf": "modules/game-runtime/native/ecs/resolve_entity_command_queue.cpp:35",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/ecs.command_record_unit"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.command_record_unit"],
       "expect": {
         "sf/ecs.command_record_unit": {
           "value": "0xc"
@@ -1039,25 +565,8 @@
       "kind": "layout",
       "what": "ECS change-tracker context: 16 queue records of 40 bytes {data +0, count +8, capacity +16, callback +24}; first 8 capacity 16384, next 8 capacity 4096, one shared callback",
       "sf": "dev/profiles/capture/verify_live_profile_fields.py:215-238",
-      "sf_builds": [
-        25966634,
-        25988036,
-        26082781,
-        26320373,
-        26404966,
-        26430625,
-        27054636,
-        27063612,
-        27093864,
-        27234833,
-        27410447
-      ],
-      "names": [
-        "sf/dev.change_tracker_queues.stride",
-        "sf/dev.change_tracker_queues.group_size",
-        "sf/dev.change_tracker_queues.capacity_a",
-        "sf/dev.change_tracker_queues.capacity_b"
-      ],
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/dev.change_tracker_queues.stride", "sf/dev.change_tracker_queues.group_size", "sf/dev.change_tracker_queues.capacity_a", "sf/dev.change_tracker_queues.capacity_b"],
       "expect": {
         "sf/dev.change_tracker_queues.stride": {
           "value": "0x28"
@@ -1073,29 +582,18 @@
         }
       },
       "expect_from": "sf-source",
+      "not_compared": {
+        "record fields data +0, count +8, capacity +16, callback +24": "the loop addresses them through a base 0x20 into the record, so the displacements are field - 0x20, not ShroudForge's offsets",
+        "16 records in all": "two groups of group_size; the group count 2 is not a value in code"
+      },
       "comment": "Captured from the loop that builds the change-tracker context. Both groups' grow callbacks are captured into one name, so the resolve fails unless they are the same function (ShroudForge's one shared callback). The queue record's fields (data +0, count +8, capacity +0x10, callback +0x18) are not separate names: the loop addresses them through a base 0x20 into the record."
     },
     "sf:server:code.dev.change_tracker_queues": {
       "kind": "layout",
       "what": "ECS change-tracker context: 16 queue records of 40 bytes {data +0, count +8, capacity +16, callback +24}; first 8 capacity 16384, next 8 capacity 4096, one shared callback",
       "sf": "dev/profiles/capture/verify_live_profile_fields.py:215-238",
-      "sf_builds": [
-        25988414,
-        26083076,
-        26319703,
-        26404334,
-        26430253,
-        27054986,
-        27094742,
-        27235125,
-        27410843
-      ],
-      "names": [
-        "sf/dev.change_tracker_queues.stride",
-        "sf/dev.change_tracker_queues.group_size",
-        "sf/dev.change_tracker_queues.capacity_a",
-        "sf/dev.change_tracker_queues.capacity_b"
-      ],
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/dev.change_tracker_queues.stride", "sf/dev.change_tracker_queues.group_size", "sf/dev.change_tracker_queues.capacity_a", "sf/dev.change_tracker_queues.capacity_b"],
       "expect": {
         "sf/dev.change_tracker_queues.stride": {
           "value": "0x28"
@@ -1111,12 +609,16 @@
         }
       },
       "expect_from": "sf-source",
+      "not_compared": {
+        "record fields data +0, count +8, capacity +16, callback +24": "the loop addresses them through a base 0x20 into the record, so the displacements are field - 0x20, not ShroudForge's offsets",
+        "16 records in all": "two groups of group_size; the group count 2 is not a value in code"
+      },
       "comment": "Captured from the loop that builds the change-tracker context. Both groups' grow callbacks are captured into one name, so the resolve fails unless they are the same function (ShroudForge's one shared callback). The queue record's fields (data +0, count +8, capacity +0x10, callback +0x18) are not separate names: the loop addresses them through a base 0x20 into the record."
     }
   },
   "not_added": {
-    "sf:client:code.di.system.descriptor": "No instruction holds the value: every read of a registered system slot's descriptor found goes through a biased base, so offset 0 exists only as a difference of two displacements (server 27410843: system registration 0x62cf83 mov r9,[rbx-0x8d0] with the slot passed as lea rcx,[rbx-0x8d0]; system iteration 0x6a2f00 mov r8,[rbx-0x40] with rbx = slot+0x40). No [reg] (ModRM mod 00) or displacement read of slot+0 was found, so a fixed 0 cannot be pinned (PLAN 2.4).",
-    "sf:server:code.di.system.descriptor": "No instruction holds the value: every read of a registered system slot's descriptor found goes through a biased base, so offset 0 exists only as a difference of two displacements (server 27410843: system registration 0x62cf83 mov r9,[rbx-0x8d0] with the slot passed as lea rcx,[rbx-0x8d0]; system iteration 0x6a2f00 mov r8,[rbx-0x40] with rbx = slot+0x40). No [reg] (ModRM mod 00) or displacement read of slot+0 was found, so a fixed 0 cannot be pinned (PLAN 2.4).",
+    "sf:client:code.di.system.descriptor": "No instruction holds the value: every read of a registered system slot's descriptor found goes through a biased base, so offset 0 exists only as a difference of two displacements (server 27410843: system registration 0x62cf83 mov r9,[rbx-0x8d0] with the slot passed as lea rcx,[rbx-0x8d0]; system iteration 0x6a2f00 mov r8,[rbx-0x40] with rbx = slot+0x40). No [reg] (ModRM mod 00) or displacement read of slot+0 was found, so a fixed 0 cannot be pinned (sigdb/shroudforge/README.md).",
+    "sf:server:code.di.system.descriptor": "No instruction holds the value: every read of a registered system slot's descriptor found goes through a biased base, so offset 0 exists only as a difference of two displacements (server 27410843: system registration 0x62cf83 mov r9,[rbx-0x8d0] with the slot passed as lea rcx,[rbx-0x8d0]; system iteration 0x6a2f00 mov r8,[rbx-0x40] with rbx = slot+0x40). No [reg] (ModRM mod 00) or displacement read of slot+0 was found, so a fixed 0 cannot be pinned (sigdb/shroudforge/README.md).",
     "sf:client:code.ecs.system_descriptor.read_count": "No instruction holds the value: the game reads the read-access count only as the second qword of the {pointer, count} pair whose address it passes (server 27410843 0x62cfc7 lea r8,[r9+0x98], then the binder 0x650460 reads cmp r14,[r12+8]), so 0xa0 is the sum of two displacements. reads (+0x98) is added.",
     "sf:server:code.ecs.system_descriptor.read_count": "No instruction holds the value: the game reads the read-access count only as the second qword of the {pointer, count} pair whose address it passes (server 27410843 0x62cfc7 lea r8,[r9+0x98], then the binder 0x650460 reads cmp r14,[r12+8]), so 0xa0 is the sum of two displacements. reads (+0x98) is added.",
     "sf:client:code.ecs.system_descriptor.write_count": "No instruction holds the value: the game reads the write-access count only as the second qword of the {pointer, count} pair whose address it passes (server 27410843 0x62d009 lea r8,[r9+0xb0], then the binder 0x650460 reads cmp r14,[r12+8]), so 0xb8 is the sum of two displacements. writes (+0xb0) is added.",
