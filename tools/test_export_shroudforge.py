@@ -9,7 +9,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
 
-from export_shroudforge import CATALOG, ROOT, SCHEMA, SHARED, REVISION, assemble, export, read_tree
+from check_sigdb import ROOT, read_tree
+from export_shroudforge import CATALOG, SCHEMA, SHARED, REVISION, assemble, export
 
 
 def edit(path, **updates):

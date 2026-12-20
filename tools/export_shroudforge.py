@@ -10,7 +10,7 @@ import sys
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile, ZipInfo
 
-from check_sigdb import ROOT, check_file, reject_constant, require, unique_keys
+from check_sigdb import ROOT, check_file, comparable, load, read_tree, require
 
 try:
     from jsonschema import Draft202012Validator
@@ -33,25 +33,6 @@ SHARED = {
     "server/26430253.json", "server/27054986.json", "server/27094742.json",
     "server/27235125.json", "server/27410843.json",
 }
-
-
-def load(data, path):
-    try:
-        return json.loads(data.decode("utf-8"), object_pairs_hook=unique_keys,
-                          parse_constant=reject_constant)
-    except ValueError as error:
-        raise ValueError(f"{path}: {error}") from error
-
-
-def read_tree(directory):
-    require(directory.is_dir() and not directory.is_symlink(), f"missing or linked {directory}")
-    files = {}
-    for path in sorted(directory.rglob("*")):
-        require(not path.is_symlink(), f"linked input {path}")
-        if path.suffix.lower() == ".json":
-            require(path.is_file() and path.suffix == ".json", f"invalid JSON path {path}")
-            files[path.relative_to(directory).as_posix()] = path.read_bytes()
-    return files
 
 
 def upstream(checkout):
@@ -80,13 +61,6 @@ def check_profile(name, profile, validator):
     for key in ("timestamp", "size"):
         value = profile["image"][key]
         require(type(value) is int and 0 < value <= 0xffffffff, f"{name}: invalid image.{key}")
-
-
-def comparable(profile):
-    # Provenance also contains authorization flags. Only the descriptive notes may differ.
-    provenance = profile.get("provenance", {}).copy()
-    provenance.pop("limitations", None)
-    return json.dumps({**profile, "provenance": provenance}, sort_keys=True, allow_nan=False)
 
 
 def assemble(sigdb, checkout):

@@ -30,6 +30,32 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def load(data, path):
+    try:
+        return json.loads(data.decode("utf-8"), object_pairs_hook=unique_keys,
+                          parse_constant=reject_constant)
+    except ValueError as error:
+        raise ValueError(f"{path}: {error}") from error
+
+
+def read_tree(directory):
+    require(directory.is_dir() and not directory.is_symlink(), f"missing or linked {directory}")
+    files = {}
+    for path in sorted(directory.rglob("*")):
+        require(not path.is_symlink(), f"linked input {path}")
+        if path.suffix.lower() == ".json":
+            require(path.is_file() and path.suffix == ".json", f"invalid JSON path {path}")
+            files[path.relative_to(directory).as_posix()] = path.read_bytes()
+    return files
+
+
+def comparable(profile):
+    # Provenance also contains authorization flags. Only the descriptive notes may differ.
+    provenance = profile.get("provenance", {}).copy()
+    provenance.pop("limitations", None)
+    return json.dumps({**profile, "provenance": provenance}, sort_keys=True, allow_nan=False)
+
+
 def check_file(path, doc, files):
     group = path.parts[0]
     if group in ("evidence", "foreign", "capabilities"):
@@ -76,15 +102,10 @@ def check_file(path, doc, files):
 
 
 def main():
-    files = {}
-    for path in sorted(ROOT.rglob("*.json")):
-        try:
-            files[path.relative_to(ROOT)] = json.loads(
-                path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys,
-                parse_constant=reject_constant,
-            )
-        except (ValueError, OSError) as error:
-            sys.exit(f"{path.relative_to(ROOT)}: {error}")
+    try:
+        files = {Path(path): load(data, path) for path, data in read_tree(ROOT).items()}
+    except (ValueError, OSError) as error:
+        sys.exit(str(error))
 
     for side in TARGETS:
         if Path("symbols", f"{side}.json") not in files:
