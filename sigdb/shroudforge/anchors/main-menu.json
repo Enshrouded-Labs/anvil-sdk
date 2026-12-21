@@ -1,0 +1,398 @@
+{
+  "format": 1,
+  "comment": "ShroudForge's main-menu anchors (client only). Also the entry helper's insertion calls and navigation, the entry descriptor and label identity, and the selected character's getter, formatter and layout.",
+  "source": "bonsaibauer/shroudforge 1ecdb80e7106a1cfe0c29bcc4f3e62a6a7b219a4 (MIT, licenses/ShroudForge-LICENSE.txt)",
+  "anchors": {
+    "sf:client:code.ui.str.mainMenuEntries": {
+      "kind": "data",
+      "what": "The string \"mainMenuEntries\" in read-only data; ShroudForge finds the main-menu builder through its LEA",
+      "sf": "modules/game-runtime/native/main-menu/resolve_main_menu.cpp:13,214-226",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ui.str.mainMenuEntries"],
+      "expect": {
+        "sf/ui.str.mainMenuEntries": {
+          "builds": {
+            "26430625": "0x1d90710",
+            "27054636": "0x1dcc040",
+            "27063612": "0x1dcd790",
+            "27093864": "0x1dcc790",
+            "27234833": "0x1dcdbc0",
+            "27410447": "0x1dcdc40"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "The rule's values are the one NUL-terminated \"mainMenuEntries\" in .rdata of each executable."
+    },
+    "sf:client:code.ui.menu_insertion_calls": {
+      "kind": "code",
+      "what": "Call sites of the menu-entry helper that share one navigation target and state immediate (>=2); SF rewrites these 5-byte E8 calls to insert its Mods entry",
+      "sf": "modules/game-runtime/native/main-menu/resolve_main_menu.cpp:103-145,147-214; modules/game-runtime/native/main-menu/manage_native_main_menu.cpp:324-360",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ui.menu_insertion_calls.0", "sf/ui.menu_insertion_calls.1"],
+      "expect": {
+        "sf/ui.menu_insertion_calls.0": {
+          "builds": {
+            "26430625": "0xc2b44f",
+            "27054636": "0xc384ce",
+            "27063612": "0xc3845e",
+            "27093864": "0xc38a61",
+            "27234833": "0xc38ce1",
+            "27410447": "0xc38db1"
+          }
+        },
+        "sf/ui.menu_insertion_calls.1": {
+          "builds": {
+            "26430625": "0xc2baad",
+            "27054636": "0xc38b83",
+            "27063612": "0xc38b13",
+            "27093864": "0xc39116",
+            "27234833": "0xc39396",
+            "27410447": "0xc39466"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "ShroudForge's rule, reproduced by the importer's rule script (not part of this repository), finds the same two calls on every client: the Settings entry of both layout branches (10 calls of the entry helper after the mainMenuEntries LEA, two of them followed by navigation(owner, 5)). One name per call site in address order; the address is the E8 instruction. Both patterns capture the helper, the page (sf/main-menu.InsertionPage, 2 votes) and the navigation, which must agree as ShroudForge requires one shared navigation target and immediate."
+    },
+    "sf:client:code.ui.menu_navigation": {
+      "kind": "code",
+      "what": "Original navigation function called after each menu entry (mov edx,imm; mov rcx,reg; call)",
+      "sf": "modules/game-runtime/native/main-menu/resolve_main_menu.cpp:164-195",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ui.menu_navigation"],
+      "expect": {
+        "sf/ui.menu_navigation": {
+          "builds": {
+            "26430625": "0xd49a60",
+            "27054636": "0xd62700",
+            "27063612": "0xd625b0",
+            "27093864": "0xd62c50",
+            "27234833": "0xd62ed0",
+            "27410447": "0xd62fa0"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "Captured from the call after mov edx,page; mov rcx,rdi in both insertion patterns."
+    },
+    "sf:client:code.ui.str.interactionFrame": {
+      "kind": "witness",
+      "what": "Strings that the menu-entry helper must reference (LEA rip)",
+      "sf": "modules/game-runtime/native/main-menu/resolve_main_menu.cpp:43-55,99-100",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ui.str.interactionFrame", "sf/ui.str.interactionFrameLayoutLimiter"],
+      "witness": {
+        "sf/ui.str.interactionFrame": "69 6E 74 65 72 61 63 74 69 6F 6E 46 72 61 6D 65 00",
+        "sf/ui.str.interactionFrameLayoutLimiter": "69 6E 74 65 72 61 63 74 69 6F 6E 46 72 61 6D 65 4C 61 79 6F 75 74 4C 69 6D 69 74 65 72 00"
+      },
+      "comment": "ShroudForge's entry contract requires the helper to LEA both NUL-terminated strings. The probes capture the two LEAs in the entry helper; the witness is each string's text and NUL at the captured address."
+    },
+    "sf:client:code.ui.menu_descriptor": {
+      "kind": "layout",
+      "what": "Menu entry descriptor (32 bytes): UTF-8 text +0, length +8, FNV-1a-64 label identity +16, 8 option bytes +24; entry state byte +0, hover bounds +4",
+      "sf": "modules/game-runtime/native/main-menu/manage_native_main_menu.cpp:21-30; modules/game-runtime/native/main-menu/resolve_main_menu.cpp:57-101",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ui.menu_descriptor.text", "sf/ui.menu_descriptor.identity", "sf/ui.menu_descriptor.options", "sf/ui.menu_descriptor.hover_bounds", "@sf/main-menu.DescriptorRead"],
+      "expect": {
+        "sf/ui.menu_descriptor.text": {
+          "value": "0x0"
+        },
+        "sf/ui.menu_descriptor.identity": {
+          "value": "0x10"
+        },
+        "sf/ui.menu_descriptor.options": {
+          "value": "0x18"
+        },
+        "sf/ui.menu_descriptor.hover_bounds": {
+          "value": "0x4"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "length at +8": "only the 128-bit read at +0 covers it",
+        "size 32": "no instruction holds it",
+        "entry state byte at +0": "the helper writes it through r14 on 26430625 and through r15 later, so no single probe pins a fixed 0 on every build"
+      },
+      "comment": "ShroudForge's MenuDescriptor {text +0, length +8, identity +16, options +24; 32 bytes} and the entry contract's state fields (byte +0, hover bounds +4). Compared here: text +0 (fixed, pinned by the 128-bit read at [rdi]), identity +16, the first option byte +24 and hover bounds +4. hover_bounds is captured by two strategies that differ only in the state register (r14 on 26430625, r15 on the later builds); each build's value is compared with ShroudForge's 4. options is captured from movzx ecx,byte [rdi+0x18], the lowest of the six option bytes the helper reads (0x18-0x1d)."
+    },
+    "sf:client:code.ui.label_identity_fnv64": {
+      "kind": "layout",
+      "what": "Engine widget-label identity: 64-bit FNV-1a of the label text",
+      "sf": "modules/game-runtime/native/main-menu/manage_native_main_menu.cpp:33-38",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ui.label_identity_fnv64.lo", "sf/ui.label_identity_fnv64.hi", "sf/ui.label_identity_fnv64.prime.lo", "sf/ui.label_identity_fnv64.prime.hi", "@sf/main-menu.LabelIdentityLoop"],
+      "expect": {
+        "sf/ui.label_identity_fnv64.lo": {
+          "value": "0x84222325"
+        },
+        "sf/ui.label_identity_fnv64.hi": {
+          "value": "0xcbf29ce4"
+        },
+        "sf/ui.label_identity_fnv64.prime.lo": {
+          "value": "0x1b3"
+        },
+        "sf/ui.label_identity_fnv64.prime.hi": {
+          "value": "0x100"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "bytes taken as unsigned": "ShroudForge's label_identity zero-extends each byte; the game's loop sign-extends (movsx), so the two differ for bytes 0x80 and above; the byte extension is not a captured value"
+      },
+      "comment": "ShroudForge's value is the FNV-1a 64 offset basis 14695981039346656037 (0xcbf29ce484222325), with the prime 1099511628211 (0x100000001b3) on the same lines; both are captured from the main-menu builder's own FNV-1a loop over a text span, whose result it stores next to the span as the label identity. The game hashes signed bytes (movsx); ShroudForge's label_identity uses unsigned bytes, which is the same for ASCII labels (its name check at manage_native_main_menu.cpp:149-153 uses signed bytes like the game)."
+    },
+    "sf:client:code.ui.str.characterTextGroup": {
+      "kind": "data",
+      "what": "String referenced in the menu builder next to the selected-character getter",
+      "sf": "modules/game-runtime/native/main-menu/resolve_character_selection.cpp:86-93,341-347",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ui.str.characterTextGroup"],
+      "expect": {
+        "sf/ui.str.characterTextGroup": {
+          "builds": {
+            "26430625": "0x1d90758",
+            "27054636": "0x1dcc088",
+            "27063612": "0x1dcd7d8",
+            "27093864": "0x1dcc7d8",
+            "27234833": "0x1dcdc08",
+            "27410447": "0x1dcdc88"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "The rule's value is the target of the one LEA of a NUL-terminated \"characterTextGroup\" in the menu builder (also the only such string in the executable)."
+    },
+    "sf:client:code.ui.character_getter": {
+      "kind": "code",
+      "what": "Selected-character getter called before the characterTextGroup reference in the menu builder",
+      "sf": "modules/game-runtime/native/main-menu/resolve_character_selection.cpp:94-104,348-353",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ui.character_getter"],
+      "expect": {
+        "sf/ui.character_getter": {
+          "builds": {
+            "26430625": "0xd29f90",
+            "27054636": "0xd42400",
+            "27063612": "0xd422b0",
+            "27093864": "0xd42940",
+            "27234833": "0xd42bc0",
+            "27410447": "0xd42c90"
+          }
+        }
+      },
+      "expect_from": "sf-rule"
+    },
+    "sf:client:code.ui.character_name_formatter": {
+      "kind": "code",
+      "what": "Selected-character name formatter called with the retained getter result",
+      "sf": "modules/game-runtime/native/main-menu/resolve_character_selection.cpp:105-115,129-165,354-374",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ui.character_name_formatter"],
+      "expect": {
+        "sf/ui.character_name_formatter": {
+          "builds": {
+            "26430625": "0xd11d20",
+            "27054636": "0xd299f0",
+            "27063612": "0xd298a0",
+            "27093864": "0xd29ef0",
+            "27234833": "0xd2a170",
+            "27410447": "0xd2a240"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "The rule follows the retained getter result (mov rsi,rax) through the builder's control flow to the one call that receives it in rdx, as ShroudForge does."
+    },
+    "sf:client:code.ui.character_context_slot": {
+      "kind": "data",
+      "what": "Global slot read by the selected-character getter (root of the owner path)",
+      "sf": "modules/game-runtime/native/main-menu/resolve_character_selection.cpp:271-294",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ui.character_context_slot"],
+      "expect": {
+        "sf/ui.character_context_slot": {
+          "builds": {
+            "26430625": "0x283f4a8",
+            "27054636": "0x287a4c8",
+            "27063612": "0x287c4c8",
+            "27093864": "0x287b4c8",
+            "27234833": "0x287c4c8",
+            "27410447": "0x287c4d8"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "Captured from mov rax,[rip+slot], the getter's only 64-bit load from a global; the rule also checks that the slot is in a writable section, as ShroudForge does at runtime."
+    },
+    "sf:client:code.ui.character_layout.owner_path": {
+      "kind": "layout",
+      "what": "Character selection layout: three pointer offsets from the context slot to the character owner",
+      "sf": "modules/game-runtime/native/main-menu/resolve_character_selection.cpp:295-312,330",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ui.character_layout.owner_path.0", "sf/ui.character_layout.owner_path.1", "sf/ui.character_layout.owner_path.2", "@sf/main-menu.CharacterOwnerPath"],
+      "expect": {
+        "sf/ui.character_layout.owner_path.0": {
+          "builds": {
+            "26430625": "0xd0",
+            "27054636": "0xd0",
+            "27063612": "0xd0",
+            "27093864": "0xd0",
+            "27234833": "0xd0",
+            "27410447": "0xd0"
+          }
+        },
+        "sf/ui.character_layout.owner_path.1": {
+          "builds": {
+            "26430625": "0x0",
+            "27054636": "0x0",
+            "27063612": "0x0",
+            "27093864": "0x0",
+            "27234833": "0x0",
+            "27410447": "0x0"
+          }
+        },
+        "sf/ui.character_layout.owner_path.2": {
+          "builds": {
+            "26430625": "0x30",
+            "27054636": "0x30",
+            "27063612": "0x30",
+            "27093864": "0x30",
+            "27234833": "0x30",
+            "27410447": "0x30"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "One name per offset of ShroudForge's owner_path; the second is +0 (mov r10,[rcx]), a fixed value pinned by the probe."
+    },
+    "sf:client:code.ui.character_layout.sources": {
+      "kind": "layout",
+      "what": "Character selection layout: character source array offset, stride and count",
+      "sf": "modules/game-runtime/native/main-menu/resolve_character_selection.cpp:313-322,249,331",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ui.character_layout.sources.offset", "sf/ui.character_layout.sources.stride", "sf/ui.character_layout.sources.span"],
+      "expect": {
+        "sf/ui.character_layout.sources.offset": {
+          "builds": {
+            "26430625": "0x38",
+            "27054636": "0x38",
+            "27063612": "0x38",
+            "27093864": "0x38",
+            "27234833": "0x38",
+            "27410447": "0x38"
+          }
+        },
+        "sf/ui.character_layout.sources.span": {
+          "builds": {
+            "26430625": "0x12c10",
+            "27054636": "0x12c10",
+            "27063612": "0x12c10",
+            "27093864": "0x12c10",
+            "27234833": "0x12c10",
+            "27410447": "0x12c10"
+          }
+        },
+        "sf/ui.character_layout.sources.stride": {
+          "builds": {
+            "26430625": "0x9608",
+            "27054636": "0x9608",
+            "27063612": "0x9608",
+            "27093864": "0x9608",
+            "27234833": "0x9608",
+            "27410447": "0x9608"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "not_compared": {
+        "source_count (2 on every client)": "no operand of any instruction holds it; ShroudForge computes it as span / stride, and the span is compared instead"
+      },
+      "comment": "ShroudForge's sources_offset and source_stride are compared directly. Its source_count (2 on every client) is no operand of any instruction: ShroudForge computes it as span / stride from the lea rdi,[r8+span] and add r8,stride it decodes, so the span is the third name, with the rule's value."
+    },
+    "sf:client:code.ui.character_layout.entries": {
+      "kind": "layout",
+      "what": "Character selection layout: entry array pointer offset, count offset and entry stride",
+      "sf": "modules/game-runtime/native/main-menu/resolve_character_selection.cpp:198-247,332",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ui.character_layout.entries.pointer", "sf/ui.character_layout.entries.count", "sf/ui.character_layout.entries.stride"],
+      "expect": {
+        "sf/ui.character_layout.entries.count": {
+          "builds": {
+            "26430625": "0x10",
+            "27054636": "0x10",
+            "27063612": "0x10",
+            "27093864": "0x10",
+            "27234833": "0x10",
+            "27410447": "0x10"
+          }
+        },
+        "sf/ui.character_layout.entries.pointer": {
+          "builds": {
+            "26430625": "0x8",
+            "27054636": "0x8",
+            "27063612": "0x8",
+            "27093864": "0x8",
+            "27234833": "0x8",
+            "27410447": "0x8"
+          }
+        },
+        "sf/ui.character_layout.entries.stride": {
+          "builds": {
+            "26430625": "0x8c0",
+            "27054636": "0x8c0",
+            "27063612": "0x8c0",
+            "27093864": "0x8c0",
+            "27234833": "0x8c0",
+            "27410447": "0x8c0"
+          }
+        }
+      },
+      "expect_from": "sf-rule"
+    },
+    "sf:client:code.ui.character_layout.selected_id_offset": {
+      "kind": "layout",
+      "what": "Character selection layout: selected character id (2 bytes) in the owner",
+      "sf": "modules/game-runtime/native/main-menu/resolve_character_selection.cpp:216,333",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ui.character_layout.selected_id_offset"],
+      "expect": {
+        "sf/ui.character_layout.selected_id_offset": {
+          "builds": {
+            "26430625": "0x12c48",
+            "27054636": "0x12c48",
+            "27063612": "0x12c48",
+            "27093864": "0x12c48",
+            "27234833": "0x12c48",
+            "27410447": "0x12c48"
+          }
+        }
+      },
+      "expect_from": "sf-rule"
+    },
+    "sf:client:code.ui.character_layout.name_span_offset": {
+      "kind": "layout",
+      "what": "Character selection layout: UTF-8 name span (pointer, length, identity) in an entry",
+      "sf": "modules/game-runtime/native/main-menu/resolve_character_selection.cpp:166-194,379-382",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ui.character_layout.name_span_offset", "@sf/main-menu.NameSpanCopy"],
+      "expect": {
+        "sf/ui.character_layout.name_span_offset": {
+          "builds": {
+            "26430625": "0x0",
+            "27054636": "0x0",
+            "27063612": "0x0",
+            "27093864": "0x0",
+            "27234833": "0x0",
+            "27410447": "0x0"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "The name view is at +0 of the entry (movups xmm0,[rdx]), a fixed value pinned by the probe."
+    }
+  },
+  "not_added": {
+    "sf:client:code.ui.character_layout.entry_id_offset": "no instruction holds the value: ShroudForge derives it as the selection loop's add rax,bias (0x19) plus the displacement of movzx ecx,byte [rax-0x1] (-1), 0x18 on all six clients (26430625, 27054636, 27063612, 27093864, 27234833, 27410447); neither operand is 0x18, and a fixed value is allowed only for a zero offset, a scale or a size"
+  }
+}

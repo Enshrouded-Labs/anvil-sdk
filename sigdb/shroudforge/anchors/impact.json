@@ -1,0 +1,617 @@
+{
+  "format": 1,
+  "comment": "ShroudForge's Impact anchors and how sigdb/shroudforge/symbols/server.d/impact.json finds them. sf-source values are compiled into ShroudForge; sf-rule values come from ShroudForge's own lookup reproduced on each executable (the importer's rule script, which is not part of this repository).",
+  "source": "bonsaibauer/shroudforge 1ecdb80e7106a1cfe0c29bcc4f3e62a6a7b219a4 (MIT, licenses/ShroudForge-LICENSE.txt)",
+  "anchors": {
+    "sf:client:code.impact.operation_table.bits": {
+      "kind": "layout",
+      "what": "impact::ImpactSystem operation table: occupancy bitset",
+      "sf": "modules/game-runtime/native/impact/resolve_registered_operation.cpp:46-50",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/impact.operation_table.bits"],
+      "expect": {
+        "sf/impact.operation_table.bits": {
+          "value": "0x28"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
+    },
+    "sf:server:code.impact.operation_table.bits": {
+      "kind": "layout",
+      "what": "impact::ImpactSystem operation table: occupancy bitset",
+      "sf": "modules/game-runtime/native/impact/resolve_registered_operation.cpp:46-50",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/impact.operation_table.bits"],
+      "expect": {
+        "sf/impact.operation_table.bits": {
+          "value": "0x28"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
+    },
+    "sf:client:code.impact.operation_table.buckets": {
+      "kind": "layout",
+      "what": "impact::ImpactSystem operation table: bucket count (power of two)",
+      "sf": "modules/game-runtime/native/impact/resolve_registered_operation.cpp:46-50",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/impact.operation_table.buckets"],
+      "expect": {
+        "sf/impact.operation_table.buckets": {
+          "value": "0x30"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
+    },
+    "sf:server:code.impact.operation_table.buckets": {
+      "kind": "layout",
+      "what": "impact::ImpactSystem operation table: bucket count (power of two)",
+      "sf": "modules/game-runtime/native/impact/resolve_registered_operation.cpp:46-50",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/impact.operation_table.buckets"],
+      "expect": {
+        "sf/impact.operation_table.buckets": {
+          "value": "0x30"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
+    },
+    "sf:client:code.impact.operation_table.keys": {
+      "kind": "layout",
+      "what": "impact::ImpactSystem operation table: uint32 key array",
+      "sf": "modules/game-runtime/native/impact/resolve_registered_operation.cpp:46-50",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/impact.operation_table.keys"],
+      "expect": {
+        "sf/impact.operation_table.keys": {
+          "value": "0x48"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
+    },
+    "sf:server:code.impact.operation_table.keys": {
+      "kind": "layout",
+      "what": "impact::ImpactSystem operation table: uint32 key array",
+      "sf": "modules/game-runtime/native/impact/resolve_registered_operation.cpp:46-50",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/impact.operation_table.keys"],
+      "expect": {
+        "sf/impact.operation_table.keys": {
+          "value": "0x48"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
+    },
+    "sf:client:code.impact.operation_table.records": {
+      "kind": "layout",
+      "what": "impact::ImpactSystem operation table: operation record array",
+      "sf": "modules/game-runtime/native/impact/resolve_registered_operation.cpp:46-50",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/impact.operation_table.records"],
+      "expect": {
+        "sf/impact.operation_table.records": {
+          "value": "0x60"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
+    },
+    "sf:server:code.impact.operation_table.records": {
+      "kind": "layout",
+      "what": "impact::ImpactSystem operation table: operation record array",
+      "sf": "modules/game-runtime/native/impact/resolve_registered_operation.cpp:46-50",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/impact.operation_table.records"],
+      "expect": {
+        "sf/impact.operation_table.records": {
+          "value": "0x60"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
+    },
+    "sf:client:code.impact.operation_table.count": {
+      "kind": "layout",
+      "what": "impact::ImpactSystem operation table: registered operation count",
+      "sf": "modules/game-runtime/native/impact/resolve_registered_operation.cpp:46-50",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/impact.operation_table.count"],
+      "expect": {
+        "sf/impact.operation_table.count": {
+          "value": "0x74"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
+    },
+    "sf:server:code.impact.operation_table.count": {
+      "kind": "layout",
+      "what": "impact::ImpactSystem operation table: registered operation count",
+      "sf": "modules/game-runtime/native/impact/resolve_registered_operation.cpp:46-50",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/impact.operation_table.count"],
+      "expect": {
+        "sf/impact.operation_table.count": {
+          "value": "0x74"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured from the Impact VM's inlined operation lookup (@sf/impact.OperationLookup, @sf/impact.OperationRecordRead). That the object it reads is the impact::ImpactSystem service ShroudForge reads is not proven: the evidence is that all five displacements equal ShroudForge's, the records found through it are 80 bytes apart and their byte at +0x48 is checked against 0x1f like an argument count."
+    },
+    "sf:client:code.impact.operation_record": {
+      "kind": "layout",
+      "what": "Impact operation record (80 bytes): callback +0, name +8, length +16, capacity +24 (=32), allocator +32, inline name +40, argument count +72",
+      "sf": "modules/game-runtime/native/impact/resolve_registered_operation.cpp:19-30,65-76",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/impact.operation_record.size", "sf/impact.operation_record.callback", "sf/impact.operation_record.name", "sf/impact.operation_record.length", "sf/impact.operation_record.capacity", "sf/impact.operation_record.inline_capacity", "sf/impact.operation_record.allocator", "sf/impact.operation_record.inline_name", "sf/impact.operation_record.arguments", "@sf/impact.OperationRecordRead", "@sf/impact.OperationRecordWrite"],
+      "expect": {
+        "sf/impact.operation_record.size": {
+          "value": "0x50"
+        },
+        "sf/impact.operation_record.callback": {
+          "value": "0x0"
+        },
+        "sf/impact.operation_record.name": {
+          "value": "0x8"
+        },
+        "sf/impact.operation_record.length": {
+          "value": "0x10"
+        },
+        "sf/impact.operation_record.capacity": {
+          "value": "0x18"
+        },
+        "sf/impact.operation_record.inline_capacity": {
+          "value": "0x20"
+        },
+        "sf/impact.operation_record.allocator": {
+          "value": "0x20"
+        },
+        "sf/impact.operation_record.inline_name": {
+          "value": "0x28"
+        },
+        "sf/impact.operation_record.arguments": {
+          "value": "0x48"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "name length nonzero and below capacity, name NUL-terminated printable text": "checks ShroudForge makes on each live record (resolve_registered_operation.cpp:71-76); not checked offline"
+      },
+      "comment": "Fields as ShroudForge's OperationRecord (static_asserts: size 80, inline name +40, arguments +72); inline_capacity is the capacity value ShroudForge requires (32, the inline buffer size). Read from the Impact VM's operation lookup and from the game's register call."
+    },
+    "sf:server:code.impact.operation_record": {
+      "kind": "layout",
+      "what": "Impact operation record (80 bytes): callback +0, name +8, length +16, capacity +24 (=32), allocator +32, inline name +40, argument count +72",
+      "sf": "modules/game-runtime/native/impact/resolve_registered_operation.cpp:19-30,65-76",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/impact.operation_record.size", "sf/impact.operation_record.callback", "sf/impact.operation_record.name", "sf/impact.operation_record.length", "sf/impact.operation_record.capacity", "sf/impact.operation_record.inline_capacity", "sf/impact.operation_record.allocator", "sf/impact.operation_record.inline_name", "sf/impact.operation_record.arguments", "@sf/impact.OperationRecordRead", "@sf/impact.OperationRecordWrite"],
+      "expect": {
+        "sf/impact.operation_record.size": {
+          "value": "0x50"
+        },
+        "sf/impact.operation_record.callback": {
+          "value": "0x0"
+        },
+        "sf/impact.operation_record.name": {
+          "value": "0x8"
+        },
+        "sf/impact.operation_record.length": {
+          "value": "0x10"
+        },
+        "sf/impact.operation_record.capacity": {
+          "value": "0x18"
+        },
+        "sf/impact.operation_record.inline_capacity": {
+          "value": "0x20"
+        },
+        "sf/impact.operation_record.allocator": {
+          "value": "0x20"
+        },
+        "sf/impact.operation_record.inline_name": {
+          "value": "0x28"
+        },
+        "sf/impact.operation_record.arguments": {
+          "value": "0x48"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "name length nonzero and below capacity, name NUL-terminated printable text": "checks ShroudForge makes on each live record (resolve_registered_operation.cpp:71-76); not checked offline"
+      },
+      "comment": "Fields as ShroudForge's OperationRecord (static_asserts: size 80, inline name +40, arguments +72); inline_capacity is the capacity value ShroudForge requires (32, the inline buffer size). Read from the Impact VM's operation lookup and from the game's register call."
+    },
+    "sf:client:code.impact.vm_variable": {
+      "kind": "layout",
+      "what": "Impact VM variable record (24 bytes): name, config, type, size u16 +12, offset u16 +14, debug name +16",
+      "sf": "modules/game-runtime/native/impact/owned_operation_arguments.h:10-16",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/impact.vm_variable.size", "sf/impact.vm_variable.offset", "@sf/impact.SameEntityArguments"],
+      "expect": {
+        "sf/impact.vm_variable.size": {
+          "value": "0x18"
+        },
+        "sf/impact.vm_variable.offset": {
+          "value": "0xe"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "name, config and type (u32 at +0, +4, +8)": "neither callback reads them",
+        "size u16 at +12": "neither callback reads it",
+        "debug name at +16": "neither callback reads it"
+      },
+      "comment": "Captured in both callbacks (isSameEntity and destroyEntity)."
+    },
+    "sf:server:code.impact.vm_variable": {
+      "kind": "layout",
+      "what": "Impact VM variable record (24 bytes): name, config, type, size u16 +12, offset u16 +14, debug name +16",
+      "sf": "modules/game-runtime/native/impact/owned_operation_arguments.h:10-16",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/impact.vm_variable.size", "sf/impact.vm_variable.offset", "@sf/impact.SameEntityArguments"],
+      "expect": {
+        "sf/impact.vm_variable.size": {
+          "value": "0x18"
+        },
+        "sf/impact.vm_variable.offset": {
+          "value": "0xe"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "name, config and type (u32 at +0, +4, +8)": "neither callback reads them",
+        "size u16 at +12": "neither callback reads it",
+        "debug name at +16": "neither callback reads it"
+      },
+      "comment": "Captured in both callbacks (isSameEntity and destroyEntity)."
+    },
+    "sf:client:code.impact.vm_context": {
+      "kind": "layout",
+      "what": "Impact VM execution context (56 bytes): variables +0, count +8, data +16, data extent +24, execution context +48; arguments {indices, count}",
+      "sf": "modules/game-runtime/native/impact/owned_operation_arguments.h:18-33",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/impact.vm_context.arguments.indices", "sf/impact.vm_context.variables", "sf/impact.vm_context.data", "sf/impact.vm_context.execution_context", "@sf/impact.SameEntityArguments", "@sf/impact.DestroyEntityArguments"],
+      "expect": {
+        "sf/impact.vm_context.arguments.indices": {
+          "value": "0x0"
+        },
+        "sf/impact.vm_context.variables": {
+          "value": "0x0"
+        },
+        "sf/impact.vm_context.data": {
+          "value": "0x10"
+        },
+        "sf/impact.vm_context.execution_context": {
+          "value": "0x30"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "size 56": "no instruction of the two callbacks holds it",
+        "variable count at +8": "no instruction of the two callbacks reads it",
+        "data extent at +24": "no instruction of the two callbacks reads it",
+        "argument count": "no instruction of the two callbacks reads it"
+      },
+      "comment": "Read by the two callbacks (isSameEntity and destroyEntity)."
+    },
+    "sf:server:code.impact.vm_context": {
+      "kind": "layout",
+      "what": "Impact VM execution context (56 bytes): variables +0, count +8, data +16, data extent +24, execution context +48; arguments {indices, count}",
+      "sf": "modules/game-runtime/native/impact/owned_operation_arguments.h:18-33",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/impact.vm_context.arguments.indices", "sf/impact.vm_context.variables", "sf/impact.vm_context.data", "sf/impact.vm_context.execution_context", "@sf/impact.SameEntityArguments", "@sf/impact.DestroyEntityArguments"],
+      "expect": {
+        "sf/impact.vm_context.arguments.indices": {
+          "value": "0x0"
+        },
+        "sf/impact.vm_context.variables": {
+          "value": "0x0"
+        },
+        "sf/impact.vm_context.data": {
+          "value": "0x10"
+        },
+        "sf/impact.vm_context.execution_context": {
+          "value": "0x30"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "size 56": "no instruction of the two callbacks holds it",
+        "variable count at +8": "no instruction of the two callbacks reads it",
+        "data extent at +24": "no instruction of the two callbacks reads it",
+        "argument count": "no instruction of the two callbacks reads it"
+      },
+      "comment": "Read by the two callbacks (isSameEntity and destroyEntity)."
+    },
+    "sf:client:code.impact.query_context": {
+      "kind": "layout",
+      "what": "Impact/ECS query frame used by destroy and spawn: QueryContext.queue +8 (16 bytes), QueryIterator.context +0 / current_index +8 (16 bytes), Impact/Building context = {iterator}",
+      "sf": "modules/game-runtime/native/impact/submit_entity_destruction.cpp:16-28,36-37; modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:685-705",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/impact.query_context.iterator", "sf/impact.query_context.context", "sf/impact.query_context.queue", "sf/impact.query_context.current_index", "@sf/impact.DestroyEntityArguments", "@sf/impact.QueueRead"],
+      "expect": {
+        "sf/impact.query_context.iterator": {
+          "value": "0x0"
+        },
+        "sf/impact.query_context.context": {
+          "value": "0x0"
+        },
+        "sf/impact.query_context.queue": {
+          "value": "0x8"
+        },
+        "sf/impact.query_context.current_index": {
+          "value": "0x8"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "QueryContext size 16": "no instruction holds it",
+        "QueryIterator size 16": "no instruction holds it"
+      },
+      "comment": "iterator: ImpactContext/BuildingContext.iterator; context: QueryIterator.context; queue: QueryContext.queue; current_index: QueryIterator.current_index. Read in destroyEntity and the two leaves it shares with the spawn helper (its calls[0] and calls[1])."
+    },
+    "sf:server:code.impact.query_context": {
+      "kind": "layout",
+      "what": "Impact/ECS query frame used by destroy and spawn: QueryContext.queue +8 (16 bytes), QueryIterator.context +0 / current_index +8 (16 bytes), Impact/Building context = {iterator}",
+      "sf": "modules/game-runtime/native/impact/submit_entity_destruction.cpp:16-28,36-37; modules/game-runtime/native/impact/submit_building_prop_spawn.cpp:685-705",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/impact.query_context.iterator", "sf/impact.query_context.context", "sf/impact.query_context.queue", "sf/impact.query_context.current_index", "@sf/impact.DestroyEntityArguments", "@sf/impact.QueueRead"],
+      "expect": {
+        "sf/impact.query_context.iterator": {
+          "value": "0x0"
+        },
+        "sf/impact.query_context.context": {
+          "value": "0x0"
+        },
+        "sf/impact.query_context.queue": {
+          "value": "0x8"
+        },
+        "sf/impact.query_context.current_index": {
+          "value": "0x8"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "QueryContext size 16": "no instruction holds it",
+        "QueryIterator size 16": "no instruction holds it"
+      },
+      "comment": "iterator: ImpactContext/BuildingContext.iterator; context: QueryIterator.context; queue: QueryContext.queue; current_index: QueryIterator.current_index. Read in destroyEntity and the two leaves it shares with the spawn helper (its calls[0] and calls[1])."
+    },
+    "sf:client:code.impact.vm_callback_abi": {
+      "kind": "layout",
+      "what": "Registered Impact operation callback ABI void*(result, arguments, context); result block: status byte +0, detail u32 +4, value byte +8",
+      "sf": "modules/game-runtime/native/impact/owned_operation_arguments.h:35-42; modules/game-runtime/native/impact/compare_entity_ids.cpp:51-59; modules/game-runtime/native/impact/submit_entity_destruction.cpp:151,160",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/impact.vm_callback_abi.status", "sf/impact.vm_callback_abi.detail", "sf/impact.vm_callback_abi.value", "@sf/impact.CallbackResult"],
+      "expect": {
+        "sf/impact.vm_callback_abi.status": {
+          "value": "0x0"
+        },
+        "sf/impact.vm_callback_abi.detail": {
+          "value": "0x4"
+        },
+        "sf/impact.vm_callback_abi.value": {
+          "value": "0x8"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "call ABI void*(result, arguments, context), returning the result block": "the register roles are literal bytes of @sf/impact.CallbackResult and of the argument probes (result in rcx, returned in rax; arguments rdx; context r8): checked to match, not captured",
+        "values written (status 0 or 1, detail 0, value 0 or 1) and no other byte of the block written": "the immediates are literal bytes of @sf/impact.CallbackResult; ShroudForge checks the written bytes of each call at runtime"
+      },
+      "comment": "The result block's offsets as both registered callbacks write them: status at +0 (a fixed 0, pinned by the probe), detail at +4 and value at +8 captured in isSameEntity and in destroyEntity. ShroudForge's isSameEntity check requires status 0, detail 0 and value 0 or 1 there, and its destroyEntity check reads status and value."
+    },
+    "sf:client:code.ecs.destroy_command": {
+      "kind": "layout",
+      "what": "ECS destroy command record (16 bytes): length u16 +0 (=16), type u8 +2 (=1), flags +3, system id +4, subtask id +6, source id +8, target id +12",
+      "sf": "modules/game-runtime/native/impact/submit_entity_destruction.cpp:29-38,156",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.destroy_command.length", "sf/ecs.destroy_command.length_value", "sf/ecs.destroy_command.type", "sf/ecs.destroy_command.type_value", "sf/ecs.destroy_command.flags", "sf/ecs.destroy_command.system_id", "sf/ecs.destroy_command.subtask_id", "sf/ecs.destroy_command.source_id", "sf/ecs.destroy_command.target_id", "@sf/impact.CommandHeader"],
+      "expect": {
+        "sf/ecs.destroy_command.length": {
+          "value": "0x0"
+        },
+        "sf/ecs.destroy_command.length_value": {
+          "value": "0x10"
+        },
+        "sf/ecs.destroy_command.type": {
+          "value": "0x2"
+        },
+        "sf/ecs.destroy_command.type_value": {
+          "value": "0x1"
+        },
+        "sf/ecs.destroy_command.flags": {
+          "value": "0x3"
+        },
+        "sf/ecs.destroy_command.system_id": {
+          "value": "0x4"
+        },
+        "sf/ecs.destroy_command.subtask_id": {
+          "value": "0x6"
+        },
+        "sf/ecs.destroy_command.source_id": {
+          "value": "0x8"
+        },
+        "sf/ecs.destroy_command.target_id": {
+          "value": "0xc"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "flags value 0": "a literal byte of @sf/impact.CommandHeader's pattern (mov byte [rbx+3],0): checked to match, not captured",
+        "source id value 0": "the command allocate stores its caller's stack argument and destroyEntity's push passes a register, so no instruction here holds the 0",
+        "system and subtask ids equal to the queue's": "copied from the queue at +0x28/+0x2a, literal bytes of @sf/impact.CommandHeader's pattern"
+      },
+      "comment": "Field offsets of ShroudForge's DestroyCommand plus two of the values its expected command fixes (length 16, type 1; submit_entity_destruction.cpp:156). The header fields come from the game's command allocate, which destroyEntity's push calls."
+    },
+    "sf:server:code.impact.vm_callback_abi": {
+      "kind": "layout",
+      "what": "Registered Impact operation callback ABI void*(result, arguments, context); result block: status byte +0, detail u32 +4, value byte +8",
+      "sf": "modules/game-runtime/native/impact/owned_operation_arguments.h:35-42; modules/game-runtime/native/impact/compare_entity_ids.cpp:51-59; modules/game-runtime/native/impact/submit_entity_destruction.cpp:151,160",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/impact.vm_callback_abi.status", "sf/impact.vm_callback_abi.detail", "sf/impact.vm_callback_abi.value", "@sf/impact.CallbackResult"],
+      "expect": {
+        "sf/impact.vm_callback_abi.status": {
+          "value": "0x0"
+        },
+        "sf/impact.vm_callback_abi.detail": {
+          "value": "0x4"
+        },
+        "sf/impact.vm_callback_abi.value": {
+          "value": "0x8"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "call ABI void*(result, arguments, context), returning the result block": "the register roles are literal bytes of @sf/impact.CallbackResult and of the argument probes (result in rcx, returned in rax; arguments rdx; context r8): checked to match, not captured",
+        "values written (status 0 or 1, detail 0, value 0 or 1) and no other byte of the block written": "the immediates are literal bytes of @sf/impact.CallbackResult; ShroudForge checks the written bytes of each call at runtime"
+      },
+      "comment": "The result block's offsets as both registered callbacks write them: status at +0 (a fixed 0, pinned by the probe), detail at +4 and value at +8 captured in isSameEntity and in destroyEntity. ShroudForge's isSameEntity check requires status 0, detail 0 and value 0 or 1 there, and its destroyEntity check reads status and value."
+    },
+    "sf:server:code.ecs.destroy_command": {
+      "kind": "layout",
+      "what": "ECS destroy command record (16 bytes): length u16 +0 (=16), type u8 +2 (=1), flags +3, system id +4, subtask id +6, source id +8, target id +12",
+      "sf": "modules/game-runtime/native/impact/submit_entity_destruction.cpp:29-38,156",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.destroy_command.length", "sf/ecs.destroy_command.length_value", "sf/ecs.destroy_command.type", "sf/ecs.destroy_command.type_value", "sf/ecs.destroy_command.flags", "sf/ecs.destroy_command.system_id", "sf/ecs.destroy_command.subtask_id", "sf/ecs.destroy_command.source_id", "sf/ecs.destroy_command.target_id", "@sf/impact.CommandHeader"],
+      "expect": {
+        "sf/ecs.destroy_command.length": {
+          "value": "0x0"
+        },
+        "sf/ecs.destroy_command.length_value": {
+          "value": "0x10"
+        },
+        "sf/ecs.destroy_command.type": {
+          "value": "0x2"
+        },
+        "sf/ecs.destroy_command.type_value": {
+          "value": "0x1"
+        },
+        "sf/ecs.destroy_command.flags": {
+          "value": "0x3"
+        },
+        "sf/ecs.destroy_command.system_id": {
+          "value": "0x4"
+        },
+        "sf/ecs.destroy_command.subtask_id": {
+          "value": "0x6"
+        },
+        "sf/ecs.destroy_command.source_id": {
+          "value": "0x8"
+        },
+        "sf/ecs.destroy_command.target_id": {
+          "value": "0xc"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "flags value 0": "a literal byte of @sf/impact.CommandHeader's pattern (mov byte [rbx+3],0): checked to match, not captured",
+        "source id value 0": "the command allocate stores its caller's stack argument and destroyEntity's push passes a register, so no instruction here holds the 0",
+        "system and subtask ids equal to the queue's": "copied from the queue at +0x28/+0x2a, literal bytes of @sf/impact.CommandHeader's pattern"
+      },
+      "comment": "Field offsets of ShroudForge's DestroyCommand plus two of the values its expected command fixes (length 16, type 1; submit_entity_destruction.cpp:156). The header fields come from the game's command allocate, which destroyEntity's push calls."
+    },
+    "sf:client:code.impact.op.isSameEntity": {
+      "kind": "code",
+      "what": "Registered Impact operation isSameEntity (2 arguments), callback resolved by exact name",
+      "sf": "modules/game-runtime/native/impact/compare_entity_ids.cpp:30-32; modules/game-runtime/native/impact/resolve_registered_operation.cpp:56-97,101-142",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/impact.op.isSameEntity"],
+      "expect": {
+        "sf/impact.op.isSameEntity": {
+          "builds": {
+            "26430625": "0x3e7d40",
+            "27054636": "0x3eccd0",
+            "27063612": "0x3eccd0",
+            "27093864": "0x3ece00",
+            "27234833": "0x3ecf60",
+            "27410447": "0x3ecf60"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "not_compared": {
+        "argument count 2": "mov byte [rsp+0x20],2 in the registration: a literal byte of the pattern, so the probe must match it on every build, but not captured as a value"
+      },
+      "comment": "sf-rule: the game's one registration of the name isSameEntity with 2 arguments (ShroudForge reads the same record from the operation table by name at runtime). The pattern finds the registration by its name length, name hash and argument count. This is a stand-in: the value is the callback the game's registration call passes, while ShroudForge reads the callback from the registered record at runtime; that they are the same is not proven offline."
+    },
+    "sf:server:code.impact.op.isSameEntity": {
+      "kind": "code",
+      "what": "Registered Impact operation isSameEntity (2 arguments), callback resolved by exact name",
+      "sf": "modules/game-runtime/native/impact/compare_entity_ids.cpp:30-32; modules/game-runtime/native/impact/resolve_registered_operation.cpp:56-97,101-142",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/impact.op.isSameEntity"],
+      "expect": {
+        "sf/impact.op.isSameEntity": {
+          "builds": {
+            "26430253": "0x188fa0",
+            "27054986": "0x18bfd0",
+            "27094742": "0x18bfd0",
+            "27235125": "0x18bfc0",
+            "27410843": "0x18c010"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "not_compared": {
+        "argument count 2": "mov byte [rsp+0x20],2 in the registration: a literal byte of the pattern, so the probe must match it on every build, but not captured as a value"
+      },
+      "comment": "sf-rule: the game's one registration of the name isSameEntity with 2 arguments (ShroudForge reads the same record from the operation table by name at runtime). The pattern finds the registration by its name length, name hash and argument count. This is a stand-in: the value is the callback the game's registration call passes, while ShroudForge reads the callback from the registered record at runtime; that they are the same is not proven offline."
+    },
+    "sf:client:code.impact.op.destroyEntity": {
+      "kind": "code",
+      "what": "Registered Impact operation destroyEntity (1 argument), callback resolved by exact name",
+      "sf": "modules/game-runtime/native/impact/submit_entity_destruction.cpp:47-51; modules/game-runtime/native/impact/resolve_registered_operation.cpp:56-97,101-142",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/impact.op.destroyEntity"],
+      "expect": {
+        "sf/impact.op.destroyEntity": {
+          "builds": {
+            "26430625": "0x3e0990",
+            "27054636": "0x3e5920",
+            "27063612": "0x3e5920",
+            "27093864": "0x3e5a50",
+            "27234833": "0x3e5bb0",
+            "27410447": "0x3e5bb0"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "not_compared": {
+        "argument count 1": "mov byte [rsp+0x20],1 in the registration: a literal byte of the pattern, so the probe must match it on every build, but not captured as a value"
+      },
+      "comment": "sf-rule: the game's one registration of the name destroyEntity with 1 argument (ShroudForge reads the same record from the operation table by name at runtime). The pattern finds the registration by its name length, name hash and argument count. This is a stand-in: the value is the callback the game's registration call passes, while ShroudForge reads the callback from the registered record at runtime; that they are the same is not proven offline."
+    },
+    "sf:server:code.impact.op.destroyEntity": {
+      "kind": "code",
+      "what": "Registered Impact operation destroyEntity (1 argument), callback resolved by exact name",
+      "sf": "modules/game-runtime/native/impact/submit_entity_destruction.cpp:47-51; modules/game-runtime/native/impact/resolve_registered_operation.cpp:56-97,101-142",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/impact.op.destroyEntity"],
+      "expect": {
+        "sf/impact.op.destroyEntity": {
+          "builds": {
+            "26430253": "0x181b50",
+            "27054986": "0x184b80",
+            "27094742": "0x184b80",
+            "27235125": "0x184b70",
+            "27410843": "0x184bc0"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "not_compared": {
+        "argument count 1": "mov byte [rsp+0x20],1 in the registration: a literal byte of the pattern, so the probe must match it on every build, but not captured as a value"
+      },
+      "comment": "sf-rule: the game's one registration of the name destroyEntity with 1 argument (ShroudForge reads the same record from the operation table by name at runtime). The pattern finds the registration by its name length, name hash and argument count. This is a stand-in: the value is the callback the game's registration call passes, while ShroudForge reads the callback from the registered record at runtime; that they are the same is not proven offline."
+    }
+  },
+  "not_added": {
+    "sf:client:code.impact.system_service": "A heap object: the impact::ImpactSystem named DI service payload, which ShroudForge finds by name at runtime. It has no address or value in the executable. The operation table it holds is added as code.impact.operation_table.*.",
+    "sf:server:code.impact.system_service": "A heap object: the impact::ImpactSystem named DI service payload, which ShroudForge finds by name at runtime. It has no address or value in the executable. The operation table it holds is added as code.impact.operation_table.*."
+  }
+}

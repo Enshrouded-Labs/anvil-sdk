@@ -1,0 +1,306 @@
+{
+  "format": 1,
+  "comment": "ShroudForge's voxel anchors and how sigdb/shroudforge/symbols finds them. Values marked sf-rule come from ShroudForge's own search rule applied to each executable; sf-source values are compiled into ShroudForge.",
+  "source": "bonsaibauer/shroudforge 1ecdb80e7106a1cfe0c29bcc4f3e62a6a7b219a4 (MIT, licenses/ShroudForge-LICENSE.txt)",
+  "anchors": {
+    "sf:client:code.voxel.writer_dirty_commit": {
+      "kind": "code",
+      "what": "Original voxel dirty-commit helper (mov byte [x+0x2c1],1; call [x+8]; or [..*8])",
+      "sf": "modules/game-runtime/native/voxels/write_registered_voxel_grid.cpp:214-225,257-258",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/voxel.writer_dirty_commit"],
+      "expect": {
+        "sf/voxel.writer_dirty_commit": {
+          "builds": {
+            "26430625": "0x10cdbd0",
+            "27054636": "0x10f5ba0",
+            "27063612": "0x10f6680",
+            "27093864": "0x10f5c00",
+            "27234833": "0x10f6130",
+            "27410447": "0x10f6360"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "The rule's values are the one function per executable with all three instructions of dirty_commit(). ShroudForge also requires it within two call edges of the commit routine; that bound is not reproduced here."
+    },
+    "sf:client:code.voxel.storage.dirty": {
+      "kind": "layout",
+      "what": "Voxel storage: dirty byte set to 1 by the original dirty-commit helper",
+      "sf": "modules/game-runtime/native/voxels/write_registered_voxel_grid.cpp:219",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/voxel.storage.dirty"],
+      "expect": {
+        "sf/voxel.storage.dirty": {
+          "value": "0x2c1"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:server:code.voxel.writer_dirty_commit": {
+      "kind": "code",
+      "what": "Original voxel dirty-commit helper (mov byte [x+0x2c1],1; call [x+8]; or [..*8])",
+      "sf": "modules/game-runtime/native/voxels/write_registered_voxel_grid.cpp:214-225,257-258",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/voxel.writer_dirty_commit"],
+      "expect": {
+        "sf/voxel.writer_dirty_commit": {
+          "builds": {
+            "26430253": "0x8528b0",
+            "27054986": "0x85cdb0",
+            "27094742": "0x85d340",
+            "27235125": "0x85d1d0",
+            "27410843": "0x85d390"
+          }
+        }
+      },
+      "expect_from": "sf-rule",
+      "comment": "The rule's values are the one function per executable with all three instructions of dirty_commit(). ShroudForge also requires it within two call edges of the commit routine; that bound is not reproduced here."
+    },
+    "sf:server:code.voxel.storage.dirty": {
+      "kind": "layout",
+      "what": "Voxel storage: dirty byte set to 1 by the original dirty-commit helper",
+      "sf": "modules/game-runtime/native/voxels/write_registered_voxel_grid.cpp:219",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/voxel.storage.dirty"],
+      "expect": {
+        "sf/voxel.storage.dirty": {
+          "value": "0x2c1"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:client:code.voxel.grid_interface.world_wrapper": {
+      "kind": "layout",
+      "what": "ecs::VoxelGrid backend interface: pointer to the VoxelWorld service wrapper",
+      "sf": "modules/game-runtime/native/voxels/read_registered_voxel_grid.cpp:21-29,105-107",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/voxel.grid_interface.world_wrapper"],
+      "expect": {
+        "sf/voxel.grid_interface.world_wrapper": {
+          "value": "0x28"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured from the setter's movups [payload+0x28] of the block the VoxelWorld setup builds; the block's first qword is the VoxelWorld wrapper (the value the read callback receives as its second argument). The game writes the wrapper and callbacks[0] with one 16-byte store, so this capture is the block's start, which is the wrapper's offset. That this first qword is ShroudForge's world wrapper rests on the read callback receiving it as its second argument; the offset is compared, the identity is our reading."
+    },
+    "sf:client:code.voxel.world_wrapper.world": {
+      "kind": "layout",
+      "what": "VoxelWorld service wrapper: pointer to the voxel world",
+      "sf": "modules/game-runtime/native/voxels/read_registered_voxel_grid.cpp:108",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/voxel.world_wrapper.world"],
+      "expect": {
+        "sf/voxel.world_wrapper.world": {
+          "value": "0x8"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured in the read callback (the first callback the VoxelWorld setup stores, signature bool(Request*, wrapper) as ShroudForge's slot 0): mov rdx,[rdx+8]."
+    },
+    "sf:client:code.voxel.storage.flag": {
+      "kind": "layout",
+      "what": "Voxel storage: byte flag passed by the original writer to its block copy",
+      "sf": "modules/game-runtime/native/voxels/write_registered_voxel_grid.cpp:79,105-108",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/voxel.storage.flag"],
+      "expect": {
+        "sf/voxel.storage.flag": {
+          "value": "0x2c0"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured at the block writer's movzx eax,byte [store+0x2c0] stored as the store commit's fifth argument, the instruction ShroudForge's writer_contract requires."
+    },
+    "sf:client:code.voxel.block_cells": {
+      "kind": "layout",
+      "what": "Cells per block passed by the original writer to its block copy (8x8x8)",
+      "sf": "modules/game-runtime/native/voxels/write_registered_voxel_grid.cpp:104-108",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/voxel.block_cells"],
+      "expect": {
+        "sf/voxel.block_cells": {
+          "value": "0x200"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured at the block writer's mov qword [rsp+..],0x200, the count of the span passed in r9."
+    },
+    "sf:client:code.voxel.task_id.encoding": {
+      "kind": "layout",
+      "what": "Voxel task id encoding: low 24 bits pool index, high 8 bits generation",
+      "sf": "modules/game-runtime/native/voxels/read_registered_voxel_grid.cpp:145,156",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/voxel.task_id.encoding.index_mask", "sf/voxel.task_id.encoding.generation_shift"],
+      "expect": {
+        "sf/voxel.task_id.encoding.index_mask": {
+          "value": "0xffffff"
+        },
+        "sf/voxel.task_id.encoding.generation_shift": {
+          "value": "0x18"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Both values captured in the game's task lookup (and eax,0xffffff; shr edx,0x18), which also reads the pool fields ShroudForge's task() reads (resources +0x190/+0x198/+0x1b8/+0x1c8, group stride 64, element stride 80)."
+    },
+    "sf:client:code.voxel.request.layout": {
+      "kind": "layout",
+      "what": "Voxel read request (48 bytes): data +0, count +8, dimensions +16, mode +28, origin +32",
+      "sf": "modules/game-runtime/native/voxels/read_registered_voxel_grid.cpp:59-69",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/voxel.request.layout.size", "sf/voxel.request.layout.data", "sf/voxel.request.layout.count", "sf/voxel.request.layout.dimensions", "sf/voxel.request.layout.mode", "sf/voxel.request.layout.origin"],
+      "expect": {
+        "sf/voxel.request.layout.size": {
+          "value": "0x30"
+        },
+        "sf/voxel.request.layout.data": {
+          "value": "0x0"
+        },
+        "sf/voxel.request.layout.count": {
+          "value": "0x8"
+        },
+        "sf/voxel.request.layout.dimensions": {
+          "value": "0x10"
+        },
+        "sf/voxel.request.layout.mode": {
+          "value": "0x1c"
+        },
+        "sf/voxel.request.layout.origin": {
+          "value": "0x20"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured in the batch reader the read callback calls: the loop steps lea rbx,[rbx+0x30] and reads each field of the request. data (+0) is a fixed value pinned by the probe's mov rax,[rbx]."
+    },
+    "sf:server:code.voxel.grid_interface.world_wrapper": {
+      "kind": "layout",
+      "what": "ecs::VoxelGrid backend interface: pointer to the VoxelWorld service wrapper",
+      "sf": "modules/game-runtime/native/voxels/read_registered_voxel_grid.cpp:21-29,105-107",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/voxel.grid_interface.world_wrapper"],
+      "expect": {
+        "sf/voxel.grid_interface.world_wrapper": {
+          "value": "0x28"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured from the setter's movups [payload+0x28] of the block the VoxelWorld setup builds; the block's first qword is the VoxelWorld wrapper (the value the read callback receives as its second argument). The game writes the wrapper and callbacks[0] with one 16-byte store, so this capture is the block's start, which is the wrapper's offset. That this first qword is ShroudForge's world wrapper rests on the read callback receiving it as its second argument; the offset is compared, the identity is our reading."
+    },
+    "sf:server:code.voxel.world_wrapper.world": {
+      "kind": "layout",
+      "what": "VoxelWorld service wrapper: pointer to the voxel world",
+      "sf": "modules/game-runtime/native/voxels/read_registered_voxel_grid.cpp:108",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/voxel.world_wrapper.world"],
+      "expect": {
+        "sf/voxel.world_wrapper.world": {
+          "value": "0x8"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured in the read callback (the first callback the VoxelWorld setup stores, signature bool(Request*, wrapper) as ShroudForge's slot 0): mov rdx,[rdx+8]."
+    },
+    "sf:server:code.voxel.storage.flag": {
+      "kind": "layout",
+      "what": "Voxel storage: byte flag passed by the original writer to its block copy",
+      "sf": "modules/game-runtime/native/voxels/write_registered_voxel_grid.cpp:79,105-108",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/voxel.storage.flag"],
+      "expect": {
+        "sf/voxel.storage.flag": {
+          "value": "0x2c0"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured at the block writer's movzx eax,byte [store+0x2c0] stored as the store commit's fifth argument, the instruction ShroudForge's writer_contract requires."
+    },
+    "sf:server:code.voxel.block_cells": {
+      "kind": "layout",
+      "what": "Cells per block passed by the original writer to its block copy (8x8x8)",
+      "sf": "modules/game-runtime/native/voxels/write_registered_voxel_grid.cpp:104-108",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/voxel.block_cells"],
+      "expect": {
+        "sf/voxel.block_cells": {
+          "value": "0x200"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured at the block writer's mov qword [rsp+..],0x200, the count of the span passed in r9."
+    },
+    "sf:server:code.voxel.task_id.encoding": {
+      "kind": "layout",
+      "what": "Voxel task id encoding: low 24 bits pool index, high 8 bits generation",
+      "sf": "modules/game-runtime/native/voxels/read_registered_voxel_grid.cpp:145,156",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/voxel.task_id.encoding.index_mask", "sf/voxel.task_id.encoding.generation_shift"],
+      "expect": {
+        "sf/voxel.task_id.encoding.index_mask": {
+          "value": "0xffffff"
+        },
+        "sf/voxel.task_id.encoding.generation_shift": {
+          "value": "0x18"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Both values captured in the game's task lookup (and eax,0xffffff; shr edx,0x18), which also reads the pool fields ShroudForge's task() reads (resources +0x190/+0x198/+0x1b8/+0x1c8, group stride 64, element stride 80)."
+    },
+    "sf:server:code.voxel.request.layout": {
+      "kind": "layout",
+      "what": "Voxel read request (48 bytes): data +0, count +8, dimensions +16, mode +28, origin +32",
+      "sf": "modules/game-runtime/native/voxels/read_registered_voxel_grid.cpp:59-69",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/voxel.request.layout.size", "sf/voxel.request.layout.data", "sf/voxel.request.layout.count", "sf/voxel.request.layout.dimensions", "sf/voxel.request.layout.mode", "sf/voxel.request.layout.origin"],
+      "expect": {
+        "sf/voxel.request.layout.size": {
+          "value": "0x30"
+        },
+        "sf/voxel.request.layout.data": {
+          "value": "0x0"
+        },
+        "sf/voxel.request.layout.count": {
+          "value": "0x8"
+        },
+        "sf/voxel.request.layout.dimensions": {
+          "value": "0x10"
+        },
+        "sf/voxel.request.layout.mode": {
+          "value": "0x1c"
+        },
+        "sf/voxel.request.layout.origin": {
+          "value": "0x20"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured in the batch reader the read callback calls: the loop steps lea rbx,[rbx+0x30] and reads each field of the request. data (+0) is a fixed value pinned by the probe's mov rax,[rbx]."
+    }
+  },
+  "not_added": {
+    "sf:client:worldGrids.voxel.cellSize": "no instruction or datum holds ShroudForge's 0.5 (read_registered_voxel_grid.cpp:13; the profile value is legacy 1076226/1024233 only): the game's tile-ready helper derives the level-6 cell size as 32.0f (.rdata, client 27410447 0x14047e0, server 27410843 0xbfb3e4, the same on all 11 executables) divided by 1 << 6 (divss after cvtdq2ps of shl eax,cl), so a capture or witness would compare 32.0 or 6, not 0.5",
+    "sf:client:code.voxel.grid_interface.allocator": "the game reads or writes no ecs::VoxelGrid payload field below +0x28 through an instruction found here: the setter (client 27410447 0x9ea460, server 27410843 0x683370) writes only +0x28..+0x70, the payload pointer at its owner+0xe19a38 (client 27410447) is only read by instructions with that displacement, and a search for code storing dwords at +0x10/+0x14/+0x18/+0x1c/+0x20 of one base (64 functions on client 27410447) showed none of them to be this payload's initialiser; no instruction found holds the value",
+    "sf:client:code.voxel.grid_interface.worker": "the game reads or writes no ecs::VoxelGrid payload field below +0x28 through an instruction found here: the setter (client 27410447 0x9ea460, server 27410843 0x683370) writes only +0x28..+0x70, the payload pointer at its owner+0xe19a38 (client 27410447) is only read by instructions with that displacement, and a search for code storing dwords at +0x10/+0x14/+0x18/+0x1c/+0x20 of one base (64 functions on client 27410447) showed none of them to be this payload's initialiser; no instruction found holds the value",
+    "sf:client:code.voxel.grid_interface.block_shift": "the game reads or writes no ecs::VoxelGrid payload field below +0x28 through an instruction found here: the setter (client 27410447 0x9ea460, server 27410843 0x683370) writes only +0x28..+0x70, the payload pointer at its owner+0xe19a38 (client 27410447) is only read by instructions with that displacement, and a search for code storing dwords at +0x10/+0x14/+0x18/+0x1c/+0x20 of one base (64 functions on client 27410447) showed none of them to be this payload's initialiser; no instruction found holds the value",
+    "sf:client:code.voxel.grid_interface.width": "the game reads or writes no ecs::VoxelGrid payload field below +0x28 through an instruction found here: the setter (client 27410447 0x9ea460, server 27410843 0x683370) writes only +0x28..+0x70, the payload pointer at its owner+0xe19a38 (client 27410447) is only read by instructions with that displacement, and a search for code storing dwords at +0x10/+0x14/+0x18/+0x1c/+0x20 of one base (64 functions on client 27410447) showed none of them to be this payload's initialiser; no instruction found holds the value",
+    "sf:client:code.voxel.grid_interface.height": "the game reads or writes no ecs::VoxelGrid payload field below +0x28 through an instruction found here: the setter (client 27410447 0x9ea460, server 27410843 0x683370) writes only +0x28..+0x70, the payload pointer at its owner+0xe19a38 (client 27410447) is only read by instructions with that displacement, and a search for code storing dwords at +0x10/+0x14/+0x18/+0x1c/+0x20 of one base (64 functions on client 27410447) showed none of them to be this payload's initialiser; no instruction found holds the value",
+    "sf:client:code.voxel.grid_interface.width_shift": "the game reads or writes no ecs::VoxelGrid payload field below +0x28 through an instruction found here: the setter (client 27410447 0x9ea460, server 27410843 0x683370) writes only +0x28..+0x70, the payload pointer at its owner+0xe19a38 (client 27410447) is only read by instructions with that displacement, and a search for code storing dwords at +0x10/+0x14/+0x18/+0x1c/+0x20 of one base (64 functions on client 27410447) showed none of them to be this payload's initialiser; no instruction found holds the value",
+    "sf:client:code.voxel.grid_interface.height_shift": "the game reads or writes no ecs::VoxelGrid payload field below +0x28 through an instruction found here: the setter (client 27410447 0x9ea460, server 27410843 0x683370) writes only +0x28..+0x70, the payload pointer at its owner+0xe19a38 (client 27410447) is only read by instructions with that displacement, and a search for code storing dwords at +0x10/+0x14/+0x18/+0x1c/+0x20 of one base (64 functions on client 27410447) showed none of them to be this payload's initialiser; no instruction found holds the value",
+    "sf:client:code.voxel.grid_interface.callbacks": "no displacement holds 0x30: the setter copies the wrapper and callbacks[0] with one movups to +0x28 (captured as grid_interface.world_wrapper), callbacks[1..2] to +0x38, and no instruction reads [payload+0x30]; a call through [payload+0x28..0x40] with the wrapper loaded from the same base was searched for on client 27410447 and not found",
+    "sf:client:code.voxel.grid_interface.size": "no instruction holds 96: the game's block is 0x48 bytes copied to payload+0x28..+0x70 (four movups and a movsd, client 27410447 0x9ea4b7..0x9ea4db), so the payload is larger than the 96-byte prefix ShroudForge copies; 96 is ShroudForge's read size, not a game value",
+    "sf:client:code.voxel.grid_interface.read_slot": "no instruction holds the index 0: the game never indexes the callback table (no call through [table+8*i] was found); the VoxelWorld setup stores each callback to its own stack slot and the setter copies the block with movups, so the slot is a position in that block, not a displacement or immediate. A byte offset would not be ShroudForge's value (an index)",
+    "sf:client:code.voxel.grid_interface.origin_slot": "no instruction holds the index 1: the game never indexes the callback table (no call through [table+8*i] was found); the VoxelWorld setup stores each callback to its own stack slot and the setter copies the block with movups, so the slot is a position in that block, not a displacement or immediate. A byte offset would not be ShroudForge's value (an index)",
+    "sf:client:code.voxel.grid_interface.ready_slot": "no instruction holds the index 2: the game never indexes the callback table (no call through [table+8*i] was found); the VoxelWorld setup stores each callback to its own stack slot and the setter copies the block with movups, so the slot is a position in that block, not a displacement or immediate. A byte offset would not be ShroudForge's value (an index)",
+    "sf:server:worldGrids.voxel.cellSize": "no instruction or datum holds ShroudForge's 0.5 (read_registered_voxel_grid.cpp:13; the profile value is legacy 1076226/1024233 only): the game's tile-ready helper derives the level-6 cell size as 32.0f (.rdata, client 27410447 0x14047e0, server 27410843 0xbfb3e4, the same on all 11 executables) divided by 1 << 6 (divss after cvtdq2ps of shl eax,cl), so a capture or witness would compare 32.0 or 6, not 0.5",
+    "sf:server:code.voxel.grid_interface.allocator": "the game reads or writes no ecs::VoxelGrid payload field below +0x28 through an instruction found here: the setter (client 27410447 0x9ea460, server 27410843 0x683370) writes only +0x28..+0x70, the payload pointer at its owner+0xe19a38 (client 27410447) is only read by instructions with that displacement, and a search for code storing dwords at +0x10/+0x14/+0x18/+0x1c/+0x20 of one base (64 functions on client 27410447) showed none of them to be this payload's initialiser; no instruction found holds the value",
+    "sf:server:code.voxel.grid_interface.worker": "the game reads or writes no ecs::VoxelGrid payload field below +0x28 through an instruction found here: the setter (client 27410447 0x9ea460, server 27410843 0x683370) writes only +0x28..+0x70, the payload pointer at its owner+0xe19a38 (client 27410447) is only read by instructions with that displacement, and a search for code storing dwords at +0x10/+0x14/+0x18/+0x1c/+0x20 of one base (64 functions on client 27410447) showed none of them to be this payload's initialiser; no instruction found holds the value",
+    "sf:server:code.voxel.grid_interface.block_shift": "the game reads or writes no ecs::VoxelGrid payload field below +0x28 through an instruction found here: the setter (client 27410447 0x9ea460, server 27410843 0x683370) writes only +0x28..+0x70, the payload pointer at its owner+0xe19a38 (client 27410447) is only read by instructions with that displacement, and a search for code storing dwords at +0x10/+0x14/+0x18/+0x1c/+0x20 of one base (64 functions on client 27410447) showed none of them to be this payload's initialiser; no instruction found holds the value",
+    "sf:server:code.voxel.grid_interface.width": "the game reads or writes no ecs::VoxelGrid payload field below +0x28 through an instruction found here: the setter (client 27410447 0x9ea460, server 27410843 0x683370) writes only +0x28..+0x70, the payload pointer at its owner+0xe19a38 (client 27410447) is only read by instructions with that displacement, and a search for code storing dwords at +0x10/+0x14/+0x18/+0x1c/+0x20 of one base (64 functions on client 27410447) showed none of them to be this payload's initialiser; no instruction found holds the value",
+    "sf:server:code.voxel.grid_interface.height": "the game reads or writes no ecs::VoxelGrid payload field below +0x28 through an instruction found here: the setter (client 27410447 0x9ea460, server 27410843 0x683370) writes only +0x28..+0x70, the payload pointer at its owner+0xe19a38 (client 27410447) is only read by instructions with that displacement, and a search for code storing dwords at +0x10/+0x14/+0x18/+0x1c/+0x20 of one base (64 functions on client 27410447) showed none of them to be this payload's initialiser; no instruction found holds the value",
+    "sf:server:code.voxel.grid_interface.width_shift": "the game reads or writes no ecs::VoxelGrid payload field below +0x28 through an instruction found here: the setter (client 27410447 0x9ea460, server 27410843 0x683370) writes only +0x28..+0x70, the payload pointer at its owner+0xe19a38 (client 27410447) is only read by instructions with that displacement, and a search for code storing dwords at +0x10/+0x14/+0x18/+0x1c/+0x20 of one base (64 functions on client 27410447) showed none of them to be this payload's initialiser; no instruction found holds the value",
+    "sf:server:code.voxel.grid_interface.height_shift": "the game reads or writes no ecs::VoxelGrid payload field below +0x28 through an instruction found here: the setter (client 27410447 0x9ea460, server 27410843 0x683370) writes only +0x28..+0x70, the payload pointer at its owner+0xe19a38 (client 27410447) is only read by instructions with that displacement, and a search for code storing dwords at +0x10/+0x14/+0x18/+0x1c/+0x20 of one base (64 functions on client 27410447) showed none of them to be this payload's initialiser; no instruction found holds the value",
+    "sf:server:code.voxel.grid_interface.callbacks": "no displacement holds 0x30: the setter copies the wrapper and callbacks[0] with one movups to +0x28 (captured as grid_interface.world_wrapper), callbacks[1..2] to +0x38, and no instruction reads [payload+0x30]; a call through [payload+0x28..0x40] with the wrapper loaded from the same base was searched for on client 27410447 and not found",
+    "sf:server:code.voxel.grid_interface.size": "no instruction holds 96: the game's block is 0x48 bytes copied to payload+0x28..+0x70 (four movups and a movsd, client 27410447 0x9ea4b7..0x9ea4db), so the payload is larger than the 96-byte prefix ShroudForge copies; 96 is ShroudForge's read size, not a game value",
+    "sf:server:code.voxel.grid_interface.read_slot": "no instruction holds the index 0: the game never indexes the callback table (no call through [table+8*i] was found); the VoxelWorld setup stores each callback to its own stack slot and the setter copies the block with movups, so the slot is a position in that block, not a displacement or immediate. A byte offset would not be ShroudForge's value (an index)",
+    "sf:server:code.voxel.grid_interface.origin_slot": "no instruction holds the index 1: the game never indexes the callback table (no call through [table+8*i] was found); the VoxelWorld setup stores each callback to its own stack slot and the setter copies the block with movups, so the slot is a position in that block, not a displacement or immediate. A byte offset would not be ShroudForge's value (an index)",
+    "sf:server:code.voxel.grid_interface.ready_slot": "no instruction holds the index 2: the game never indexes the callback table (no call through [table+8*i] was found); the VoxelWorld setup stores each callback to its own stack slot and the setter copies the block with movups, so the slot is a position in that block, not a displacement or immediate. A byte offset would not be ShroudForge's value (an index)"
+  }
+}

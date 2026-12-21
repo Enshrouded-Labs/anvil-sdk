@@ -60,6 +60,8 @@ def check_file(path, doc, files):
     group = path.parts[0]
     if group in ("evidence", "foreign", "capabilities"):
         return  # Historical evidence and loader-specific records get JSON checks only.
+    if group == "shroudforge":
+        return  # Checked as a whole by check_shroudforge.check_area.
     require(isinstance(doc, dict), "expected a JSON object")
     if group == "symbols":
         side = doc.get("side")
@@ -118,9 +120,18 @@ def main():
         except ValueError as error:
             sys.exit(f"{path}: {error}")
 
+    sys.dont_write_bytecode = True  # importing the area's check must leave no __pycache__ in the checkout
+    from check_shroudforge import check_area
+    try:
+        anchors = check_area(files)
+    except ValueError as error:
+        sys.exit(str(error))
+
     builds = sum(path.parts[0] == "builds" for path in files)
     profiles = sum(path.parts[0] == "engine" for path in files)
-    print(f"Checked {len(files)} JSON files, {builds} build records, {profiles} engine profiles.")
+    print(f"Checked {len(files)} JSON files, {builds} build records, {profiles} engine profiles, "
+          f"{anchors['added']} ShroudForge anchors added ({anchors['partial']} with fields not compared), "
+          f"{anchors['not_added']} not added.")
 
 
 if __name__ == "__main__":

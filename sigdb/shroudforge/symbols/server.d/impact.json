@@ -1,0 +1,132 @@
+{
+  "format": 1,
+  "side": "server",
+  "comment": "ShroudForge's Impact anchors (modules/game-runtime/native/impact/ at 1ecdb80e): the impact::ImpactSystem operation table, the two registered callbacks it calls by name (isSameEntity, destroyEntity), the VM argument records it builds for them, the query frame destroyEntity reads and the destroy command it appends. The same bytes match the client, which uses this file unchanged.",
+  "symbols": {
+    "@sf/impact.IsSameEntityRegistration": {
+      "comment": "The game's registration of isSameEntity: lea rax,[name]; mov qword [rsp+0x38],12 (name length); ...; lea r8,[callback]; mov edx,0x530b5054 (name hash); mov byte [rsp+0x20],2 (arguments); call register.",
+      "find": [
+        { "pattern": "48 8D 05 ?? ?? ?? ?? 48 C7 44 24 38 0C 00 00 00 48 89 44 24 30 4C 8D 8D ?? ?? ?? ?? 0F 10 44 24 30 48 8B 8F ?? ?? ?? ?? 4C 8D 05 {sf/impact.op.isSameEntity:rel32} BA 54 50 0B 53 C6 44 24 20 02 0F 29 85 ?? ?? ?? ?? E8 {sf/impact.RegisterOperation:rel32}" }
+      ]
+    },
+    "@sf/impact.DestroyEntityRegistration": {
+      "comment": "The game's registration of destroyEntity: name length 13, name hash 0xc691c4da, 1 argument, the same register call.",
+      "find": [
+        { "pattern": "48 8D 05 ?? ?? ?? ?? 48 C7 44 24 38 0D 00 00 00 48 89 44 24 30 4C 8D 8D ?? ?? ?? ?? 0F 10 44 24 30 48 8B 8F ?? ?? ?? ?? 4C 8D 05 {sf/impact.op.destroyEntity:rel32} BA DA C4 91 C6 C6 44 24 20 01 0F 29 85 ?? ?? ?? ?? E8 {sf/impact.RegisterOperation:rel32}" }
+      ]
+    },
+    "@sf/impact.OperationRecordWrite": {
+      "comment": "The register call fills the 80-byte record: lea rdi,[rax+rax*4]; ...; shl rdi,4 (record index * 80); mov [rdi],callback; lea r8,[rdi+0x18]; lea rcx,[rdi+0x28]; mov [rdi+8],rcx (name points at the inline buffer); mov [rdi+0x10],r14 (length); mov qword [r8],0x20 (capacity); mov [rdi+0x20],r14 (allocator); later mov [rdi+0x48],al (argument count).",
+      "find": [
+        { "scope": { "symbol": "sf/impact.RegisterOperation", "size": 544 },
+          "pattern": "48 8D 3C 80 4C 8B CA 48 8B 46 08 41 83 E1 3F 48 C1 E7 04" },
+        { "scope": { "symbol": "sf/impact.RegisterOperation", "size": 544 },
+          "pattern": "48 8B 45 B0 4C 8D 47 {sf/impact.operation_record.capacity:d8} 48 89 07 48 8D 4F {sf/impact.operation_record.inline_name:d8} 48 89 4F {sf/impact.operation_record.name:d8} 4C 89 77 {sf/impact.operation_record.length:d8} 49 C7 00 {sf/impact.operation_record.inline_capacity:d32} 4C 89 77 {sf/impact.operation_record.allocator:d8}" },
+        { "scope": { "symbol": "sf/impact.RegisterOperation", "size": 544 },
+          "pattern": "0F B6 45 F8 88 47 {sf/impact.operation_record.arguments:d8} B0 01" }
+      ]
+    },
+    "@sf/impact.OperationLookup": {
+      "comment": "The Impact VM's inlined lookup of an operation by key in the service's table: cmp dword [rcx+0x74],0 (count); mov r11,[rcx+0x30] (buckets); mov rbx,[rcx+0x28] (occupancy bits); lea r8,[r11-1]; and r8,r10; bit test; mov r9,[r9+0x48] (keys); cmp [r9+r8*4],r10d.",
+      "find": [
+        { "pattern": "83 79 {sf/impact.operation_table.count:d8} 00 45 8B 14 81 74 ?? 4C 8B 59 {sf/impact.operation_table.buckets:d8} 48 8B 59 {sf/impact.operation_table.bits:d8} 4D 8D 43 FF 4D 23 C2 49 8B C0 41 0F B6 C8 48 C1 E8 06 48 8B 14 C3 48 D3 EA F6 C2 01 74 ?? 4C 8B 4C 24 ?? 4D 8B 49 {sf/impact.operation_table.keys:d8} 47 39 14 81" }
+      ]
+    },
+    "@sf/impact.OperationRecordRead": {
+      "comment": "The same lookup's hit: cmp r8,[rcx+0x30]; jae; lea r9,[r8+r8*4]; shl r9,4; add r9,[rcx+0x60] (records + slot * 80); ...; movzx eax,byte [r9+0x48] (argument count); cmp al,0x1f.",
+      "find": [
+        { "pattern": "4C 3B 41 {sf/impact.operation_table.buckets:d8} 73 ?? 4F 8D 0C 80 49 C1 E1 04 4C 03 49 {sf/impact.operation_table.records:d8} 74 ?? 32 C9 88 8D ?? ?? ?? ?? 41 0F B6 41 {sf/impact.operation_record.arguments:d8} 3C 1F" }
+      ]
+    },
+    "@sf/impact.SameEntityArguments": {
+      "comment": "isSameEntity callback(result rcx, arguments rdx, context r8): mov r10,[rdx] (argument indices); mov r9,rcx; mov r11,[r8] (variables); mov eax,[r10]; ...; lea rcx,[rax+rax*2]; movzx edx,word [r11+rcx*8+0xe] (variable index * 24, offset field); add rdx,[r8+0x10] (data).",
+      "find": [
+        { "scope": { "symbol": "sf/impact.op.isSameEntity", "size": 64 },
+          "pattern": "4C 8B 12 4C 8B C9 4D 8B 18 41 8B 02 85 C0 75 04 33 D2 EB 11 0F B7 C0 48 8D 0C 40 41 0F B7 54 CB {sf/impact.vm_variable.offset:d8} 49 03 50 {sf/impact.vm_context.data:d8}" }
+      ]
+    },
+    "@sf/impact.DestroyEntityArguments": {
+      "comment": "destroyEntity callback: mov rax,[rdx]; ...; mov rdx,[r8]; ...; movzx edi,word [rdx+rcx*8+0xe]; add rdi,[r8+0x10]; mov rcx,[r8+0x30] (execution context); lea rdx,[rsp+0x38]; mov rcx,[rcx] (its query iterator); call source leaf; mov rcx,[rsi+0x30]; mov rcx,[rcx]; call queue leaf; mov r8d,[rdi]; mov rcx,rax; mov edx,[rsp+0x38]; call destroy push.",
+      "find": [
+        { "scope": { "symbol": "sf/impact.op.destroyEntity", "size": 128 },
+          "pattern": "48 8B 02 48 8B D9 49 8B 10 49 8B F0 8B 08 85 C9 75 04 33 FF EB 10 0F B7 C1 48 8D 0C 40 0F B7 7C CA {sf/impact.vm_variable.offset:d8} 49 03 78 {sf/impact.vm_context.data:d8} 49 8B 48 {sf/impact.vm_context.execution_context:d8} 48 8D 54 24 38 48 8B 09 E8 {sf/impact.SourceLeaf:rel32} 48 8B 4E {sf/impact.vm_context.execution_context:d8} 48 8B 09 E8 {sf/impact.QueueLeaf:rel32} 44 8B 07 48 8B C8 8B 54 24 38 E8 {sf/impact.DestroyPush:rel32}" }
+      ]
+    },
+    "@sf/impact.CallbackResult": {
+      "comment": "Both callbacks fill the result block passed in rcx and return it. isSameEntity: mov rax,r9 (r9 = result); mov byte [r9],0 (status at +0); mov dword [r9+4],0 (detail); jne; mov byte [r9+8],1 (value); ret; mov byte [r9+8],0; ret. destroyEntity: test al,al; mov dword [rbx+4],0; mov rax,rbx (rbx = result); jne; mov byte [rbx+8],0; mov byte [rbx],1 (status at +0); ...; mov byte [rbx+8],1; mov byte [rbx],0.",
+      "find": [
+        { "scope": { "symbol": "sf/impact.op.isSameEntity", "size": 128 },
+          "pattern": "49 8B C1 41 C6 01 00 41 C7 41 {sf/impact.vm_callback_abi.detail:d8} 00 00 00 00 75 06 41 C6 41 {sf/impact.vm_callback_abi.value:d8} 01 C3 41 C6 41 {sf/impact.vm_callback_abi.value:d8} 00 C3" },
+        { "scope": { "symbol": "sf/impact.op.destroyEntity", "size": 160 },
+          "pattern": "84 C0 C7 43 {sf/impact.vm_callback_abi.detail:d8} 00 00 00 00 48 8B C3 75 17 C6 43 {sf/impact.vm_callback_abi.value:d8} 00 C6 03 01 48 8B 5C 24 30 48 8B 74 24 40 48 83 C4 20 5F C3 48 8B 74 24 40 C6 43 {sf/impact.vm_callback_abi.value:d8} 01 C6 03 00" }
+      ]
+    },
+    "@sf/impact.QueueRead": {
+      "comment": "Queue leaf (ShroudForge: queue_recipe): mov rax,[rcx] (iterator -> query context); mov rax,[rax+8] (its command queue); ret.",
+      "find": [
+        { "scope": { "symbol": "sf/impact.QueueLeaf", "size": 8 },
+          "pattern": "48 8B 01 48 8B 40 {sf/impact.query_context.queue:d8} C3" }
+      ]
+    },
+    "@sf/impact.SourceRead": {
+      "comment": "Source leaf (ShroudForge: source_recipe): mov eax,[rcx+8] (iterator current index); mov r8,rdx; test eax,eax; jne; mov [rdx],eax; mov rax,rdx; ret.",
+      "find": [
+        { "scope": { "symbol": "sf/impact.SourceLeaf", "size": 16 },
+          "pattern": "8B 41 {sf/impact.query_context.current_index:d8} 4C 8B C2 85 C0 75 06 89 02 48 8B C2 C3" }
+      ]
+    },
+    "@sf/impact.DestroyCommandPush": {
+      "comment": "Destroy push: lea rdx,[rcx+0x10]; mov [rsp+0x20],eax (source id); mov r9d,16 (command length); mov r8b,1 (command type); call allocate; test rax,rax; jne; ...; mov [rax+0xc],ebx (target id).",
+      "find": [
+        { "scope": { "symbol": "sf/impact.DestroyPush", "size": 64 },
+          "pattern": "40 53 48 83 EC 30 41 8B D8 8B C2 45 85 C0 74 ?? 48 8D 51 10 89 44 24 20 41 B9 {sf/ecs.destroy_command.length_value:d32} 41 B0 {sf/ecs.destroy_command.type_value:d8} E8 {sf/impact.CommandAllocate:rel32} 48 85 C0 75 ?? 48 83 C4 30 5B C3 89 58 {sf/ecs.destroy_command.target_id:d8}" }
+      ]
+    },
+    "@sf/impact.CommandHeader": {
+      "comment": "Command allocate (ShroudForge: allocate_recipe) writes the shared header: mov [rbx+2],r8b (type); mov [rbx],r9w (length at +0); mov byte [rbx+3],0 (flags); mov [rbx+4],ax (system id); mov [rbx+6],cx (subtask id); mov [rbx+8],ecx (source id).",
+      "find": [
+        { "scope": { "symbol": "sf/impact.CommandAllocate", "size": 160 },
+          "pattern": "44 88 43 {sf/ecs.destroy_command.type:d8} 66 44 89 0B C6 43 {sf/ecs.destroy_command.flags:d8} 00 0F B7 41 28 66 89 43 {sf/ecs.destroy_command.system_id:d8} 0F B7 49 2A 66 89 4B {sf/ecs.destroy_command.subtask_id:d8} 8B 4C 24 50 89 4B {sf/ecs.destroy_command.source_id:d8}" }
+      ]
+    }
+  },
+  "constants": {
+    "sf/impact.operation_table.bits": { "min_votes": 1, "comment": "impact::ImpactSystem: pointer to the occupancy bitset of the operation table." },
+    "sf/impact.operation_table.buckets": { "min_votes": 2, "comment": "impact::ImpactSystem: bucket count of the operation table." },
+    "sf/impact.operation_table.keys": { "min_votes": 1, "comment": "impact::ImpactSystem: pointer to the u32 key array." },
+    "sf/impact.operation_table.records": { "min_votes": 1, "comment": "impact::ImpactSystem: pointer to the operation record array." },
+    "sf/impact.operation_table.count": { "min_votes": 1, "comment": "impact::ImpactSystem: number of registered operations." },
+    "sf/impact.operation_record.size": { "value": 80, "comment": "pinned by @sf/impact.OperationRecordRead: lea r9,[r8+r8*4]; shl r9,4 scales the slot by 80 (also lea rdi,[rax+rax*4]; shl rdi,4 in @sf/impact.OperationRecordWrite)." },
+    "sf/impact.operation_record.callback": { "value": 0, "comment": "pinned by @sf/impact.OperationRecordWrite: mov [rdi],rax stores the callback at +0 of the record." },
+    "sf/impact.operation_record.name": { "min_votes": 1, "comment": "Operation record: name pointer." },
+    "sf/impact.operation_record.length": { "min_votes": 1, "comment": "Operation record: name length." },
+    "sf/impact.operation_record.capacity": { "min_votes": 1, "comment": "Operation record: name capacity." },
+    "sf/impact.operation_record.inline_capacity": { "min_votes": 1, "comment": "Operation record: the capacity the register call stores, the size of the inline name buffer." },
+    "sf/impact.operation_record.allocator": { "min_votes": 1, "comment": "Operation record: name allocator." },
+    "sf/impact.operation_record.inline_name": { "min_votes": 1, "comment": "Operation record: inline name buffer." },
+    "sf/impact.operation_record.arguments": { "min_votes": 2, "comment": "Operation record: argument count byte." },
+    "sf/impact.vm_variable.size": { "value": 24, "comment": "pinned by @sf/impact.SameEntityArguments: lea rcx,[rax+rax*2] then [r11+rcx*8+..] scales the variable index by 24 (the same in @sf/impact.DestroyEntityArguments)." },
+    "sf/impact.vm_variable.offset": { "min_votes": 2, "comment": "Impact VM variable: u16 offset of its value in the data block." },
+    "sf/impact.vm_context.arguments.indices": { "value": 0, "comment": "pinned by @sf/impact.SameEntityArguments: mov r10,[rdx] reads the argument index array at +0 of the arguments record." },
+    "sf/impact.vm_context.variables": { "value": 0, "comment": "pinned by @sf/impact.SameEntityArguments: mov r11,[r8] reads the variables pointer at +0 of the context." },
+    "sf/impact.vm_context.data": { "min_votes": 2, "comment": "Impact VM context: data block pointer." },
+    "sf/impact.vm_context.execution_context": { "min_votes": 2, "comment": "Impact VM context: execution context pointer (the query iterator holder for destroyEntity)." },
+    "sf/impact.query_context.iterator": { "value": 0, "comment": "pinned by @sf/impact.DestroyEntityArguments: mov rcx,[rcx] reads the query iterator at +0 of the execution context." },
+    "sf/impact.query_context.context": { "value": 0, "comment": "pinned by @sf/impact.QueueRead: mov rax,[rcx] reads the query context at +0 of the iterator." },
+    "sf/impact.query_context.queue": { "min_votes": 1, "comment": "Query context: entity command queue pointer." },
+    "sf/impact.query_context.current_index": { "min_votes": 1, "comment": "Query iterator: current index (0 = the source-id-zero branch)." },
+    "sf/ecs.destroy_command.length": { "value": 0, "comment": "pinned by @sf/impact.CommandHeader: mov [rbx],r9w stores the command length at +0." },
+    "sf/ecs.destroy_command.length_value": { "min_votes": 1, "comment": "Destroy command: its length, which is also its size." },
+    "sf/ecs.destroy_command.type": { "min_votes": 1, "comment": "Command header: type byte." },
+    "sf/ecs.destroy_command.type_value": { "min_votes": 1, "comment": "Destroy command: the type the push passes." },
+    "sf/ecs.destroy_command.flags": { "min_votes": 1, "comment": "Command header: flags byte, stored as 0." },
+    "sf/ecs.destroy_command.system_id": { "min_votes": 1, "comment": "Command header: system id (u16)." },
+    "sf/ecs.destroy_command.subtask_id": { "min_votes": 1, "comment": "Command header: subtask id (u16)." },
+    "sf/ecs.destroy_command.source_id": { "min_votes": 1, "comment": "Command header: source entity id (u32)." },
+    "sf/ecs.destroy_command.target_id": { "min_votes": 1, "comment": "Destroy command: target entity id (u32)." },
+    "sf/impact.vm_callback_abi.status": { "value": 0, "comment": "pinned by @sf/impact.CallbackResult: mov byte [r9],0 and mov byte [rbx],1/0 store the status at +0 of the result block." },
+    "sf/impact.vm_callback_abi.detail": { "min_votes": 2, "comment": "Impact callback result: u32 detail, stored as 0." },
+    "sf/impact.vm_callback_abi.value": { "min_votes": 4, "comment": "Impact callback result: value byte." }
+  },
+  "features": {}
+}

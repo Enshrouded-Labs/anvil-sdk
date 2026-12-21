@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "comment": "ShroudForge's runtime-patch anchors.",
+  "source": "bonsaibauer/shroudforge 1ecdb80e7106a1cfe0c29bcc4f3e62a6a7b219a4 (MIT, licenses/ShroudForge-LICENSE.txt)",
+  "anchors": {
+    "sf:client:code.patch.glider_pitch.constants": {
+      "kind": "witness",
+      "what": "The two read-only float constants of the glider pitch clamp in actor_rotation: 5 and 80 degrees in radians",
+      "sf": "modules/game-runtime/native/patches/set_runtime_patch.cpp:113,124",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/patch.glider_pitch.min", "sf/patch.glider_pitch.max"],
+      "witness": {
+        "sf/patch.glider_pitch.min": "C2 B8 B2 3D",
+        "sf/patch.glider_pitch.max": "C2 B8 B2 3F"
+      }
+    },
+    "sf:server:code.patch.glider_pitch.constants": {
+      "kind": "witness",
+      "what": "The two read-only float constants of the glider pitch clamp in actor_rotation: 5 and 80 degrees in radians",
+      "sf": "modules/game-runtime/native/patches/set_runtime_patch.cpp:113,124",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/patch.glider_pitch.min", "sf/patch.glider_pitch.max"],
+      "witness": {
+        "sf/patch.glider_pitch.min": "C2 B8 B2 3D",
+        "sf/patch.glider_pitch.max": "C2 B8 B2 3F"
+      }
+    }
+  },
+  "not_added": {}
+}

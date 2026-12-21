@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "side": "server",
+  "comment": "ShroudForge's runtime patches (modules/game-runtime/native/patches/set_runtime_patch.cpp at 1ecdb80e). The glider pitch clamp in actor_rotation loads its two angles from read-only data: movss xmm0,[min]; movsd [rsp+0x40],xmm1; ja; comiss xmm0,xmm8; ja; movss xmm6,[max]; minss xmm6,xmm8; jmp; movaps xmm6,xmm0. The same bytes match the client, which uses this file unchanged.",
+  "symbols": {
+    "@sf/patches.GliderPitchClamp": {
+      "comment": "The clamp ShroudForge matches instruction by instruction; captures the addresses of both angle constants.",
+      "find": [
+        { "pattern": "F3 0F 10 05 {sf/patch.glider_pitch.min:rel32} F2 0F 11 4C 24 40 77 ?? 41 0F 2F C0 77 ?? F3 0F 10 35 {sf/patch.glider_pitch.max:rel32} F3 41 0F 5D F0 EB ?? 0F 28 F0" }
+      ]
+    }
+  },
+  "constants": {},
+  "features": {}
+}

@@ -16,6 +16,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 
 "$python" tools/check_sigdb.py
+"$python" tools/test_check_shroudforge.py
 "$python" tools/test_export_shroudforge.py "$sf"
 "$python" tools/test_export_kiln.py "$kiln"
 "$python" tools/export_shroudforge.py "$sf" "$tmp/shroudforge-profiles.zip"

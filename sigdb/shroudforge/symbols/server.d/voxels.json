@@ -1,0 +1,76 @@
+{
+  "format": 1,
+  "side": "server",
+  "comment": "ShroudForge's registered voxel grid (modules/game-runtime/native/voxels/read_registered_voxel_grid.cpp and write_registered_voxel_grid.cpp at 1ecdb80e). The dirty-commit helper sets byte +0x2c1 of the voxel storage, calls through +0x8 and marks pages with an OR to [..*8]. The VoxelWorld's setup builds the ecs::VoxelGrid interface block on its stack (the VoxelWorld wrapper, then the six backend callbacks) and its setter copies the block into the service payload at +0x28. The read callback (slot 0) reads the world at wrapper+8 and hands a span of 48-byte read requests to the batch reader. The task lookup decodes a voxel task id (low 24 bits index, high 8 bits generation). The block writer passes 512 cells and the storage's byte at +0x2c0 to the store commit. The same bytes match the client, which uses this file unchanged.",
+  "symbols": {
+    "sf/voxel.writer_dirty_commit": {
+      "comment": "Original voxel dirty-commit helper (ShroudForge: dirty_commit). The second strategy is the prologue of 26430625/26430253, which saves two registers fewer.",
+      "find": [
+        { "pattern": "44 89 4C 24 20 4C 89 44 24 18 48 89 4C 24 08 53 55 56 57 41 55 41 56 41 57 48 81 EC ?? ?? 00 00 41 8B 40 08 48 8B FA 41 8B 10 4C 8B E9" },
+        { "pattern": "44 89 4C 24 20 4C 89 44 24 18 48 89 4C 24 08 53 55 41 55 41 56 41 57 48 81 EC ?? ?? 00 00 41 8B 40 08 4C 8B F1 41 8B 48 04" }
+      ]
+    },
+    "@sf/voxels.DirtyCommitFlag": {
+      "comment": "mov byte [storage+0x2c1],1 in the dirty-commit helper, followed by its cmp ...,6 / jne.",
+      "find": [
+        { "scope": { "symbol": "sf/voxel.writer_dirty_commit", "size": 1536 },
+          "pattern": "C6 ?? {sf/voxel.storage.dirty:d32} 01 83 ?? 06 0F 85" }
+      ]
+    },
+    "@sf/voxels.GridInterfaceBuild": {
+      "comment": "The VoxelWorld setup's ecs::VoxelGrid block: lea rax,[read]; mov [rbp+..],rax; lea rax,[region]; ...; mov qword [rbp+..],0x100; ...; lea rax,[origin]; lea rax,[ready]; lea rax,[slot 3]; lea rax,[slot 4]; each stored; call the setter; cmp qword [rdi+..],0. The block starts with the wrapper (mov [rbp+..],rax from [rdi+..] just before). Captures the read callback (ShroudForge's slot 0: bool(Request*, wrapper)) and the setter.",
+      "find": [
+        { "pattern": "48 8D 05 {sf/voxels.GridRead:rel32} 48 89 45 ?? 48 8D 05 ?? ?? ?? ?? 48 89 45 ?? 48 8B 87 ?? ?? ?? ?? 48 05 ?? ?? ?? ?? 48 C7 45 ?? 00 01 00 00 48 89 45 ?? 48 8D 05 ?? ?? ?? ?? 48 89 45 ?? 48 8D 05 ?? ?? ?? ?? 48 89 45 ?? 48 8D 05 ?? ?? ?? ?? 48 89 45 ?? 48 8D 05 ?? ?? ?? ?? 48 89 45 ?? E8 {sf/voxels.SetGridInterface:rel32} 48 83 BF ?? ?? ?? ?? 00 4C 8D BF" }
+      ]
+    },
+    "@sf/voxels.GridInterfaceCopy": {
+      "comment": "The setter's copy into the ecs::VoxelGrid payload: mov rax,[rcx+..]; test rax,rax; je; movups xmm0,[rdx]; movups [rax+0x28],xmm0; movups xmm1,[rdx+0x10]. [rdx] is the block's first qword, the VoxelWorld wrapper.",
+      "find": [
+        { "scope": { "symbol": "sf/voxels.SetGridInterface", "size": 128 },
+          "pattern": "48 8B 81 ?? ?? ?? ?? 48 85 C0 74 ?? 0F 10 02 0F 11 40 {sf/voxel.grid_interface.world_wrapper:d8} 0F 10 4A 10" }
+      ]
+    },
+    "@sf/voxels.GridReadWorld": {
+      "comment": "The read callback (rcx = request, rdx = wrapper): sub rsp,0x38; mov rdx,[rdx+8]; a one-request span on the stack; call the batch reader.",
+      "find": [
+        { "scope": { "symbol": "sf/voxels.GridRead", "size": 64 },
+          "pattern": "48 83 EC 38 48 8B 52 {sf/voxel.world_wrapper.world:d8} 48 89 4C 24 20 48 8D 4C 24 20 48 C7 44 24 28 01 00 00 00 E8 {sf/voxels.ReadBatch:rel32} 48 83 C4 38 C3" }
+      ]
+    },
+    "@sf/voxels.ReadRequests": {
+      "comment": "The batch reader's loop over the requests (rbx = request): origin.z [rbx+0x28], origin.xy movsd [rbx+0x20], mode [rbx+0x1c], dimensions.z [rbx+0x18], data mov rax,[rbx], count [rbx+8], dimensions.xy movsd [rbx+0x10], call, then lea rbx,[rbx+0x30] to the next request.",
+      "find": [
+        { "scope": { "symbol": "sf/voxels.ReadBatch", "size": 256 },
+          "pattern": "8B 43 28 48 8D 54 24 40 F2 0F 10 43 {sf/voxel.request.layout.origin:d8} 48 8D 4C 24 50 44 8B 4B {sf/voxel.request.layout.mode:d8} 4C 8B C5 89 44 24 38 8B 43 18 89 44 24 48 48 8B 03 48 89 44 24 50 48 8B 43 {sf/voxel.request.layout.count:d8} 48 89 44 24 58 48 8D 44 24 30 F2 0F 11 44 24 30 F2 0F 10 43 {sf/voxel.request.layout.dimensions:d8} 48 89 44 24 20 F2 0F 11 44 24 40 E8 ?? ?? ?? ?? 40 22 F8 48 8D 5B {sf/voxel.request.layout.size:d8} 48 83 EE 01" }
+      ]
+    },
+    "@sf/voxels.TaskLookup": {
+      "comment": "The voxel task lookup (rcx = world resources, edx = task id): and eax,0xffffff; shr r8,cl by the pool shift; and by the pool mask; group stride 64, element stride 80; shr edx,0x18; btr eax,0x1f on the record's generation; cmp. The same steps as ShroudForge's task().",
+      "find": [
+        { "pattern": "8B C2 25 {sf/voxel.task_id.encoding.index_mask:d32} 44 8B C0 49 D3 E8 49 8B 89 ?? ?? ?? ?? 48 23 C8 4D 3B 81 ?? ?? ?? ?? 73 ?? 49 8B 81 ?? ?? ?? ?? 49 C1 E0 06 4A 3B 4C 00 10 73 ?? 4E 8B 44 00 08 48 8D 0C 89 48 C1 E1 04 4C 03 C1 C1 EA {sf/voxel.task_id.encoding.generation_shift:d8} 41 8B 00 0F BA F0 1F 3B C2" }
+      ]
+    },
+    "@sf/voxels.BlockCommit": {
+      "comment": "The block writer's call of the store commit (the writer ShroudForge's writer_contract verifies): mov qword [rsp+..],0x200 (the span's cell count); lea r9,[span]; mov r8d,6; ...; mov rcx,[world+0x1220]; movzx eax,byte [rcx+0x2c0]; mov [rsp+0x20],al; call.",
+      "find": [
+        { "pattern": "48 C7 44 24 ?? {sf/voxel.block_cells:d32} 48 89 44 24 ?? 4C 8D 4C 24 ?? 8B 44 24 ?? 48 8D 54 24 ?? 03 C5 41 B8 06 00 00 00 89 44 24 ?? 48 8B 44 24 ?? 89 44 24 ?? 8B 44 24 ?? 89 44 24 ?? 48 8B 84 24 ?? ?? 00 00 48 8B 88 20 12 00 00 0F B6 81 {sf/voxel.storage.flag:d32} 88 44 24 20 E8" }
+      ]
+    }
+  },
+  "constants": {
+    "sf/voxel.storage.dirty": { "min_votes": 1, "comment": "Voxel storage: the dirty byte the helper sets to 1." },
+    "sf/voxel.grid_interface.world_wrapper": { "min_votes": 1, "comment": "ecs::VoxelGrid payload: the VoxelWorld wrapper, the first qword of the block the setter copies." },
+    "sf/voxel.world_wrapper.world": { "min_votes": 1, "comment": "VoxelWorld wrapper: the voxel world pointer the read callback loads." },
+    "sf/voxel.request.layout.size": { "min_votes": 1, "comment": "Voxel read request: size (the batch reader's step)." },
+    "sf/voxel.request.layout.data": { "value": 0, "comment": "pinned by @sf/voxels.ReadRequests: mov rax,[rbx] (48 8B 03, no displacement) reads the request's cell pointer at +0." },
+    "sf/voxel.request.layout.count": { "min_votes": 1, "comment": "Voxel read request: cell count." },
+    "sf/voxel.request.layout.dimensions": { "min_votes": 1, "comment": "Voxel read request: dimensions (3 x u32)." },
+    "sf/voxel.request.layout.mode": { "min_votes": 1, "comment": "Voxel read request: mode." },
+    "sf/voxel.request.layout.origin": { "min_votes": 1, "comment": "Voxel read request: origin (3 x i32)." },
+    "sf/voxel.task_id.encoding.index_mask": { "min_votes": 1, "comment": "Voxel task id: the pool index mask." },
+    "sf/voxel.task_id.encoding.generation_shift": { "min_votes": 1, "comment": "Voxel task id: the generation's shift." },
+    "sf/voxel.storage.flag": { "min_votes": 1, "comment": "Voxel storage: the byte the block writer passes to the store commit." },
+    "sf/voxel.block_cells": { "min_votes": 1, "comment": "Cells per block the block writer passes to the store commit." }
+  },
+  "features": {}
+}

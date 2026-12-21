@@ -1,0 +1,639 @@
+{
+  "format": 1,
+  "comment": "ShroudForge's component registry, reflected type and engine hash anchors. sf-source values are compiled into ShroudForge; sigdb/shroudforge/symbols/server.d/ecs-registry.json captures each from the game code that uses it.",
+  "source": "bonsaibauer/shroudforge 1ecdb80e7106a1cfe0c29bcc4f3e62a6a7b219a4 (MIT, licenses/ShroudForge-LICENSE.txt)",
+  "anchors": {
+    "sf:client:code.ecs.name_hash_fnv1a": {
+      "kind": "layout",
+      "what": "Engine name hash used for component, reflected type and named-service keys: 32-bit FNV-1a (basis 0x811c9dc5, prime 0x1000193)",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:39-43; modules/game-runtime/native/named-services/resolve_named_service.cpp:14-18; modules/mod-runtime/reflection/build_attribute_catalog.rs:607-616",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.name_hash_fnv1a.basis", "sf/ecs.name_hash_fnv1a.prime"],
+      "expect": {
+        "sf/ecs.name_hash_fnv1a.basis": {
+          "value": "0x811c9dc5"
+        },
+        "sf/ecs.name_hash_fnv1a.prime": {
+          "value": "0x1000193"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured in the game's reflected-type lookup by name (the function the component record builder calls with the type names it needs). ShroudForge uses the same hash for component and named-service keys; this function hashes reflected type names."
+    },
+    "sf:client:code.ecs.component_registry_owner.records": {
+      "kind": "layout",
+      "what": "ComponentRegistry owner: pointer to the registration record array",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:105-112; modules/game-runtime/native/engine-context/lock_scene_access.cpp:12 (count)",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.component_registry_owner.records"],
+      "expect": {
+        "sf/ecs.component_registry_owner.records": {
+          "value": "0x8"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "lea r13,[owner+8] in the owner setup; r13 is the record array the builder appends to and the setup loop walks ([r13] = data)."
+    },
+    "sf:client:code.ecs.component_registry_owner.count": {
+      "kind": "layout",
+      "what": "ComponentRegistry owner: registration count",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:105-112; modules/game-runtime/native/engine-context/lock_scene_access.cpp:12 (count); modules/game-runtime/native/player-input/read_local_cursor_input.cpp:102",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.component_registry_owner.count"],
+      "expect": {
+        "sf/ecs.component_registry_owner.count": {
+          "value": "0x10"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:client:code.ecs.component_registry_owner.sizes": {
+      "kind": "layout",
+      "what": "ComponentRegistry owner: parallel uint16 storage-size array pointer",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:105-112; modules/game-runtime/native/engine-context/lock_scene_access.cpp:12 (count)",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.component_registry_owner.sizes"],
+      "expect": {
+        "sf/ecs.component_registry_owner.sizes": {
+          "value": "0xe8"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:client:code.ecs.component_registry_owner.sizes_count": {
+      "kind": "layout",
+      "what": "ComponentRegistry owner: parallel storage-size array count",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:105-112; modules/game-runtime/native/engine-context/lock_scene_access.cpp:12 (count)",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.component_registry_owner.sizes_count"],
+      "expect": {
+        "sf/ecs.component_registry_owner.sizes_count": {
+          "value": "0xf0"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:client:code.ecs.component_registry_owner.types": {
+      "kind": "layout",
+      "what": "ComponentRegistry owner: parallel storage-type pointer array",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:105-112; modules/game-runtime/native/engine-context/lock_scene_access.cpp:12 (count)",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.component_registry_owner.types"],
+      "expect": {
+        "sf/ecs.component_registry_owner.types": {
+          "value": "0x100"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:client:code.ecs.component_registry_owner.types_count": {
+      "kind": "layout",
+      "what": "ComponentRegistry owner: parallel storage-type array count",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:105-112; modules/game-runtime/native/engine-context/lock_scene_access.cpp:12 (count)",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.component_registry_owner.types_count"],
+      "expect": {
+        "sf/ecs.component_registry_owner.types_count": {
+          "value": "0x108"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:client:code.ecs.component_registry_owner.callbacks": {
+      "kind": "layout",
+      "what": "ComponentRegistry owner: parallel callback-slot array pointer (5 x 8 bytes per registration)",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:105-112; modules/game-runtime/native/engine-context/lock_scene_access.cpp:12 (count)",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.component_registry_owner.callbacks"],
+      "expect": {
+        "sf/ecs.component_registry_owner.callbacks": {
+          "value": "0x118"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:client:code.ecs.component_registry_owner.callbacks_count": {
+      "kind": "layout",
+      "what": "ComponentRegistry owner: parallel callback-slot array count",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:105-112; modules/game-runtime/native/engine-context/lock_scene_access.cpp:12 (count)",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.component_registry_owner.callbacks_count"],
+      "expect": {
+        "sf/ecs.component_registry_owner.callbacks_count": {
+          "value": "0x120"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:client:code.ecs.component_record.stride": {
+      "kind": "layout",
+      "what": "Stride of one component registration record",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:114,126",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.component_record.stride"],
+      "expect": {
+        "sf/ecs.component_record.stride": {
+          "value": "0x100"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:client:code.ecs.component_record.name": {
+      "kind": "layout",
+      "what": "Component registration record: pointer to the registration name",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:126-156,171",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.component_record.name"],
+      "expect": {
+        "sf/ecs.component_record.name": {
+          "value": "0x10"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "The builder copies the 16-byte (pointer, length) name span with one movups to +0x10; the pointer is at +0x10."
+    },
+    "sf:client:code.ecs.component_record.hash": {
+      "kind": "layout",
+      "what": "Component registration record: FNV-1a hash of the registration name",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:126-156,171",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.component_record.hash"],
+      "expect": {
+        "sf/ecs.component_record.hash": {
+          "value": "0x20"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:client:code.ecs.component_record.storage_type": {
+      "kind": "layout",
+      "what": "Component registration record: pointer to the reflected storage type descriptor",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:126-156,171",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.component_record.storage_type"],
+      "expect": {
+        "sf/ecs.component_record.storage_type": {
+          "value": "0x28"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:client:code.ecs.component_record.configuration_type": {
+      "kind": "layout",
+      "what": "Component registration record: pointer to the reflected template/configuration type descriptor",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:126-156,171",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.component_record.configuration_type"],
+      "expect": {
+        "sf/ecs.component_record.configuration_type": {
+          "value": "0x30"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "The builder stores the descriptor whose name and hash it copied into the record (the identity type) here; ShroudForge's reader treats that as the configuration type when present. That +0x30 is ShroudForge's configuration type is our reading of the builder: the executable shows which descriptor is stored, not what ShroudForge calls it."
+    },
+    "sf:client:code.ecs.component_record.size_flags": {
+      "kind": "layout",
+      "what": "Component registration record: uint32: low 16 bits component size, high 16 bits storage flags",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:126-156,171",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.component_record.size_flags"],
+      "expect": {
+        "sf/ecs.component_record.size_flags": {
+          "value": "0x38"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "u32 width, low 16 bits size and high 16 bits flags": "the offset agrees, but the game writes a u16 size at +0x38 and single flag bytes at +0x3a and +0x3b; only the offset is compared"
+      },
+      "comment": "The game writes the component size as a u16 at +0x38 and the storage flags as separate bytes at +0x3a and +0x3b; ShroudForge reads the same 4 bytes as one u32 (low 16 bits size, high 16 bits flags)."
+    },
+    "sf:client:code.ecs.component_record.flags": {
+      "kind": "layout",
+      "what": "Component registration record: registration flags",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:126-156,171",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.component_record.flags"],
+      "expect": {
+        "sf/ecs.component_record.flags": {
+          "value": "0x3c"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "u32 width": "the offset agrees, but the game writes single bytes at +0x3c, +0x3d, +0x3e (and +0x3f); only the offset is compared"
+      },
+      "comment": "The game writes the registration flags as single bytes at +0x3c, +0x3d, +0x3e (and +0x3f elsewhere); ShroudForge reads a u32 at +0x3c. The captured instruction writes the first of those bytes."
+    },
+    "sf:client:code.ecs.component_callbacks.stride": {
+      "kind": "layout",
+      "what": "Per-registration callback slot block in the parallel callbacks array: 5 x 8 bytes, first 4 slots are code pointers",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:117,121,148-153",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.component_callbacks.stride"],
+      "expect": {
+        "sf/ecs.component_callbacks.stride": {
+          "value": "0x28"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "5 slots of 8 bytes, the first 4 code pointers": "only the 40-byte block size is compared; what the slots hold is not"
+      },
+      "comment": "Fixed value pinned by the allocation size count*5*8 of the owner's callback array. This is the fixed-value case of a size only a lea scale expresses: lea rdx,[rbx+rbx*4] and shl rdx,3 are literal bytes of the probe, and the probe must match wherever the anchor is checked."
+    },
+    "sf:client:code.ecs.entity_id_hash": {
+      "kind": "layout",
+      "what": "Entity-id hash table probe: h=((h>>16)^h)*0x45d9f3b twice, then (h>>16)^h; power-of-two buckets, linear probing, occupancy bitset, uint32 keys, pointer slots",
+      "sf": "modules/game-runtime/native/ecs/read_entity_membership.cpp:107-150",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/ecs.entity_id_hash"],
+      "expect": {
+        "sf/ecs.entity_id_hash": {
+          "value": "0x45d9f3b"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "shift 16 before each multiply and in the final fold": "a literal byte of the pattern, so the probe must match it on every build, but not captured as a value",
+        "power-of-two buckets, linear probing, occupancy bitset": "matched by the pattern's instructions (and, bit test), not values",
+        "uint32 keys, pointer slots": "matched by the pattern's key compare, not values"
+      },
+      "comment": "Captured in an inlined entity-manager lookup by id (both multiplier rounds, the final fold, the power-of-two mask, the occupancy bit test and the uint32 key compare are all in the pattern). The game inlines this probe in many functions; this one is unique on every executable. ShroudForge's probe is captured at this one representative site; the other inlined copies are not checked."
+    },
+    "sf:client:code.res.static_hash": {
+      "kind": "layout",
+      "what": "ResourceService StaticHash: seed = first 4 bytes of the GUID, then FNV-1a step (prime 0x01000193) over type_hash and part_index bytes; bucket = hash & (count-1)",
+      "sf": "modules/game-runtime/native/loaded-resources/resolve_loaded_resource.cpp:217-262",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/res.static_hash"],
+      "expect": {
+        "sf/res.static_hash": {
+          "value": "0x1000193"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "seed = first 4 bytes of the GUID": "matched by the pattern's instructions, not a value",
+        "bytes of type_hash and part_index folded in order": "matched by the pattern's instructions (shifts by 8, 16, 24 are literal bytes), not values",
+        "bucket = hash & (count - 1)": "matched by the pattern's instructions, not a value"
+      },
+      "comment": "Captured in a resource map lookup that seeds the hash with the GUID's first dword, folds the bytes of type_hash and part_index, masks with bucket count - 1 and reads the (first, count) bucket pair, matching ShroudForge's map layout. All eight multipliers are captured and agree. The hash is captured at this one representative lookup; other lookups are not checked."
+    },
+    "sf:client:code.reflect.type_descriptor.alignment": {
+      "kind": "layout",
+      "what": "Reflected type descriptor (in the image): alignment (u16)",
+      "sf": "modules/game-profile-discovery/rebase_profile_contract.cpp:1092-1100",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/reflect.type_descriptor.alignment"],
+      "expect": {
+        "sf/reflect.type_descriptor.alignment": {
+          "value": "0x44"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured twice in the reflected value writer, which rounds its output cursor up to this u16. The same function reads size +0x40, count +0x48, inner type +0x38 and kind +0x4c, which identifies the register as a reflected type descriptor."
+    },
+    "sf:client:code.reflect.type_descriptor.flags": {
+      "kind": "layout",
+      "what": "Reflected type descriptor (in the image): flags (u8)",
+      "sf": "modules/game-profile-discovery/rebase_profile_contract.cpp:1092-1100",
+      "sf_builds": [25966634, 25988036, 26082781, 26320373, 26404966, 26430625, 27054636, 27063612, 27093864, 27234833, 27410447],
+      "names": ["sf/reflect.type_descriptor.flags"],
+      "expect": {
+        "sf/reflect.type_descriptor.flags": {
+          "value": "0x4d"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "test byte [type+0x4d],0x1e in the reflected value writer (the same register as size +0x40 and alignment +0x44)."
+    },
+    "sf:server:code.ecs.name_hash_fnv1a": {
+      "kind": "layout",
+      "what": "Engine name hash used for component, reflected type and named-service keys: 32-bit FNV-1a (basis 0x811c9dc5, prime 0x1000193)",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:39-43; modules/game-runtime/native/named-services/resolve_named_service.cpp:14-18; modules/mod-runtime/reflection/build_attribute_catalog.rs:607-616",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.name_hash_fnv1a.basis", "sf/ecs.name_hash_fnv1a.prime"],
+      "expect": {
+        "sf/ecs.name_hash_fnv1a.basis": {
+          "value": "0x811c9dc5"
+        },
+        "sf/ecs.name_hash_fnv1a.prime": {
+          "value": "0x1000193"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured in the game's reflected-type lookup by name (the function the component record builder calls with the type names it needs). ShroudForge uses the same hash for component and named-service keys; this function hashes reflected type names."
+    },
+    "sf:server:code.ecs.component_registry_owner.records": {
+      "kind": "layout",
+      "what": "ComponentRegistry owner: pointer to the registration record array",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:105-112; modules/game-runtime/native/engine-context/lock_scene_access.cpp:12 (count)",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.component_registry_owner.records"],
+      "expect": {
+        "sf/ecs.component_registry_owner.records": {
+          "value": "0x8"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "lea r13,[owner+8] in the owner setup; r13 is the record array the builder appends to and the setup loop walks ([r13] = data)."
+    },
+    "sf:server:code.ecs.component_registry_owner.count": {
+      "kind": "layout",
+      "what": "ComponentRegistry owner: registration count",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:105-112; modules/game-runtime/native/engine-context/lock_scene_access.cpp:12 (count)",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.component_registry_owner.count"],
+      "expect": {
+        "sf/ecs.component_registry_owner.count": {
+          "value": "0x10"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:server:code.ecs.component_registry_owner.sizes": {
+      "kind": "layout",
+      "what": "ComponentRegistry owner: parallel uint16 storage-size array pointer",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:105-112; modules/game-runtime/native/engine-context/lock_scene_access.cpp:12 (count)",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.component_registry_owner.sizes"],
+      "expect": {
+        "sf/ecs.component_registry_owner.sizes": {
+          "value": "0xe8"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:server:code.ecs.component_registry_owner.sizes_count": {
+      "kind": "layout",
+      "what": "ComponentRegistry owner: parallel storage-size array count",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:105-112; modules/game-runtime/native/engine-context/lock_scene_access.cpp:12 (count)",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.component_registry_owner.sizes_count"],
+      "expect": {
+        "sf/ecs.component_registry_owner.sizes_count": {
+          "value": "0xf0"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:server:code.ecs.component_registry_owner.types": {
+      "kind": "layout",
+      "what": "ComponentRegistry owner: parallel storage-type pointer array",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:105-112; modules/game-runtime/native/engine-context/lock_scene_access.cpp:12 (count)",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.component_registry_owner.types"],
+      "expect": {
+        "sf/ecs.component_registry_owner.types": {
+          "value": "0x100"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:server:code.ecs.component_registry_owner.types_count": {
+      "kind": "layout",
+      "what": "ComponentRegistry owner: parallel storage-type array count",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:105-112; modules/game-runtime/native/engine-context/lock_scene_access.cpp:12 (count)",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.component_registry_owner.types_count"],
+      "expect": {
+        "sf/ecs.component_registry_owner.types_count": {
+          "value": "0x108"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:server:code.ecs.component_registry_owner.callbacks": {
+      "kind": "layout",
+      "what": "ComponentRegistry owner: parallel callback-slot array pointer (5 x 8 bytes per registration)",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:105-112; modules/game-runtime/native/engine-context/lock_scene_access.cpp:12 (count)",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.component_registry_owner.callbacks"],
+      "expect": {
+        "sf/ecs.component_registry_owner.callbacks": {
+          "value": "0x118"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:server:code.ecs.component_registry_owner.callbacks_count": {
+      "kind": "layout",
+      "what": "ComponentRegistry owner: parallel callback-slot array count",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:105-112; modules/game-runtime/native/engine-context/lock_scene_access.cpp:12 (count)",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.component_registry_owner.callbacks_count"],
+      "expect": {
+        "sf/ecs.component_registry_owner.callbacks_count": {
+          "value": "0x120"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:server:code.ecs.component_record.stride": {
+      "kind": "layout",
+      "what": "Stride of one component registration record",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:114,126",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.component_record.stride"],
+      "expect": {
+        "sf/ecs.component_record.stride": {
+          "value": "0x100"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:server:code.ecs.component_record.name": {
+      "kind": "layout",
+      "what": "Component registration record: pointer to the registration name",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:126-156,171",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.component_record.name"],
+      "expect": {
+        "sf/ecs.component_record.name": {
+          "value": "0x10"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "The builder copies the 16-byte (pointer, length) name span with one movups to +0x10; the pointer is at +0x10."
+    },
+    "sf:server:code.ecs.component_record.hash": {
+      "kind": "layout",
+      "what": "Component registration record: FNV-1a hash of the registration name",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:126-156,171",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.component_record.hash"],
+      "expect": {
+        "sf/ecs.component_record.hash": {
+          "value": "0x20"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:server:code.ecs.component_record.storage_type": {
+      "kind": "layout",
+      "what": "Component registration record: pointer to the reflected storage type descriptor",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:126-156,171",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.component_record.storage_type"],
+      "expect": {
+        "sf/ecs.component_record.storage_type": {
+          "value": "0x28"
+        }
+      },
+      "expect_from": "sf-source"
+    },
+    "sf:server:code.ecs.component_record.configuration_type": {
+      "kind": "layout",
+      "what": "Component registration record: pointer to the reflected template/configuration type descriptor",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:126-156,171",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.component_record.configuration_type"],
+      "expect": {
+        "sf/ecs.component_record.configuration_type": {
+          "value": "0x30"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "The builder stores the descriptor whose name and hash it copied into the record (the identity type) here; ShroudForge's reader treats that as the configuration type when present. That +0x30 is ShroudForge's configuration type is our reading of the builder: the executable shows which descriptor is stored, not what ShroudForge calls it."
+    },
+    "sf:server:code.ecs.component_record.size_flags": {
+      "kind": "layout",
+      "what": "Component registration record: uint32: low 16 bits component size, high 16 bits storage flags",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:126-156,171",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.component_record.size_flags"],
+      "expect": {
+        "sf/ecs.component_record.size_flags": {
+          "value": "0x38"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "u32 width, low 16 bits size and high 16 bits flags": "the offset agrees, but the game writes a u16 size at +0x38 and single flag bytes at +0x3a and +0x3b; only the offset is compared"
+      },
+      "comment": "The game writes the component size as a u16 at +0x38 and the storage flags as separate bytes at +0x3a and +0x3b; ShroudForge reads the same 4 bytes as one u32 (low 16 bits size, high 16 bits flags)."
+    },
+    "sf:server:code.ecs.component_record.flags": {
+      "kind": "layout",
+      "what": "Component registration record: registration flags",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:126-156,171",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.component_record.flags"],
+      "expect": {
+        "sf/ecs.component_record.flags": {
+          "value": "0x3c"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "u32 width": "the offset agrees, but the game writes single bytes at +0x3c, +0x3d, +0x3e (and +0x3f); only the offset is compared"
+      },
+      "comment": "The game writes the registration flags as single bytes at +0x3c, +0x3d, +0x3e (and +0x3f elsewhere); ShroudForge reads a u32 at +0x3c. The captured instruction writes the first of those bytes."
+    },
+    "sf:server:code.ecs.component_callbacks.stride": {
+      "kind": "layout",
+      "what": "Per-registration callback slot block in the parallel callbacks array: 5 x 8 bytes, first 4 slots are code pointers",
+      "sf": "modules/game-runtime/native/ecs/registry/read_component_registry.h:117,121,148-153",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.component_callbacks.stride"],
+      "expect": {
+        "sf/ecs.component_callbacks.stride": {
+          "value": "0x28"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "5 slots of 8 bytes, the first 4 code pointers": "only the 40-byte block size is compared; what the slots hold is not"
+      },
+      "comment": "Fixed value pinned by the allocation size count*5*8 of the owner's callback array. This is the fixed-value case of a size only a lea scale expresses: lea rdx,[rbx+rbx*4] and shl rdx,3 are literal bytes of the probe, and the probe must match wherever the anchor is checked."
+    },
+    "sf:server:code.ecs.entity_id_hash": {
+      "kind": "layout",
+      "what": "Entity-id hash table probe: h=((h>>16)^h)*0x45d9f3b twice, then (h>>16)^h; power-of-two buckets, linear probing, occupancy bitset, uint32 keys, pointer slots",
+      "sf": "modules/game-runtime/native/ecs/read_entity_membership.cpp:107-150",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/ecs.entity_id_hash"],
+      "expect": {
+        "sf/ecs.entity_id_hash": {
+          "value": "0x45d9f3b"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "shift 16 before each multiply and in the final fold": "a literal byte of the pattern, so the probe must match it on every build, but not captured as a value",
+        "power-of-two buckets, linear probing, occupancy bitset": "matched by the pattern's instructions (and, bit test), not values",
+        "uint32 keys, pointer slots": "matched by the pattern's key compare, not values"
+      },
+      "comment": "Captured in an inlined entity-manager lookup by id (both multiplier rounds, the final fold, the power-of-two mask, the occupancy bit test and the uint32 key compare are all in the pattern). The game inlines this probe in many functions; this one is unique on every executable. ShroudForge's probe is captured at this one representative site; the other inlined copies are not checked."
+    },
+    "sf:server:code.res.static_hash": {
+      "kind": "layout",
+      "what": "ResourceService StaticHash: seed = first 4 bytes of the GUID, then FNV-1a step (prime 0x01000193) over type_hash and part_index bytes; bucket = hash & (count-1)",
+      "sf": "modules/game-runtime/native/loaded-resources/resolve_loaded_resource.cpp:217-262",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/res.static_hash"],
+      "expect": {
+        "sf/res.static_hash": {
+          "value": "0x1000193"
+        }
+      },
+      "expect_from": "sf-source",
+      "not_compared": {
+        "seed = first 4 bytes of the GUID": "matched by the pattern's instructions, not a value",
+        "bytes of type_hash and part_index folded in order": "matched by the pattern's instructions (shifts by 8, 16, 24 are literal bytes), not values",
+        "bucket = hash & (count - 1)": "matched by the pattern's instructions, not a value"
+      },
+      "comment": "Captured in a resource map lookup that seeds the hash with the GUID's first dword, folds the bytes of type_hash and part_index, masks with bucket count - 1 and reads the (first, count) bucket pair, matching ShroudForge's map layout. All eight multipliers are captured and agree. The hash is captured at this one representative lookup; other lookups are not checked."
+    },
+    "sf:server:code.reflect.type_descriptor.alignment": {
+      "kind": "layout",
+      "what": "Reflected type descriptor (in the image): alignment (u16)",
+      "sf": "modules/game-profile-discovery/rebase_profile_contract.cpp:1092-1100",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/reflect.type_descriptor.alignment"],
+      "expect": {
+        "sf/reflect.type_descriptor.alignment": {
+          "value": "0x44"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "Captured twice in the reflected value writer, which rounds its output cursor up to this u16. The same function reads size +0x40, count +0x48, inner type +0x38 and kind +0x4c, which identifies the register as a reflected type descriptor."
+    },
+    "sf:server:code.reflect.type_descriptor.flags": {
+      "kind": "layout",
+      "what": "Reflected type descriptor (in the image): flags (u8)",
+      "sf": "modules/game-profile-discovery/rebase_profile_contract.cpp:1092-1100",
+      "sf_builds": [25988414, 26083076, 26319703, 26404334, 26430253, 27054986, 27094742, 27235125, 27410843],
+      "names": ["sf/reflect.type_descriptor.flags"],
+      "expect": {
+        "sf/reflect.type_descriptor.flags": {
+          "value": "0x4d"
+        }
+      },
+      "expect_from": "sf-source",
+      "comment": "test byte [type+0x4d],0x1e in the reflected value writer (the same register as size +0x40 and alignment +0x44)."
+    }
+  },
+  "not_added": {
+    "sf:client:code.ecs.component_record.identity_prefix": "88 is the length of the prefix ShroudForge compares with memcmp (read_component_registry.h:171), not a game field. The game has a 16-byte field at +0x58 (record builder: movups [record+0x58],xmm0 from a call result, client 27410447 0x9888b3) but no instruction expresses a prefix length; capturing +0x58 would assert a meaning the executable does not show.",
+    "sf:client:code.ecs.component_record.name_length": "No instruction reads or writes the record's name length (+24) on its own: the game copies the name as one 16-byte (pointer, length) span (record builder: movups xmm0,[descriptor+0x20]; movups [record+0x10],xmm0, client 27410447 0x98810e). The length offset is only implied by that 16-byte copy, which is not a case for a fixed value (sigdb/shroudforge/README.md).",
+    "sf:client:code.ecs.component_registry_owner.capacity": "No instruction holds the owner-relative 24. The game reaches the capacity only through the record array object that starts at owner+8: the record builder's grow check is cmp rdx,[rbx+0x10] with rbx = owner+8 (client 27410447 0x9880b5, server 27410843 the same bytes), so the displacement is 0x10, not 0x18.",
+    "sf:client:code.ecs.component_registry_owner.header_size": "296 is ShroudForge's own scan window (find_component_registry.h:232, header_size), not a game field or size. The game's owner continues past it: the owner setup writes u16 fields at +0x128..+0x138 (client 27410447 0x9890ed..0x9891b8). No instruction holds the value.",
+    "sf:client:code.engine.execution_descriptor": "120 is the extent ShroudForge reads (15 qwords, inspect_game_functions.h:126-127), not a size the game's code expresses: the descriptors are static data, and ShroudForge's own discovery reads dependency slots up to +184 (rebase_profile_contract.cpp:1135), so 120 is not the record size either. No instruction holds the value.",
+    "sf:client:code.reflect.registry_table": "ShroudForge's rule (rebase_profile_contract.cpp:1030-1067, reproduced by the importer's rule script, which is not part of this repository) finds exactly one table per executable (client 27410447: 0x18047a0, 12721 entries; server 27410843: 0x1062e50, 11244 entries), but no instruction references the table rip-relatively. Code takes only the address of the (pointer, count) slot that points at it (client 27410447: lea rax,[rip+..] at 0x831310 -> slot 0x1821a90), so the table address cannot be captured from code, which is how this area represents a data address.",
+    "sf:client:code.reflect.type_descriptor.element_alignment": "No instruction found that reads +0x46 of a reflected type descriptor. In client 27410447 the only non-stack u16 loads from +0x46 are movzx at 0x2aef10 (with a compare at 0x2aeed0, in a hash over a 0x50-byte record taken from an ECS query, whose type is not established) and at 0xde025b and 0xe386cc (arguments of a call to 0x9b98d0 on structures not shown to be reflected types). None of them is shown to read a reflected type.",
+    "sf:client:code.reflect.type_descriptor.name_length": "No instruction found that reads the descriptor's name length (+0x28) on its own: the game copies the name as one 16-byte (pointer, length) span (record builder movups xmm0,[r15+0x20], client 27410447 0x98810e). Not added rather than pinned from a 16-byte copy.",
+    "sf:server:code.ecs.component_record.identity_prefix": "88 is the length of the prefix ShroudForge compares with memcmp (read_component_registry.h:171), not a game field. The game has a 16-byte field at +0x58 (record builder: movups [record+0x58],xmm0 from a call result, client 27410447 0x9888b3) but no instruction expresses a prefix length; capturing +0x58 would assert a meaning the executable does not show.",
+    "sf:server:code.ecs.component_record.name_length": "No instruction reads or writes the record's name length (+24) on its own: the game copies the name as one 16-byte (pointer, length) span (record builder: movups xmm0,[descriptor+0x20]; movups [record+0x10],xmm0, client 27410447 0x98810e). The length offset is only implied by that 16-byte copy, which is not a case for a fixed value (sigdb/shroudforge/README.md).",
+    "sf:server:code.ecs.component_registry_owner.capacity": "No instruction holds the owner-relative 24. The game reaches the capacity only through the record array object that starts at owner+8: the record builder's grow check is cmp rdx,[rbx+0x10] with rbx = owner+8 (client 27410447 0x9880b5, server 27410843 the same bytes), so the displacement is 0x10, not 0x18.",
+    "sf:server:code.ecs.component_registry_owner.header_size": "296 is ShroudForge's own scan window (find_component_registry.h:232, header_size), not a game field or size. The game's owner continues past it: the owner setup writes u16 fields at +0x128..+0x138 (client 27410447 0x9890ed..0x9891b8). No instruction holds the value.",
+    "sf:server:code.engine.execution_descriptor": "120 is the extent ShroudForge reads (15 qwords, inspect_game_functions.h:126-127), not a size the game's code expresses: the descriptors are static data, and ShroudForge's own discovery reads dependency slots up to +184 (rebase_profile_contract.cpp:1135), so 120 is not the record size either. No instruction holds the value.",
+    "sf:server:code.reflect.registry_table": "ShroudForge's rule (rebase_profile_contract.cpp:1030-1067, reproduced by the importer's rule script, which is not part of this repository) finds exactly one table per executable (client 27410447: 0x18047a0, 12721 entries; server 27410843: 0x1062e50, 11244 entries), but no instruction references the table rip-relatively. Code takes only the address of the (pointer, count) slot that points at it (client 27410447: lea rax,[rip+..] at 0x831310 -> slot 0x1821a90), so the table address cannot be captured from code, which is how this area represents a data address.",
+    "sf:server:code.reflect.type_descriptor.element_alignment": "No instruction found that reads +0x46 of a reflected type descriptor. In client 27410447 the only non-stack u16 loads from +0x46 are movzx at 0x2aef10 (with a compare at 0x2aeed0, in a hash over a 0x50-byte record taken from an ECS query, whose type is not established) and at 0xde025b and 0xe386cc (arguments of a call to 0x9b98d0 on structures not shown to be reflected types). None of them is shown to read a reflected type.",
+    "sf:server:code.reflect.type_descriptor.name_length": "No instruction found that reads the descriptor's name length (+0x28) on its own: the game copies the name as one 16-byte (pointer, length) span (record builder movups xmm0,[r15+0x20], client 27410447 0x98810e). Not added rather than pinned from a 16-byte copy.",
+    "sf:client:code.ecs.component_registry_owner.heap_scan": "A heap object ShroudForge finds by scanning committed private memory at runtime (header field relations and a first record name starting with keen::ecs::). It has no address or value in the executable. The owner's header layout is added as code.ecs.component_registry_owner.*.",
+    "sf:server:code.ecs.component_registry_owner.heap_scan": "A heap object ShroudForge finds by scanning committed private memory at runtime (header field relations and a first record name starting with keen::ecs::). It has no address or value in the executable. The owner's header layout is added as code.ecs.component_registry_owner.*."
+  }
+}

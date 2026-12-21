@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "side": "server",
+  "comment": "Base of ShroudForge's definitions for the server. Each area of ShroudForge's anchors is a file in server.d/; names start with sf/. Composed like sigdb/symbols/ (docs/kiln/sigport.md). See ../README.md.",
+  "symbols": {},
+  "constants": {},
+  "features": {}
+}
